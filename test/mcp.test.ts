@@ -10,8 +10,11 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { isolated, sample } from './fixtures.js';
 
-async function start(t: TestContext, mode?: 'accept' | 'decline') {
-  const home = await isolated(t);
+async function start(
+  t: TestContext,
+  { mode, library }: { mode?: 'accept' | 'decline'; library?: string } = {},
+) {
+  const home = library ?? (await isolated(t));
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: ['dist/cli.js', 'mcp'],
@@ -123,7 +126,7 @@ test(
   'URL elicitation sends the link out of band and opening it never buys',
   { timeout: 12000 },
   async (t) => {
-    const { result, seen, completed } = await start(t, 'accept');
+    const { result, seen, completed } = await start(t, { mode: 'accept' });
     const plan = await result('demo_purchase');
     assert.equal(seen.length, 1);
     assert.equal(plan.reviewUrl, undefined);
@@ -140,7 +143,7 @@ test(
   },
 );
 test('declining URL elicitation stops the agent without approval', async (t) => {
-  const { result } = await start(t, 'decline');
+  const { result } = await start(t, { mode: 'decline' });
   const plan = await result('demo_purchase');
   assert.equal(plan.reviewUrl, undefined);
   assert.match(plan.instruction, /Stop here/);
@@ -167,4 +170,34 @@ test('MCP shows masked choices, buyer selects once, only selected terms can be c
   });
   assert.equal(claim.status, 'claimed');
   assert.equal(claim.terms.paymentLabel, paymentChoices[1]);
+});
+
+test('independent MCP servers share one approval and keep the claim across restarts', async (t) => {
+  const library = await isolated(t);
+  const connect = () => start(t, { library });
+  const agents = await Promise.all([connect(), connect()]);
+  const terms = sample();
+  const [first, second] = await Promise.all(
+    agents.map((agent) => agent.result('review_checkout', { terms })),
+  );
+  assert.ok(first && second);
+  const { reviewId, reviewUrl } = first;
+  assert.equal(second.reviewId, reviewId);
+  assert.notEqual(new URL(second.reviewUrl).origin, new URL(reviewUrl).origin);
+  await buyerAction(reviewUrl, true);
+  const args = { reviewId, currentTerms: terms };
+  const replies = await Promise.all(agents.map((agent) => agent.call('claim_approval', args)));
+  const accepted = replies.filter((r) => !r.isError);
+  assert.equal(accepted.length, 1);
+  assert.partialDeepStrictEqual(accepted[0]?.structuredContent, { status: 'claimed', reviewId });
+  assert.match(JSON.stringify(replies.find((r) => r.isError)?.content), /No unused buyer approval/);
+
+  // A new process knows a payment may already be in flight, even without an order ID.
+  await Promise.all(agents.map((agent) => agent.client.close()));
+  const resumed = await connect();
+  assert.equal((await resumed.result('purchase_status', { reviewId })).review.phase, 'claimed');
+  assert.equal((await resumed.call('claim_approval', args)).isError, true);
+  const repriced = await resumed.call('review_checkout', { terms: { ...terms, tax: 751 } });
+  assert.equal(repriced.isError, true);
+  assert.match(JSON.stringify(repriced.content), /unresolved/);
 });
