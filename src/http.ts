@@ -21,6 +21,7 @@ import {
   zipKit,
 } from './vault.js';
 import { previewOpen } from './providers/open.js';
+import { inventory } from './inventory.js';
 import { inspectFile } from './identify.js';
 import { importProof, importDetails } from './import.js';
 
@@ -176,6 +177,17 @@ export async function serve(options: Options = {}) {
       }
       case '/api/config':
         return mcpConfig();
+      case '/api/inventory': {
+        const input = z
+          .strictObject({ files: attachments, licensee: label.optional(), domain: domain.optional() })
+          .parse(data);
+        const files = input.files.map((f) => ({ name: f.name, bytes: Buffer.from(f.data, 'base64') }));
+        ensure(
+          files.reduce((n, f) => n + f.bytes.length, 0) <= 28_000_000,
+          'Use at most 28 MB of files at a time.',
+        );
+        return inventory(files, { licensee: input.licensee, domain: input.domain });
+      }
       case '/api/identify': {
         const input = z.strictObject({ name: z.string().max(250), data: z.base64() }).parse(data);
         return { families: await inspectFile(input.name, Buffer.from(input.data, 'base64')) };
@@ -233,7 +245,7 @@ export async function serve(options: Options = {}) {
       }
       const value = await jsonBody(
         req,
-        ['/api/import', '/api/collect'].includes(path)
+        ['/api/import', '/api/collect', '/api/inventory'].includes(path)
           ? 40_000_000
           : path === '/api/identify'
             ? 22_000_000

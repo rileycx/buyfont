@@ -14,6 +14,31 @@ buyfont "Example Sans" --seller https://seller.example/type/example-sans
 
 `inspect` reads family and style hints locally from CSS, WOFF, WOFF2, TTF and OTF. It does not follow imports, load remote URLs, identify lettering in a bitmap or prove ownership. Files under 16 MB are supported, with a 2 MB limit for CSS. Use public product links only. For a family named after a command, use `buyfont buy "Family"`.
 
+## Check a project
+
+```sh
+buyfont inventory ./src ./public/fonts
+buyfont inventory ./src ./public/fonts --profile studio --json
+buyfont inventory ./styles ./fonts --licensee "Example Studio" --domain example.org
+```
+
+Inventory reads explicit files and folders locally. It groups CSS families, `@font-face` rules, font metadata and [Google Fonts CSS imports](https://developers.google.com/fonts/docs/css2) without loading a page. Static CSS cannot determine what the browser actually rendered. It may miss dynamically generated declarations, aliases or styles in other files. A fallback may be unused. Verify actual usage before buying.
+
+- **Identical file** means a project WOFF2 matched a verified copy of a file in a local kit. **Family name only** means the name matched without establishing a byte match. A different subset or version may produce different files.
+- **Project records** need both the legal owner and domain. With either missing, the search covers only open kits. Imported purchases remain unverified. Check the agreement, term, traffic limit, domain and receipt yourself.
+- **Style warning** appears when a common subfamily label such as Regular and its [OpenType weight](https://learn.microsoft.com/en-us/typography/opentype/spec/os2#usweightclass) disagree. The exact seller style takes precedence for purchasing.
+
+The CLI accepts up to 32 paths and checks up to 250 CSS and font files, 64 MB total, 12 directory levels and 400 grouped families per run. It skips symlinks, hidden directory entries, `node_modules` and the private library. Check reported omissions and split large folders. For the local app, choose **Identify a font** and select up to 32 files totaling 28 MB. **Copy for agent** leaves out paths, customer details and families found only as fallbacks.
+
+## Ask for a quote
+
+```sh
+buyfont inquiry "Suisse Intl Regular" --profile studio
+buyfont inquiry "Example Serif" --seller https://seller.example/type/example-serif --styles Bold --json
+```
+
+This prints a draft without preparing a cart or emailing the seller. A name search can consult the usual public catalogs. If the seller is unclear, verify the official product page first. Add any missing license details and check the recipient before sharing. Buyfont leaves URL query parameters, fragments, payment details, cart links and unrelated usage metrics out of the draft. The app offers an editable version under **Ask for a quote** at seller handoff.
+
 ## Get an open web kit
 
 ```sh

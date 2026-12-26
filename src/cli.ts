@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { version } from './version.js';
 import { parseArgs } from 'node:util';
 import { basename, extname, dirname, join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -20,13 +21,17 @@ import {
 } from './checkout/ledger.js';
 import { reconcile, view } from './checkout/seller.js';
 import { verifiedTerms, orderSchema } from './checkout/terms.js';
+import { inventoryPaths } from './inventory.js';
+import { inventoryText } from './inventory-text.js';
 import { inspectFile } from './identify.js';
+import { composeInquiry } from './inquiry.js';
 import { importProof, importDetails } from './import.js';
 
 const help = `Buyfont · web font licensing
 
   buyfont "Inter" --styles 400,700 --out ./inter
   buyfont search "Neue Helvetica"
+  buyfont inquiry "Suisse Int’l"    Draft a seller quote request without sending it
   buyfont "ABC Diatype" --styles Regular --profile studio --prepare
   buyfont profile studio --licensee "Studio LLC" --domain example.org --employees 8 --standard --role self
   buyfont serve --open              Local app, library and agent setup
@@ -41,6 +46,7 @@ const help = `Buyfont · web font licensing
   buyfont list                      Show downloaded and imported kits
   buyfont styles "Söhne"            List current style names
   buyfont inspect FILE...           Read family names from CSS or a local font
+  buyfont inventory DIR...          Check CSS and font files against saved kits
   buyfont export ID --out PATH      Copy a private kit to a new directory
   buyfont export ID --web-only --out PATH   Open kits only, WOFF2 + CSS + license
   buyfont review FILE.json          Request buyer approval for an exact checkout
@@ -141,7 +147,7 @@ async function run() {
     return;
   }
   if (v.version) {
-    console.log('0.2.0');
+    console.log(version);
     return;
   }
   const [cmd, arg, third] = pos;
@@ -222,8 +228,10 @@ async function run() {
     else {
       for (const group of found) {
         console.log(group.file);
-        for (const ref of group.families)
+        for (const ref of group.families) {
           console.log('  ' + ref.family + (ref.styles.length ? ' · ' + ref.styles.join(', ') : ''));
+          if (ref.warning) console.log('  ' + ref.warning);
+        }
         if (!group.families.length) console.log('  No named families found.');
       }
       console.log('These are names from the file. Check the seller and usage rights separately.');
@@ -323,7 +331,21 @@ async function run() {
     json(await profile(arg, Object.keys(props).length ? details.parse(props) : undefined));
     return;
   }
-  const font = (cmd === 'buy' ? pos.slice(1) : pos).join(' ');
+  if (cmd === 'inventory') {
+    ensure(!v.prepare && !v.open && !v.out, 'Inventory is read-only. Supply file or folder paths.');
+    const facts = details.parse({ ...(v.profile ? await profile(v.profile) : {}), ...props });
+    const report = await inventoryPaths(pos.slice(1), facts);
+    if (v.json) json(report);
+    else console.log(inventoryText(report));
+    return;
+  }
+  const inquiry = cmd === 'inquiry';
+  if (inquiry)
+    ensure(
+      !v.prepare && !v.out && !v.open,
+      'Use inquiry alone. It cannot prepare carts, save files or open a checkout.',
+    );
+  const font = (cmd === 'buy' || inquiry ? pos.slice(1) : pos).join(' ');
   const raw =
     cmd === 'demo'
       ? demoRequest()
@@ -340,7 +362,15 @@ async function run() {
           prepareCart: v.prepare,
           ...props,
         };
-  const p = await requestFont(purchaseSchema.parse(raw));
+  const p = await requestFont(purchaseSchema.parse(raw), !inquiry);
+  if (inquiry) {
+    if (!p.font) return v.json ? void json(p) : showPlan(p);
+    const draft = composeInquiry(p.font, p.request);
+    ensure(draft, 'No commercial inquiry needed for this listing.');
+    if (v.json) json({ ...draft, sent: false });
+    else console.log(draft.subject + '\n\n' + draft.body);
+    return;
+  }
   if (p.reviewId) p.reviewUrl = (await serve({ reviewOnly: true })).reviewLink(p.reviewId);
   if (p.reviewUrl && v.open) openLocal(p.reviewUrl);
   if (p.kit && v.out) {

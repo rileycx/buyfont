@@ -143,12 +143,15 @@ export async function existingLicense(raw: {
 }) {
   const input = { ...(raw.profile ? await profile(raw.profile) : {}), ...raw };
   const family = label.parse(input.family);
+  return (await projectKits(input)).filter((k) => same(k.family, family));
+}
+
+export async function projectKits(input: { licensee?: string; domain?: string }) {
   const project = input.domain ? domain.parse(input.domain) : undefined;
   const key = (v: string) => v.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
   return (await listKits()).filter(
     (k) =>
       k.kind !== 'demo' &&
-      same(k.family, family) &&
       (k.kind === 'open' ||
         (input.licensee &&
           project &&
@@ -162,7 +165,7 @@ export async function priorOrders(input: { family: string; domain: string; licen
     .filter((k) => k.kind !== 'open')
     .map(({ kind, styles, orderId, createdAt }) => ({ kind, styles, orderId, createdAt }));
 }
-async function verifiedFile(kit: Kit, name: string) {
+export async function verifiedFile(kit: Kit, name: string) {
   const f = kit.files.find((f) => f.name === name);
   ensure(f, 'File missing from kit.');
   const file = join(kit.location, f.name);

@@ -1,6 +1,6 @@
 {
   "name": "buyfont",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Find web font licenses, prepare foundry checkout and collect self-hosting kits from your agent, terminal or browser.",
   "license": "MIT",
   "type": "module",
@@ -33,6 +33,7 @@
   "scripts": {
     "build": "tsc && node scripts/build-web.mjs && node scripts/build-extension.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json && tsc -p tsconfig.test.json",
+    "plugin": "node scripts/plugin.mjs",
     "bundle:mcpb": "npm run build && node scripts/build-mcpb.mjs",
     "dev": "tsx src/cli.ts",
     "start": "node dist/cli.js serve",
@@ -44,7 +45,7 @@
     "schema": "node scripts/schema.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run build && npm run typecheck && npm run format:check && npm test && npm run example:seller"
+    "check": "npm run build && npm run typecheck && npm run format:check && node scripts/plugin.mjs --check && npm test && npm run example:seller"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

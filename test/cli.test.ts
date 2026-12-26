@@ -16,7 +16,7 @@ const result = async (...args: string[]) => JSON.parse((await cli(...args)).stdo
 test('command line uses a saved project without a live seller or credential', async (t) => {
   await isolated(t);
   assert.match((await cli('--help')).stdout, /buyfont mcp/);
-  assert.equal((await cli('--version')).stdout.trim(), '0.2.0');
+  assert.equal((await cli('--version')).stdout.trim(), '0.3.0');
   assert.equal((await result('config')).mcpServers.buyfont.args.at(-1), 'mcp');
   await result(
     'profile',
@@ -115,4 +115,40 @@ test('CLI can file an entire seller download with one --bundle argument', async 
     'license.txt',
     'receipt.txt',
   ]);
+});
+test('a quote inquiry prints only an unsent draft, without contacting the product site', async (t) => {
+  await isolated(t);
+  const draft = await result(
+    'inquiry',
+    'Example Regular',
+    '--seller',
+    'https://seller.example/type/sample',
+    '--licensee',
+    'Example Studio',
+    '--domain',
+    'example.org',
+    '--json',
+  );
+  assert.equal(draft.sent, false);
+  assert.match(draft.body, /Example Studio/);
+  assert.match(draft.subject, /Example Regular/);
+  await assert.rejects(cli('inquiry', 'dinamo:diatype', '--prepare'), /Use inquiry alone/);
+});
+test('CLI inventory checks an explicit local project without requesting any font', async (t) => {
+  await isolated(t);
+  const report = await result(
+    'inventory',
+    'dist/assets/inter.woff2',
+    '--domain',
+    'example.org',
+    '--licensee',
+    'Example',
+    '--json',
+  );
+  assert.equal(report.filesChecked, 1);
+  assert.equal(report.includesProjectRecords, true);
+  assert.deepEqual(report.families[0].roles, ['file']);
+  assert.equal(report.families[0].family, 'Inter');
+  assert.match((await cli('inventory', 'dist/assets/inter.woff2')).stdout, /1 file checked · 1 family/);
+  await assert.rejects(cli('inventory', '--prepare', 'dist/assets'), /read-only/);
 });

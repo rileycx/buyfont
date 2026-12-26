@@ -3,7 +3,7 @@
 Buyfont is an ESM package for Node.js 22.18+. Install the release in a project, then import the functions you need.
 
 ```sh
-npm install https://github.com/rileycx/buyfont/releases/download/v0.2.0/buyfont-0.2.0.tgz
+npm install https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-0.3.0.tgz
 ```
 
 ## Fetch website files
@@ -66,19 +66,22 @@ if (result.kit?.kind === 'open') {
 
 ## Entry points
 
-| Function                                                      | Behavior                                                                                                                       |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `findFonts(query)`, `fontOptions(name)`                       | Search or inspect current selections.                                                                                          |
-| `inspectCSS(text)`, `inspectFile(filename, buffer)`           | Identify local family hints.                                                                                                   |
-| `requestFont(input, buy?)`                                    | Validate a [purchase request](../schemas/purchase.json) and return a discriminated status.                                     |
-| `existingLicense(query)`                                      | Match family, owner and website against local records.                                                                         |
-| `agentTask(plan)`                                             | Build a handoff with a public product URL. Keeps the private cart link separate.                                               |
-| `importProof(info, files)`                                    | File [purchase details](../schemas/import.json) with a map of named buffers. Use a seller ZIP or separate license and receipt. |
-| `listKits()`, `readKit(id)`                                   | Read private library metadata.                                                                                                 |
-| `zipKit(id, options?)`, `exportKit(id, target, options?)`     | Verify hashes and copy the named files. Pass `{ webOnly: true }` for an open website export.                                   |
-| `askAgentReview(terms)`, `claimReview(id, currentTerms)`      | Request a buyer decision and consume one matching assisted approval.                                                           |
-| `reportOrder(id, order)`, `inbox(review)`, `collectOrder(id)` | Record the order, obtain the inbox and file the original proof.                                                                |
-| `reconcile(id)`, `view(review)`, `recentReviews()`            | Recover or read order status without submitting another payment.                                                               |
-| `serve(options?)`, `mcpConfig()`                              | Start the local interface or get an MCP configuration.                                                                         |
+| Function                                                      | Behavior                                                                                                                                    |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `findFonts(query)`, `fontOptions(name)`                       | Search or inspect current selections.                                                                                                       |
+| `inspectCSS(text)`, `inspectFile(filename, buffer)`           | Identify local family hints.                                                                                                                |
+| `inventoryPaths(paths, project?)`                             | Read CSS and font files in selected local folders. Match saved files by name and bytes. Pass a licensee and domain for private records.     |
+| `inventory(files, project?)`                                  | Inspect an iterable of `{name, bytes}` objects. Use `inventoryText(report)` for a summary or `inventoryTask(report)` for the agent request. |
+| `composeInquiry(font, request)`                               | Build a plain-text subject and body for a seller. Sends nothing.                                                                            |
+| `requestFont(input, buy?)`                                    | Validate a [purchase request](../schemas/purchase.json) and return a discriminated status.                                                  |
+| `existingLicense(query)`                                      | Match family, owner and website against local records.                                                                                      |
+| `agentTask(plan)`                                             | Build a handoff with a public product URL. Keeps the private cart link separate.                                                            |
+| `importProof(info, files)`                                    | File [purchase details](../schemas/import.json) with a map of named buffers. Use a seller ZIP or separate license and receipt.              |
+| `listKits()`, `readKit(id)`                                   | Read private library metadata.                                                                                                              |
+| `zipKit(id, options?)`, `exportKit(id, target, options?)`     | Verify hashes and copy the named files. Pass `{ webOnly: true }` for an open website export.                                                |
+| `askAgentReview(terms)`, `claimReview(id, currentTerms)`      | Request a buyer decision and consume one matching assisted approval.                                                                        |
+| `reportOrder(id, order)`, `inbox(review)`, `collectOrder(id)` | Record the order, obtain the inbox and file the original proof.                                                                             |
+| `reconcile(id)`, `view(review)`, `recentReviews()`            | Recover or read order status without submitting another payment.                                                                            |
+| `serve(options?)`, `mcpConfig()`                              | Start the local interface or get an MCP configuration.                                                                                      |
 
 The type declarations ship in `dist`. For a real merchant connection, see [buyfont/merchant](sellers.md). Review the [privacy and trust model](../SECURITY.md) before passing results to another process.

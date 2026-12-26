@@ -1845,3 +1845,73 @@ fieldset {
 .notice > .inline-link {
   margin-top: 0.68rem;
 }
+.agent-note .switch {
+  margin-top: 0;
+}
+.agent-note .switch button {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.4rem;
+}
+#quote-message {
+  line-height: 1.5;
+  resize: vertical;
+}
+.identify > .field {
+  margin-top: 1.4rem;
+}
+.inventory .choices {
+  border-top: 1px solid var(--fine);
+}
+.inventory .choices li {
+  padding-bottom: 1rem;
+}
+.inventory .choices li:last-child {
+  border-bottom: 0;
+}
+.inventory .choices summary {
+  font-size: 0.875rem;
+  margin-top: 0.45rem;
+  color: var(--quiet);
+}
+.inventory .choices a > span {
+  flex-basis: 40%;
+}
+.inventory-records {
+  display: grid;
+  gap: 0.8rem;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  background: var(--well);
+}
+.inventory-records p {
+  margin-bottom: 0.25rem;
+}
+.inventory-records a.inline-link {
+  display: inline-flex;
+  padding: 0;
+  gap: 0.35rem;
+  min-height: 2rem;
+}
+.inventory-records a .icon {
+  width: 16px;
+  height: 16px;
+}
+.inventory .agent-note {
+  margin-top: 1rem;
+}
+.identify[hidden] {
+  display: none;
+}
+.inventory .notice {
+  margin-bottom: 0.65rem;
+}
+.setup .clients {
+  width: 100%;
+  margin-top: 0;
+}
+.setup .clients button {
+  flex: 1;
+  min-height: 2.5rem;
+  min-width: 0;
+}

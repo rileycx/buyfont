@@ -17,12 +17,13 @@ import {
   type Result,
   Wait,
 } from './common.js';
+import { composeInquiry, type Inquiry } from '../src/inquiry.js';
 import { cartProvider } from '../src/capabilities.js';
 import { Preview, type Specimen } from './preview.js';
 import { ProjectPicker } from './projects.js';
 import { Search } from './home.js';
 import { OpenStyles, SellerStyles } from './styles.js';
-import type { TypeHint } from '../src/hints.js';
+import { selectHint, selectionText, hintStyles, type Selection } from '../src/hints.js';
 import type { Font, Request, Details as Project } from '../src/types.js';
 
 function matchesLabel(f: Font) {
@@ -378,14 +379,26 @@ function Details({
     </form>
   );
 }
-function Handoff({ plan, task }: { plan: Result; task: string }) {
+function Handoff({ plan, task, hint }: { plan: Result; task: string; hint?: Selection }) {
   const [privateLink, include] = useState(false);
   const [project, pick] = useState<Project>();
   const [extra, write] = useState('');
+  const [toSeller, switchToSeller] = useState(false);
+  const [edits, editQuote] = useState<Inquiry>();
   const hasCart = plan.status === 'checkout_ready' && plan.offer && plan.actionUrl;
   const canAdd = !plan.request.licensee && !plan.request.domain;
+  const inquiry =
+    plan.inquiry &&
+    plan.font &&
+    (edits ??
+      composeInquiry(
+        plan.font,
+        { ...plan.request, ...(canAdd ? project : {}) },
+        hint && !('fallback' in hint && hint.fallback) ? hintStyles(hint) : [],
+      ));
   const text = [
     task,
+    hint ? 'Unverified style hint from the buyer — ' + JSON.stringify(selectionText(hint)) : null,
     canAdd && project?.licensee ? 'License owner — ' + project.licensee : null,
     canAdd && project?.domain ? 'Website — ' + project.domain : null,
     extra.trim() ? 'Additional project details — ' + extra.trim() : null,
@@ -399,44 +412,91 @@ function Handoff({ plan, task }: { plan: Result; task: string }) {
     .join('\n');
   return (
     <div class="agent-note">
-      <h3>Hand off to your agent</h3>
-      <p class="hint">
-        The request includes the product link and the details you supply. Check the text before sharing.
-      </p>
-      {canAdd ? <ProjectPicker onChange={pick} /> : null}
-      {!hasCart ? (
-        <div class="field">
-          <label for="extra">Details for your agent (optional)</label>
-          <textarea
-            id="extra"
-            rows={2}
-            placeholder="Family, styles, website or license owner"
-            maxLength={500}
-            value={extra}
-            onInput={(e) => write(e.currentTarget.value)}
-          />
+      {inquiry ? (
+        <div class="switch" role="group" aria-label="Write a request">
+          <button type="button" aria-pressed={!toSeller} onClick={() => switchToSeller(false)}>
+            For your agent
+          </button>
+          <button type="button" aria-pressed={toSeller} onClick={() => switchToSeller(true)}>
+            Ask for a quote
+          </button>
         </div>
       ) : null}
-      {hasCart ? (
-        <label class="share-link">
-          <input
-            type="checkbox"
-            checked={privateLink}
-            onChange={(e) => include(e.currentTarget.checked)}
-          />
-          Include the private cart link. Anyone with this link may see the cart.
-        </label>
+      <h3>{toSeller ? 'Draft a request for the seller' : 'Hand off to your agent'}</h3>
+      <p class="hint">
+        {toSeller
+          ? 'Check the seller, styles and project details. Copy the draft into your own email or the seller’s contact form. Nothing is sent here.'
+          : 'The request includes the product link and the details you supply. Check the text before sharing.'}
+      </p>
+      {canAdd ? <ProjectPicker onChange={pick} disabled={!!edits} /> : null}
+      {inquiry && toSeller ? (
+        <>
+          <Field name="quote-subject" prompt="Subject">
+            <input
+              id="quote-subject"
+              value={inquiry.subject}
+              onInput={(e) => editQuote({ ...inquiry, subject: e.currentTarget.value })}
+            />
+          </Field>
+          <Field name="quote-message" prompt="Message">
+            <textarea
+              id="quote-message"
+              rows={12}
+              value={inquiry.body}
+              onInput={(e) => editQuote({ ...inquiry, body: e.currentTarget.value })}
+            />
+          </Field>
+          <div class="actions">
+            <Copy value={inquiry.body} title="Copy message" primary />
+            <Copy value={inquiry.subject} title="Copy subject" />
+          </div>
+        </>
+      ) : (
+        <>
+          {!hasCart ? (
+            <div class="field">
+              <label for="extra">Details for your agent (optional)</label>
+              <textarea
+                id="extra"
+                rows={2}
+                placeholder="Family, styles, website or license owner"
+                maxLength={500}
+                value={extra}
+                onInput={(e) => write(e.currentTarget.value)}
+              />
+            </div>
+          ) : null}
+          {hasCart ? (
+            <label class="share-link">
+              <input
+                type="checkbox"
+                checked={privateLink}
+                onChange={(e) => include(e.currentTarget.checked)}
+              />
+              Include the private cart link. Anyone with this link may see the cart.
+            </label>
+          ) : null}
+          <div class="actions">
+            <Copy value={text} title="Copy request" />
+            <a href="#agents" class="inline-link">
+              Set up an agent
+            </a>
+          </div>
+          <details>
+            <summary>Read the request</summary>
+            <pre>{text}</pre>
+          </details>
+        </>
+      )}
+      {edits && canAdd ? (
+        <p class="hint">
+          To change project,{' '}
+          <button class="inline-link" type="button" onClick={() => editQuote(undefined)}>
+            reset the edited draft
+          </button>
+          .
+        </p>
       ) : null}
-      <div class="actions">
-        <Copy value={text} title="Copy request" />
-        <a href="#agents" class="inline-link">
-          Set up an agent
-        </a>
-      </div>
-      <details>
-        <summary>Read the request</summary>
-        <pre>{text}</pre>
-      </details>
     </div>
   );
 }
@@ -461,7 +521,7 @@ export function Install({ family }: { family: string }) {
     </div>
   );
 }
-export function FontPage({ id, go, hint }: { id: string; go: Go; hint?: TypeHint }) {
+export function FontPage({ id, go, hint }: { id: string; go: Go; hint?: Selection }) {
   const [plan, setPlan] = useState<Result>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -477,8 +537,7 @@ export function FontPage({ id, go, hint }: { id: string; go: Go; hint?: TypeHint
         return;
       }
       if (!buy && hint && value.status === 'open_license') {
-        const exact = String(hint.weight) + (hint.style === 'normal' ? '' : ' ' + hint.style);
-        value.request.styles = value.options?.styles.includes(exact) ? [exact] : [];
+        value.request.styles = selectHint(hint, value.options);
       }
       setPlan(value);
       setEdit(false);
@@ -513,19 +572,14 @@ export function FontPage({ id, go, hint }: { id: string; go: Go; hint?: TypeHint
   const canEdit = !!cartProvider(font) || ['shop', 'direct'].includes(font.source);
   return (
     <div class="detail">
-      <Back />
+      {hint && 'styles' in hint ? <Back href="#identify" text="Back to files" /> : <Back />}
       <div class="detail-layout">
         <div class="context">
           <p class="eyebrow">
             {font.seller} · {open ? font.license : 'Web license'}
           </p>
           <h1>{font.family}</h1>
-          {hint && !kit ? (
-            <p class="notice">
-              The page specifies {hint.family}, weight {hint.weight}, {hint.style}. Confirm the exact
-              family and style. CSS can name a fallback.
-            </p>
-          ) : null}
+          {hint && !kit ? <p class="notice">{selectionText(hint)}</p> : null}
           <p class="sub" role="status">
             {busy ? 'Checking the seller’s current options…' : plan.message}
           </p>
@@ -620,7 +674,7 @@ export function FontPage({ id, go, hint }: { id: string; go: Go; hint?: TypeHint
             </>
           )}
           <ErrorBox message={error} />
-          {!ask && !kit && task ? <Handoff plan={plan} task={task} /> : null}
+          {!ask && !kit && task ? <Handoff plan={plan} task={task} hint={hint} /> : null}
         </div>
       </div>
     </div>

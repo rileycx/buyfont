@@ -3,10 +3,13 @@ import { parse, type Rule, type AtRule } from 'postcss';
 import parseValue from 'postcss-value-parser';
 import { BuyfontError, ensure, label, normalize } from './types.js';
 
+export type Usage = 'primary' | 'fallback' | 'face' | 'file' | 'import';
 export interface FamilyRef {
   family: string;
   styles: string[];
   source: 'CSS' | 'font metadata';
+  roles: Usage[];
+  warning?: string;
 }
 const generic =
   /^(?:initial|unset|revert(?:-layer)?|inherit|serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|emoji|math|fangsong|-apple-system|blinkmacsystemfont)$/i;
@@ -22,8 +25,7 @@ function familyNames(
   let text = '';
   const push = () => {
     const value = text.trim();
-    if (label.safeParse(value).success && !generic.test(value) && !/[{}<>@:/\\]/.test(value))
-      out.push(value);
+    if (label.safeParse(value).success && !/[{}<>@:/\\]/.test(value)) out.push(value);
     text = '';
   };
   for (const n of parseValue(raw).nodes) {
@@ -35,8 +37,10 @@ function familyNames(
       if (v) out.push(...familyNames(v, vars, budget, depth + 1));
       else if (fallback >= 0)
         out.push(
+          '',
           ...familyNames(parseValue.stringify(n.nodes.slice(fallback + 1)), vars, budget, depth + 1),
         );
+      else out.push('');
     } else if (['string', 'word', 'space'].includes(n.type)) text += n.value;
     if (out.length > 200) break;
   }
@@ -47,12 +51,13 @@ function declaredStyle(parent: Rule | AtRule | undefined) {
   if (!parent) return '';
   const options: Record<string, string> = {};
   for (const node of parent.nodes ?? [])
-    if (node.type === 'decl' && ['font-weight', 'font-style'].includes(node.prop))
-      options[node.prop] = node.value;
+    if (node.type === 'decl' && ['font-weight', 'font-style'].includes(node.prop.toLowerCase()))
+      options[node.prop.toLowerCase()] = node.value.toLowerCase();
   const weight = options['font-weight'] || '';
   const slant = options['font-style'];
-  if (weight && !/^(?:normal|bold|[1-9]\d{0,2}(?: [1-9]\d{0,2})?)$/i.test(weight)) return '';
-  return [weight, slant === 'italic' ? 'italic' : ''].filter(Boolean).join(' ');
+  if (weight && !/^(?:normal|bold|(?:[1-9]\d{0,2}|1000)(?: (?:[1-9]\d{0,2}|1000))?)$/i.test(weight))
+    return '';
+  return [weight, slant === 'italic' || slant === 'oblique' ? slant : ''].filter(Boolean).join(' ');
 }
 // Static hints only. No network activity, local URLs, imports or CSS are executed.
 export function inspectCSS(css: string): FamilyRef[] {
@@ -60,6 +65,33 @@ export function inspectCSS(css: string): FamilyRef[] {
   try {
     const doc = parse(css, { from: undefined });
     const found = new Map<string, FamilyRef>();
+    function remember(family: string, style: string, role: Usage) {
+      if (!family || generic.test(family) || found.size >= 100) return;
+      const key = normalize(family);
+      const entry: FamilyRef = found.get(key) ?? { family, styles: [], roles: [], source: 'CSS' };
+      if (style && !entry.styles.includes(style) && entry.styles.length < 30) entry.styles.push(style);
+      if (!entry.roles.includes(role)) entry.roles.push(role);
+      found.set(key, entry);
+    }
+    // Only read declared family parameters. Never follow @import or src URLs.
+    doc.walkAtRules(/^import$/i, (rule) => {
+      if (found.size >= 100 || rule.params.length > 4096) return;
+      const start = parseValue(rule.params).nodes[0];
+      const value =
+        start?.type === 'string'
+          ? start.value
+          : start?.type === 'function' && start.value.toLowerCase() === 'url'
+            ? start.nodes[0]?.value
+            : undefined;
+      if (!value || !/^https:\/\/fonts\.googleapis\.com\/css2?\?/i.test(value)) return;
+      const url = new URL(value);
+      for (const param of url.searchParams.getAll('family')) {
+        for (const item of param.split('|')) {
+          const name = item.split(':')[0]!.trim();
+          if (label.safeParse(name).success && !/[{}<>@:/\\]/.test(name)) remember(name, '', 'import');
+        }
+      }
+    });
     const vars = new Map<string, string>();
     doc.walkDecls((d) => {
       if (variables.test(d.prop)) vars.set(d.prop, d.value);
@@ -84,18 +116,52 @@ export function inspectCSS(css: string): FamilyRef[] {
             .join(' ') || style;
         value = value.slice(size.index! + size[0].length);
       }
-      for (const family of familyNames(value, vars, budget)) {
-        const key = normalize(family);
-        const entry = found.get(key) ?? { family, styles: [] as string[], source: 'CSS' as const };
-        if (style && !entry.styles.includes(style) && entry.styles.length < 30)
-          entry.styles.push(style);
-        if (found.size < 100) found.set(key, entry);
-      }
+      const face = parent?.type === 'atrule' && parent.name.toLowerCase() === 'font-face';
+      for (const [index, family] of familyNames(value, vars, budget).entries())
+        remember(family, style, face ? 'face' : index === 0 ? 'primary' : 'fallback');
     });
     return Array.from(found.values());
   } catch {
     throw new BuyfontError('Could not read that stylesheet. Use a plain CSS file.');
   }
+}
+// OS/2.usWeightClass and the variable wght axis use the CSS numeric scale.
+// Some statically instanced variable fonts keep their original "Regular" name.
+export function styleFromTables(
+  name: string | undefined,
+  weight: number | undefined,
+  slant: 'italic' | 'oblique' | '',
+  range?: { min: number; max: number },
+) {
+  const slope = slant ? ' ' + slant : '';
+  if (range) return { style: `${range.min}–${range.max} variable` + slope };
+  if (!weight || !Number.isInteger(weight) || weight < 1 || weight > 1000) return { style: name };
+  const words = (name ?? '')
+    .toLowerCase()
+    .replace(/\b(?:italic|oblique)\b/g, '')
+    .trim()
+    .replace(/[\s-]+/g, '');
+  const known = new Map<string, number>([
+    ['thin', 100],
+    ['extralight', 200],
+    ['light', 300],
+    ['regular', 400],
+    ['normal', 400],
+    ['medium', 500],
+    ['semibold', 600],
+    ['bold', 700],
+    ['extrabold', 800],
+    ['black', 900],
+  ]);
+  const canonical = known.get(words);
+  const warning =
+    canonical && canonical !== weight
+      ? `The file calls this style “${name}” but its numeric weight is ${weight}. Confirm the exact cut with the seller.`
+      : undefined;
+  return {
+    style: words && !canonical ? `${name} (${weight}${slope})` : String(weight) + slope,
+    warning,
+  };
 }
 export async function inspectFile(filename: string, data: Buffer): Promise<FamilyRef[]> {
   if (extname(filename).toLowerCase() === '.css') return inspectCSS(data.toString());
@@ -109,11 +175,29 @@ export async function inspectFile(filename: string, data: Buffer): Promise<Famil
     ensure(!('fonts' in font), 'Select one font file.');
     const family = label.parse(font.getName('preferredFamily') || font.familyName);
     ensure(!/[{}<>@:/\\]/.test(family), 'Check the family name.');
-    const w = font.variationAxes?.wght;
-    const style = w
-      ? `${w.min}–${w.max} variable`
-      : font.getName('preferredSubfamily') || font.subfamilyName;
-    return [{ family, styles: style ? [label.parse(style)] : [], source: 'font metadata' }];
+    const name = font.getName('preferredSubfamily') || font.subfamilyName || '';
+    const os2 = font['OS/2'];
+    const slant =
+      os2?.fsSelection?.oblique || /oblique/i.test(name)
+        ? 'oblique'
+        : os2?.fsSelection?.italic || /italic/i.test(name)
+          ? 'italic'
+          : '';
+    const { style, warning } = styleFromTables(
+      name ? label.parse(name) : undefined,
+      os2?.usWeightClass,
+      slant,
+      font.variationAxes?.wght,
+    );
+    return [
+      {
+        family,
+        styles: style ? [label.parse(style)] : [],
+        source: 'font metadata',
+        roles: ['file'],
+        ...(warning ? { warning } : {}),
+      },
+    ];
   } catch {
     throw new BuyfontError('Could not read this font’s family name. Enter the name or seller link.');
   }

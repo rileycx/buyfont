@@ -18,6 +18,7 @@ npm run test:ui
 
 ## Test the downloads
 
+- `npm run plugin` regenerates the Git-backed Codex and Claude Code catalogs, copies the skill into `plugins/buyfont` and builds the portable ZIP in `artifacts/`. Run this after updating the skill or plugin metadata. Commit the generated manifests and skill copies. `npm run check` verifies that they match.
 - `npm run build` creates the [Chrome extension](docs/picker.md) in `dist/extension/` and `dist/buyfont-chrome.zip`. The browser tests inspect the shipped permissions. For popup interaction only, a temporary copy can access the local fixture page because a scripted click doesn’t grant Chrome’s `activeTab` access.
 - `npm run bundle:mcpb` builds an unsigned [desktop bundle](docs/agents.md#desktop-bundle) in `artifacts/`. The build installs production dependencies in a temporary directory, unpacks the result, checks the tool list and opens a simulated review through an MCP client. No seller account is involved.
 

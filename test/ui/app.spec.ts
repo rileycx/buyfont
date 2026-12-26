@@ -41,7 +41,7 @@ test('identify a local file, choose a family, and get a variable web kit', async
   await page.goto('/');
   await page.getByRole('link', { name: 'Identify a font' }).click();
   await page.getByLabel('Choose a file').setInputFiles('dist/assets/inter.woff2');
-  await expect(page.getByText('100–900 variable')).toBeVisible();
+  await expect(page.getByText('100–900 variable', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: /Inter 100/ }).click();
   await page.getByRole('button', { name: 'Variable 100–900' }).click();
   await page.getByRole('button', { name: 'Get web kit' }).click();
@@ -61,7 +61,7 @@ test('static CSS discovery does not navigate or fetch its content', async ({ pag
       '@import "https://example.test/private"; body{font-family: "ABC Diatype", serif;font-weight:700}',
     ),
   });
-  await expect(page.getByText('ABC Diatype')).toBeVisible();
+  await expect(page.getByText('ABC Diatype', { exact: true })).toBeVisible();
   expect(requests).toEqual([]);
 });
 test('an enterprise web request stops for a quote without preparing a cart', async ({ page }) => {
@@ -429,4 +429,114 @@ test('cart forms show duration or computer choices only where needed', async ({ 
   expect(await computers.evaluate((n) => (n as HTMLInputElement).checkValidity())).toBe(true);
   await expect(page.getByLabel('Monthly pageviews')).toHaveCount(0);
   await expect(page.getByLabel('License duration')).toHaveCount(0);
+});
+test('a seller quote draft stays local, editable and separate from the agent request', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  const external: string[] = [];
+  page.on('request', (r) => {
+    if (!r.url().startsWith('http://127.0.0.1:')) external.push(r.url());
+  });
+  await search(page, 'https://foundry.example/products/rose?utm_source=client');
+  await page.getByRole('button', { name: 'Ask for a quote' }).click();
+  const subject = page.getByRole('textbox', { name: 'Subject' });
+  const body = page.getByRole('textbox', { name: 'Message' });
+  await expect(subject).toHaveValue('License quote for a website');
+  await expect(body).toHaveValue(/products\/rose/);
+  expect(await body.inputValue()).not.toContain('utm_source');
+  expect(await body.inputValue()).not.toContain('review_checkout');
+  await body.fill('A separate message for the seller');
+  await page.getByRole('button', { name: 'For your agent' }).click();
+  await page.getByText('Read the request').click();
+  await expect(page.locator('.agent-note pre')).not.toContainText('A separate message');
+  await page.getByRole('button', { name: 'Ask for a quote' }).click();
+  await expect(body).toHaveValue('A separate message for the seller');
+  await expect(page.getByRole('button', { name: 'Copy message' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(external).toEqual([]);
+});
+test('multi-file inspection separates identical bytes, fallbacks and private information', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 840 });
+  await search(page, 'Instrument Serif');
+  await page.getByRole('button', { name: 'Get web kit' }).click();
+  await expect(page.getByRole('heading', { name: 'Web kit ready' })).toBeVisible();
+  await page.goto('/#identify');
+  await page.getByLabel('Choose a file').setInputFiles([
+    {
+      name: 'site-internal.css',
+      mimeType: 'text/css',
+      buffer: Buffer.from(
+        'p{font-family:"Instrument Serif",Georgia,serif} h1{font-family:Trade; font-weight:700}',
+      ),
+    },
+    {
+      name: 'private-original.woff2',
+      mimeType: 'font/woff2',
+      buffer: await readFile('dist/assets/instrument.woff2'),
+    },
+  ]);
+  await expect(page.getByText('Identical file', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Only listed as a fallback.', { exact: false })).toBeVisible();
+  await page.getByText('Read the request').click();
+  const copied = await page.locator('.agent-note pre').innerText();
+  expect(copied).toContain('Instrument Serif');
+  expect(copied).toContain('Trade');
+  expect(copied).not.toContain('Georgia');
+  expect(copied).not.toContain('private-original');
+  expect(copied).not.toContain('site-internal');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole('link', { name: 'Try saved files' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Instrument Serif' })).toBeVisible();
+});
+test('a file selection carries exact styles into a kit and an unconfirmed weight into a seller draft', async ({
+  page,
+}) => {
+  await page.goto('/#identify');
+  await page.getByLabel('Choose a file').setInputFiles({
+    name: 'private.css',
+    mimeType: 'text/css',
+    buffer: Buffer.from(
+      'p {font-family:"Instrument Serif";font-style:italic;font-weight:400} h1 {font-family:Suisse Intl;font-weight:500}',
+    ),
+  });
+  await page.getByRole('link', { name: /Instrument Serif/ }).click();
+  await expect(page.getByRole('button', { name: '400 Regular italic' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('button', { name: '400 Regular', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await page.getByRole('link', { name: 'Back to files' }).click();
+  await page.getByRole('link', { name: /Suisse Intl/ }).click();
+  await page.getByRole('button', { name: 'Ask for a quote' }).click();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(
+    /500.*confirm the matching styles/,
+  );
+  expect(page.url()).not.toContain('private.css');
+  await page.getByRole('link', { name: 'Back to files' }).first().click();
+  await expect(page.getByRole('link', { name: /Instrument Serif/ })).toBeVisible();
+});
+test('agent setup offers versioned installs and the local server configuration', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/#agents');
+  const { version } = JSON.parse(await readFile('package.json', 'utf8'));
+  const setup = page.locator('article.setup');
+  await expect(setup.locator('pre')).toContainText(
+    'codex plugin marketplace add rileycx/buyfont --ref v' + version,
+  );
+  await expect(setup.locator('pre')).toContainText('codex plugin add buyfont@buyfont-tools');
+  await setup.getByRole('button', { name: 'Claude Code' }).click();
+  await expect(setup.locator('pre')).toHaveText(
+    'claude plugin install buyfont --marketplace rileycx/buyfont#v' + version,
+  );
+  await setup.getByRole('button', { name: 'Other' }).click();
+  await expect(setup.locator('pre')).toContainText('mcpServers');
+  const config = JSON.parse(await setup.locator('pre').innerText());
+  expect(config.mcpServers.buyfont.args.at(-1)).toBe('mcp');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

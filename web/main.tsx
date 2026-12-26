@@ -1,4 +1,4 @@
-import { parseHint } from '../src/hints.js';
+import { parseHint, parseFileHint } from '../src/hints.js';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Identify } from './identify.js';
@@ -54,7 +54,8 @@ function App() {
   const library = path === 'library' || path.startsWith('library/');
   const web = path.startsWith('web/');
   const review = path.startsWith('review/');
-  const hint = path.startsWith('pick/') ? parseHint(path.slice(5)) : undefined;
+  const fileHint = path.startsWith('files/') ? parseFileHint(path.slice(6)) : undefined;
+  const hint = path.startsWith('pick/') ? parseHint(path.slice(5)) : fileHint;
   const detail = path.startsWith('font/') || !!hint;
   const links = [
     ['', 'Find a font'],
@@ -118,13 +119,12 @@ function App() {
         )}
       </header>
       <main class="frame" tabIndex={-1}>
+        {!reviewOnly && (path === 'identify' || !!fileHint) ? <Identify hidden={!!fileHint} /> : null}
         {web ? (
           <Website id={path.slice(4)} key={path} />
         ) : review ? (
           <ReviewPage id={path.slice(7)} key={path} />
-        ) : path === 'identify' ? (
-          <Identify />
-        ) : library ? (
+        ) : path === 'identify' ? null : library ? (
           <Library key={path} initial={query} />
         ) : path === 'agents' ? (
           <Agents />

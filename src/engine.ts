@@ -8,6 +8,7 @@ import { grilliOptions, planGrilli } from './providers/grilli.js';
 import { klimOptions, planKlim } from './providers/klim.js';
 import { planOpen, openById } from './providers/open.js';
 import { planShop, shopById, shopId } from './providers/shop.js';
+import { composeInquiry } from './inquiry.js';
 import { profile, priorOrders } from './vault.js';
 export { existingLicense } from './vault.js';
 import {
@@ -87,6 +88,7 @@ export async function requestFont(input: Request, buy = true): Promise<Plan> {
       ? await priorOrders({ licensee, domain, family: resolved.family })
       : [];
   const plan = await planFor(request, resolved, buy);
+  if (plan.status === 'manual_review') plan.inquiry = composeInquiry(resolved, request);
   if (previous.length) {
     plan.previous = previous;
     plan.notes = [

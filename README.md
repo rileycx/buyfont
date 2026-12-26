@@ -11,35 +11,35 @@ Buyfont is a local app, command-line tool and [MCP server](docs/agents.md) for d
 
 ![Buyfont’s search box, font specimens, and commercial and open font lists](docs/images/buyfont.png)
 
-[Watch the 29-second walkthrough](https://github.com/rileycx/buyfont/releases/download/v0.2.0/buyfont-walkthrough.mp4) · [See seller coverage](docs/coverage.md) · [Download the release](https://github.com/rileycx/buyfont/releases/tag/v0.2.0)
+[Watch the 29-second walkthrough](https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-walkthrough.mp4) · [See seller coverage](docs/coverage.md) · [Download the release](https://github.com/rileycx/buyfont/releases/tag/v0.3.0)
 
 ## Try it
 
-| Start here                 | How to use it                                                                                                              |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **I see a font I like**    | Install the [Chrome picker](docs/picker.md), select text, and click **Copy for agent**.                                    |
-| **I want to ask my agent** | Use the [desktop MCP bundle](docs/agents.md#desktop-bundle) in a compatible app, or [connect your CLI](#connect-an-agent). |
-| **I have a file**          | Open the local app below, choose **Identify a font**, and drop a stylesheet or font file.                                  |
+| Start here                 | How to use it                                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **I see a font I like**    | Install the [Chrome picker](docs/picker.md), select text, and click **Copy for agent**.                                      |
+| **I want to ask my agent** | [Install the Codex or Claude Code plugin](#connect-an-agent) or use the [desktop MCP bundle](docs/agents.md#desktop-bundle). |
+| **I have a file**          | Choose **Identify a font** and drop in stylesheets or font files. Compare them with your saved kits.                         |
 
 You need [Node.js](https://nodejs.org/) 22.18 or later. Run this in a terminal to open Buyfont in your browser.
 
 ```sh
-npx --yes https://github.com/rileycx/buyfont/releases/download/v0.2.0/buyfont-0.2.0.tgz serve --open
+npx --yes https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-0.3.0.tgz serve --open
 ```
 
 Try **Fraunces** to get a real web kit. Choose **Try a demo** to review a simulated order without a payment account. Stop the local server with Ctrl+C.
 
-For repeated use, install the [release](https://github.com/rileycx/buyfont/releases/tag/v0.2.0). The optional browser download enables the supported foundry carts.
+For repeated use, install the [release](https://github.com/rileycx/buyfont/releases/tag/v0.3.0). The optional browser download enables the supported foundry carts.
 
 ```sh
-npm install --global https://github.com/rileycx/buyfont/releases/download/v0.2.0/buyfont-0.2.0.tgz
+npm install --global https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-0.3.0.tgz
 buyfont install-browser
 buyfont serve --open
 ```
 
 ## What happens when you ask for a font?
 
-The release checks covered **13 commercial foundries**, MyFonts web variants and a live Fontsource catalog of **2,871 open families**. The [coverage table](docs/coverage.md) lists each tested example. You can give the agent a public product link for any shop.
+The release checks covered **13 commercial foundries**, MyFonts web variants and a live Fontsource catalog of **over 2,800 open families**. The [coverage table](docs/coverage.md) lists each tested example. You can give the agent a public product link for any shop.
 
 | Request                         | What Buyfont can do                                                                                                  |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -56,19 +56,29 @@ See the [coverage table](docs/coverage.md) for live-tested shops, what each one 
 
 ## Connect an agent
 
-After installing, run `buyfont config` for your local MCP configuration, or open **Agent setup** in the app. For Codex CLI, run the following command.
+Install the [plugin](plugins/buyfont) in one client. It includes the [buy-font skill](skills/buy-font/SKILL.md) and uses npx to start the 11 local tools. You need Node.js 22.18 or later. Restart the client after installing.
+
+**Codex CLI**
 
 ```sh
-codex mcp add buyfont -- buyfont mcp
+codex plugin marketplace add rileycx/buyfont --ref v0.3.0
+codex plugin add buyfont@buyfont-tools
 ```
 
-The optional [buy-font skill](skills/buy-font/SKILL.md) teaches an agent to identify the exact family, check earlier licenses, ask for missing facts together, and finish an approved order. [Set up your agent →](docs/agents.md)
+**Claude Code**
+
+```sh
+claude plugin install buyfont --marketplace rileycx/buyfont#v0.3.0
+```
+
+For other clients, use **Agent setup** in the local app, run `buyfont config` after installing the CLI, or read the [setup guide](docs/agents.md). Foundry cart preparation also needs [Chromium](docs/agents.md#desktop-bundle).
 
 Save the facts you reuse under **License library → Saved projects**. Then ask for “Söhne Buch for project studio.” The project answers the routine questions. Verify that its traffic and company details are current.
 
 ## Use the terminal
 
 ```sh
+buyfont inventory ./src ./public/fonts --profile studio
 buyfont inspect ./site.css
 buyfont search "Neue Helvetica"
 buyfont styles "Söhne"
@@ -96,7 +106,15 @@ buyfont check "ABC Diatype" --profile studio
 buyfont "ABC Diatype Regular" --profile studio --prepare
 ```
 
+Need a custom quote? Choose **Ask for a quote** on a seller handoff, or run `buyfont inquiry "Suisse Intl Regular" --profile studio`. Review the editable draft before sharing it. Buyfont sends no email.
+
 Add `--json` for structured output. Use `buyfont --help` to see all commands. [Read the CLI guide →](docs/cli.md)
+
+## Check a project before buying
+
+Run `buyfont inventory ./src ./public/fonts` for a local report. Add `--profile studio` to check earlier purchases for that client and site. See the primary CSS families, fallback choices, imports, local font metadata and WOFF2 files that match saved copies byte for byte. A match is a reason to verify the original terms. A missing record does not mean you need a new license.
+
+The app’s **Identify a font** view can copy a review request for your agent without including file paths, project details or families found only as fallbacks. [How inspection works →](docs/cli.md#check-a-project)
 
 ## Review once
 

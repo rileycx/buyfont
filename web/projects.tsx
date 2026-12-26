@@ -4,7 +4,15 @@ import { api, Button, ErrorBox, errorMessage, Field, Icon } from './common.js';
 
 type Project = { name: string; details: Details };
 
-export function ProjectPicker({ onChange }: { onChange: (details?: Details) => void }) {
+export function ProjectPicker({
+  onChange,
+  disabled,
+  id = 'saved-project',
+}: {
+  id?: string;
+  onChange: (details?: Details) => void;
+  disabled?: boolean;
+}) {
   const [items, set] = useState<Project[]>([]);
   useEffect(() => {
     api<Project[]>('profiles')
@@ -14,9 +22,10 @@ export function ProjectPicker({ onChange }: { onChange: (details?: Details) => v
   if (!items.length) return null;
   return (
     <div class="field">
-      <label for="saved-project">Saved project</label>
+      <label for={id}>Saved project</label>
       <select
-        id="saved-project"
+        id={id}
+        disabled={disabled}
         onChange={(e) => onChange(items.find((item) => item.name === e.currentTarget.value)?.details)}
       >
         <option value="">Enter details</option>

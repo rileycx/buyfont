@@ -2,14 +2,46 @@
 
 Buyfont runs locally over MCP stdio. The buyer and the Buyfont process should be on the same trusted computer. The review link points to that computer’s loopback address. Remote clients need a local companion or browser access to that machine. Do not expose the local server to the internet.
 
+## Codex and Claude Code plugins
+
+Choose one setup per client. The [GitHub plugin](../plugins/buyfont) pairs the buy-font skill with a local MCP server. It needs Git, npm and Node.js 22.18 or later on the client’s PATH. The first start uses `npx` to fetch the pinned release from GitHub and resolve its runtime dependencies from npm. Review the [server command](../plugins/buyfont/mcp.json), [source](../src) and [privacy notes](../SECURITY.md) before installing.
+
+### Codex CLI
+
+Run these commands from a terminal. They add the [Git-backed marketplace](https://developers.openai.com/plugins/build/plugins) at the release tag and install Buyfont. Restart the client and check the registered tools with `codex mcp list`.
+
+```sh
+codex plugin marketplace add rileycx/buyfont --ref v0.3.0
+codex plugin add buyfont@buyfont-tools
+```
+
+To remove the plugin, run `codex plugin remove buyfont@buyfont-tools`. To remove the catalog too, run `codex plugin marketplace remove buyfont-tools`.
+
+### Claude Code
+
+Use the [marketplace install command](https://code.claude.com/docs/en/plugins/install) from a terminal with a recent version of Claude Code.
+
+```sh
+claude plugin install buyfont --marketplace rileycx/buyfont#v0.3.0
+```
+
+In a Claude Code session, the equivalent is `/plugin install buyfont --marketplace rileycx/buyfont#v0.3.0`. Reload plugins or restart, then check `/mcp` in a project you trust. To uninstall, run `claude plugin uninstall buyfont@buyfont-tools`.
+
+### Troubleshooting
+
+- If the first launch times out, run `npx --yes https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-0.3.0.tgz --version` once to populate the package cache.
+- If GitHub shorthand tries SSH on a machine without a GitHub key, substitute `https://github.com/rileycx/buyfont.git` for `rileycx/buyfont` and keep the tag selector.
+- If your client doesn’t support Git plugins, use the [desktop bundle](#desktop-bundle) or [CLI configuration](#one-time-setup). For clients that understand the [portable manifest](https://agent-plugins.org/), the [plugin ZIP](https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-plugin.zip) contains the manifests and skill. The client still needs npx.
+- Removing a plugin leaves your private `~/.buyfont` library in place. Keep your original purchase documents.
+
 ## Desktop bundle
 
-Download [buyfont-0.2.0.mcpb](https://github.com/rileycx/buyfont/releases/download/v0.2.0/buyfont-0.2.0.mcpb) and open it in a client that accepts [MCP bundles](https://github.com/modelcontextprotocol/mcpb) and provides Node.js 22.18 or later. Review the publisher, [release checksums](https://github.com/rileycx/buyfont/releases/download/v0.2.0/SHA256SUMS) and requested tools. The bundle is unsigned. If your client requires a signature or has an older runtime, use the CLI setup below.
+Download [buyfont-0.3.0.mcpb](https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-0.3.0.mcpb) and open it in a client that accepts [MCP bundles](https://github.com/modelcontextprotocol/mcpb) and provides Node.js 22.18 or later. Review the publisher, [release checksums](https://github.com/rileycx/buyfont/releases/download/v0.3.0/SHA256SUMS) and requested tools. The bundle is unsigned. If your client requires a signature or has an older runtime, use the CLI setup below.
 
 The bundle contains the server, production dependencies, license notices, local review pages and the buy-font instructions. It includes no account, token or browser binary. Try asking for “Inter Bold” first. Browser cart preparation needs a matching Playwright Chromium installation on the same computer. To install the optional browser from a terminal, run the following with Node.js 22.18 or later.
 
 ```sh
-npx --yes https://github.com/rileycx/buyfont/releases/download/v0.2.0/buyfont-0.2.0.tgz install-browser
+npx --yes https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-0.3.0.tgz install-browser
 ```
 
 ## One-time setup
@@ -35,7 +67,7 @@ For an MCP client that accepts JSON, merge the output of `buyfont config` into i
 }
 ```
 
-For a repository-scoped [agent skill](https://developers.openai.com/codex/skills/), copy the directory [skills/buy-font](../skills/buy-font) to `.agents/skills/buy-font` in the project where the agent works. You can also extract the [release skill archive](https://github.com/rileycx/buyfont/releases/download/v0.2.0/buy-font-skill.zip) into `.agents/skills/`. Keep its `references` and `agents` folders. The skill works with MCP or the CLI.
+For a repository-scoped [agent skill](https://developers.openai.com/codex/skills/), copy the directory [skills/buy-font](../skills/buy-font) to `.agents/skills/buy-font` in the project where the agent works. You can also extract the [release skill archive](https://github.com/rileycx/buyfont/releases/download/v0.3.0/buy-font-skill.zip) into `.agents/skills/`. Keep its `references` and `agents` folders. The skill works with MCP or the CLI.
 
 ## Try a real workflow
 
@@ -53,7 +85,7 @@ Try `demo_purchase` before connecting a real account. It produces a local simula
 
 | MCP tool           | Purpose                                                                                                                                                    |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `inspect_css`      | Extract possible names and styles from supplied CSS. No CSS imports are fetched.                                                                           |
+| `inspect_css`      | Read CSS names, styles and fallback roles. Supply a profile or owner and site to include earlier purchases. No imports are fetched.                        |
 | `find_fonts`       | Return candidates, stable listing IDs where available, seller guidance and an optional search query.                                                       |
 | `font_options`     | Read styles, packages and subsets without creating a seller cart.                                                                                          |
 | `existing_license` | Check exact family records. Supply `profile` or both `licensee` and `domain` for private orders. Verify term, usage, style and authenticity independently. |
@@ -87,6 +119,8 @@ Use just the fields needed for this seller. Never pass payment secrets, private 
 - `open_license` is a free preview plan. `delivered` includes the open kit. Share its local `websiteUrl` with the buyer while the process runs. It gives access to that kit’s saved previews and website files. The buyer can reopen them under **License library → Try saved files** later. Keep all license notices.
 - `checkout_ready` provides a seller link and a provisional amount. `manual_review` calls for verification on the seller’s page. Neither status indicates a payment.
 - `awaiting_approval` is a connected seller quote or simulation. Send the buyer to the private review and check `purchase_status`. The connected flow handles submission itself. Never submit the same purchase in the browser.
+
+If a shop requires a custom quote, `manual_review` can include an unsent `inquiry` with a subject and message. Confirm the seller, legal licensee, usage figures and recipient with the buyer before sharing any details. A quote request or seller estimate cannot authorize a payment.
 
 ## Assisted purchase
 

@@ -71,6 +71,18 @@ test('stdio works with an MCP client and exposes no tool that approves payment',
   ]);
   const css = await result('inspect_css', { css: 'body { font-family: "Example Serif", serif }' });
   assert.equal(css.families[0].family, 'Example Serif');
+  assert.deepEqual(css.families[0].roles, ['primary']);
+  assert.equal(css.includesProjectRecords, false);
+  const pair = await result('inspect_css', {
+    css: 'h1 {font-family: Example, sans-serif, Arial}',
+    licensee: 'Sample Studio',
+    domain: 'example.org',
+  });
+  assert.equal(pair.includesProjectRecords, true);
+  assert.deepEqual(pair.families.find((f: { family: string }) => f.family === 'Arial').roles, [
+    'fallback',
+  ]);
+  assert.equal((await call('inspect_css', { css: 'body{}', path: '.' })).isError, true);
   const missing = await result('buy_font', { font: 'dinamo:diatype' });
   assert.equal(missing.status, 'needs_info');
   assert.ok(missing.questions.some((q: { field: string }) => q.field === 'employees'));

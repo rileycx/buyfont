@@ -1,7 +1,9 @@
+import { version } from '../src/version.js';
 import { useEffect, useState } from 'preact/hooks';
 import { api, Back, Copy, ErrorBox, errorMessage } from './common.js';
 
 export function Agents() {
+  const [client, choose] = useState<'Codex' | 'Claude Code' | 'Other'>('Codex');
   const [configuration, set] = useState('');
   const [error, setError] = useState('');
   useEffect(() => {
@@ -9,6 +11,11 @@ export function Agents() {
       .then((r) => set(JSON.stringify(r, null, 2)))
       .catch((e) => setError(errorMessage(e)));
   }, []);
+  const command =
+    client === 'Codex'
+      ? `codex plugin marketplace add rileycx/buyfont --ref v${version}
+codex plugin add buyfont@buyfont-tools`
+      : `claude plugin install buyfont --marketplace rileycx/buyfont#v${version}`;
   const prompt =
     'Buy ABC Diatype Regular for our website. Check for an existing license and show me the final total and license owner before paying.';
   return (
@@ -20,18 +27,60 @@ export function Agents() {
         output.
       </p>
       <section>
-        <h2>Add Buyfont to your MCP client</h2>
-        <p>
-          Merge this server entry into your client’s configuration, then restart the client. The paths
-          below point to this installation.
-        </p>
-        {configuration ? (
+        <h2>Choose your client</h2>
+        <div class="switch clients" role="group" aria-label="Agent client">
+          {(['Codex', 'Claude Code', 'Other'] as const).map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={client === name}
+              onClick={() => choose(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        {client !== 'Other' ? (
           <>
-            <pre>{configuration}</pre>
-            <Copy value={configuration} title="Copy configuration" />
+            <p>
+              Run {client === 'Codex' ? 'these commands' : 'this command'} in a terminal. The GitHub
+              plugin adds the buy-font skill and the local Buyfont server. It uses npx with Node.js
+              22.18 or later.
+            </p>
+            <pre>{command}</pre>
+            <Copy
+              key={client}
+              value={command}
+              title={client === 'Codex' ? 'Copy commands' : 'Copy command'}
+              primary
+            />
+            <p class="hint">
+              Restart the client after installation. If you already connected Buyfont, skip this step.
+            </p>
           </>
-        ) : null}
-        <ErrorBox message={error} />
+        ) : (
+          <>
+            <p>
+              Merge this server entry into your client’s configuration, then restart the client. The
+              paths below point to this installation.
+            </p>
+            {configuration ? (
+              <>
+                <pre>{configuration}</pre>
+                <Copy value={configuration} title="Copy configuration" />
+              </>
+            ) : null}
+            <ErrorBox message={error} />
+          </>
+        )}
+        <a
+          class="inline-link"
+          href={`https://github.com/rileycx/buyfont/blob/v${version}/docs/agents.md`}
+          rel="noreferrer"
+          target="_blank"
+        >
+          Desktop bundle and setup guide
+        </a>
       </section>
       <section>
         <h2>Ask for a font</h2>

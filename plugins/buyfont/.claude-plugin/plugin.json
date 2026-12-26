@@ -1,0 +1,53 @@
+{
+  "name": "buyfont",
+  "version": "0.3.0",
+  "description": "Find web font licenses, prepare foundry checkout and collect self-hosting kits from your agent, terminal or browser.",
+  "author": { "name": "Buyfont contributors", "url": "https://github.com/rileycx/buyfont" },
+  "homepage": "https://github.com/rileycx/buyfont#readme",
+  "repository": "https://github.com/rileycx/buyfont",
+  "license": "MIT",
+  "keywords": ["webfonts", "typography", "font-licensing", "mcp", "cli", "woff2"],
+  "network": {
+    "hosts": [
+      "abcdinamo.com",
+      "api.fontsource.org",
+      "cdn.jsdelivr.net",
+      "commercialtype.com",
+      "data.jsdelivr.com",
+      "domicilefoundry.com",
+      "fontdue.typejockeys.com",
+      "fortfoundry.com",
+      "github.com",
+      "jtdtype.com",
+      "klim.co.nz",
+      "mass-driver.com",
+      "mcp.shop.com",
+      "registry.npmjs.org",
+      "release-assets.githubusercontent.com",
+      "store.domicilefoundry.com",
+      "store.fortfoundry.com",
+      "store.identity-letters.com",
+      "store.jtdtype.com",
+      "store.latinotype.com",
+      "store.mass-driver.com",
+      "www.dopestype.com",
+      "www.grillitype.com",
+      "www.identity-letters.com",
+      "www.latinotype.com",
+      "www.typedunord.com",
+      "www.typejockeys.com"
+    ]
+  },
+  "mcpServers": {
+    "buyfont": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--prefer-offline",
+        "https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-0.3.0.tgz",
+        "mcp"
+      ]
+    }
+  }
+}

@@ -200,6 +200,13 @@ function foundries(): Font[] {
           }
         }
       }
+      if (group.key === 'swiss') {
+        entry.metric = 'employees';
+        entry.notes = [
+          'Confirm the personal or company plan. Company pricing uses the employees of the licensed entity. Request a quote for a group.',
+          'Check whether contractors need the Sharing Extension or separate coverage.',
+        ];
+      }
       if (group.key === 'swiss' && slug === 'suisse') {
         const members = ['Int’l', 'Works', 'Screen', 'Int’l Mono', 'Int’l Condensed', 'Neue'];
         for (const member of members) {
@@ -210,7 +217,11 @@ function foundries(): Font[] {
             id: entry.id + ':' + normalize(member).replace('’', '').replace(' ', '-'),
             parent: entry.id,
             aliases: member.startsWith('Int’l')
-              ? [family.replace('Int’l', 'International'), family.replace('’', "'")]
+              ? [
+                  family.replace('Int’l', 'International'),
+                  family.replace('’', "'"),
+                  family.replace('’', ''),
+                ]
               : [],
           });
         }

@@ -6,7 +6,7 @@ Start with any family name or public HTTPS product page. A name can identify sev
 
 ## Open files
 
-[Fontsource](https://fontsource.org/docs/api/introduction) returned 2,871 distinct family names in the release check on December 26, 2026. The live catalog changes. Buyfont looks up exact family metadata, checks the selected weights, slants and subsets, and fetches a versioned package from [jsDelivr](https://www.jsdelivr.com/). It checks for the expected license text before returning the WOFF2 files. [Variable weights](https://fontsource.org/docs/api/variable) require a confirmed weight axis. Choose static or variable files for a given kit.
+[Fontsource](https://fontsource.org/docs/api/introduction) returned 2,870 to 2,871 distinct family names across the release checks on December 26, 2026. The live catalog changes. Buyfont looks up exact family metadata, checks the selected weights, slants and subsets, and fetches a versioned package from [jsDelivr](https://www.jsdelivr.com/). It checks for the expected license text before returning the WOFF2 files. [Variable weights](https://fontsource.org/docs/api/variable) require a confirmed weight axis. Choose static or variable files for a given kit.
 
 ![Editing an open Fraunces specimen and selecting variable italic files](images/specimen.png)
 
@@ -42,12 +42,13 @@ For Dinamo, use `--enterprise` if the group is publicly traded or had more than 
 
 Buyfont searches the [Shop catalog](https://shopify.dev/docs/agents/shop-mcp) in the US market. It also searches MyFonts specifically. For eligible MyFonts products, Buyfont verifies the Webfonts option, exact product, quantity, variant and smallest matching monthly pageview tier. The release check matched **Neue Helvetica Pro 55 Roman** at 22,500 monthly pageviews to the 25,000 tier. It did not submit an order.
 
-Check the [MyFonts license information](https://www.myfonts.com/pages/faq), the applicable EULA, owner, billing period, renewal and domain at checkout. A marketplace listing can default to desktop rights. Opening a Shop checkout link can replace the current cart. Buyfont does not call Shop’s payment tool. Follow [Shop’s checkout requirements](https://shopify.dev/docs/agents/carts-and-checkout) if a separate authorized client completes the order.
+[MyFonts requires an account](https://www.myfonts.com/pages/faq) to place an order. For a client, enter the client’s name or legal company name in **License Information** and check it on the invoice. Verify the applicable EULA, web rights, billing period, renewal and domain at checkout. A marketplace listing can default to desktop rights. Opening a Shop checkout link can replace the current cart. Buyfont does not call Shop’s payment tool. Follow [Shop’s checkout requirements](https://shopify.dev/docs/agents/carts-and-checkout) if a separate authorized client completes the order.
 
 ## Other sellers and editions
 
 The local directory contains public names, aliases and product links. It includes entries for Pangram Pangram, Fontshare, Swiss Typefaces, CoType, Schick Toikka, Displaay, Optimo, OH no Type Co, Blaze Type, Faire Type, HAL Typefaces, ArrowType, General Type Studio, Mark Simonson Studio, [Samuelstype](https://www.samuelstype.se/licences) and [Studio René Bieder](https://www.renebieder.com/info#licenses). These entries guide the agent to the seller. Verify the page, edition, style and current terms before purchase.
 
+- [Swiss Typefaces](https://www.swisstypefaces.com/licensing/) offers personal and company plans. Check the employee count of the licensed company, coverage for contractors and any group licensing needs. Buyfont can draft an [inquiry](cli.md#ask-for-a-quote).
 - [Pangram Pangram](https://pangrampangram.com/pages/faq) distinguishes web use from apps. Verify the combined pageview limit and each included weight.
 - [Fontshare](https://www.fontshare.com/about) offers different agreements. Check the individual family before assuming a free download has an open license.
 - A hosted subscription such as [Adobe Fonts](https://helpx.adobe.com/fonts/web/font-licensing/webfont-licensing.html) can have its own delivery requirements. Check whether the seller offers the self-hosting rights you need.

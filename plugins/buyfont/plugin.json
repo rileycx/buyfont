@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "buyfont",
+  "version": "0.3.0",
+  "description": "Find web font licenses, prepare foundry checkout and collect self-hosting kits from your agent, terminal or browser.",
+  "author": { "name": "Buyfont contributors", "url": "https://github.com/rileycx/buyfont" },
+  "homepage": "https://github.com/rileycx/buyfont#readme",
+  "repository": "https://github.com/rileycx/buyfont",
+  "license": "MIT",
+  "keywords": ["webfonts", "typography", "font-licensing", "mcp", "cli", "woff2"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Buyfont",
+        "shortDescription": "Find a web license and collect the font files",
+        "longDescription": "Identify fonts from CSS, check earlier purchases and get the web files. Prepare supported foundry carts. Review the exact owner and total before a paid order. Runs locally with Node.js 22.18 or later.",
+        "developerName": "Buyfont contributors",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://github.com/rileycx/buyfont#readme",
+        "privacyPolicyURL": "https://github.com/rileycx/buyfont/blob/main/SECURITY.md",
+        "defaultPrompt": [
+          "Get Inter Bold as a web kit.",
+          "Check which fonts in this stylesheet need a license.",
+          "Buy ABC Diatype Regular for the studio site. Show me the final total and the license owner before you pay."
+        ],
+        "brandColor": "#FF8050",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

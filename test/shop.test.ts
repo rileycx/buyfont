@@ -71,7 +71,17 @@ test('volume selection ignores unavailable, differently metered and invented tie
 });
 test('different styles or missing pageviews stop before a Shop lookup', async () => {
   const request = { font: listing.id, use: 'web' as const, prepareCart: false, monthlyVisitors: 12500 };
-  assert.equal((await planShop(request, listing)).status, 'needs_info');
+  const plan = await planShop(request, listing);
+  assert.equal(plan.status, 'needs_info');
+  assert.deepEqual(
+    plan.questions?.map((q) => q.field),
+    ['licensee', 'domain', 'monthlyPageviews'],
+  );
+  const named = await planShop({ ...request, licensee: 'Owner', monthlyPageviews: 12000 }, listing);
+  assert.deepEqual(
+    named.questions?.map((q) => q.field),
+    ['domain'],
+  );
   assert.equal((await planShop({ ...request, styles: ['Bold'] }, listing)).status, 'manual_review');
   assert.equal((await planShop(request, { ...listing, webOffer: false })).status, 'manual_review');
 });

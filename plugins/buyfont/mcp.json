@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "buyfont": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--prefer-offline",
+        "https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-0.3.0.tgz",
+        "mcp"
+      ]
+    }
+  }
+}

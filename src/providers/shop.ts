@@ -1,3 +1,4 @@
+import { version } from '../version.js';
 import { z } from 'zod';
 import { fetchJson } from '../net.js';
 import {
@@ -94,7 +95,7 @@ export async function catalog(
             _meta: {
               'io.modelcontextprotocol/protocolVersion': protocol,
               'io.modelcontextprotocol/clientCapabilities': {},
-              'io.modelcontextprotocol/clientInfo': { name: 'buyfont', version: '0.2.0' },
+              'io.modelcontextprotocol/clientInfo': { name: 'buyfont', version },
             },
             name,
             arguments: { catalog: { ...query, context: market } },
@@ -144,7 +145,8 @@ function entry(p: Product, v: Variant, messages: string[]): Font | undefined {
       ? {
           termsUrl: 'https://www.myfonts.com/pages/faq',
           notes: [
-            'Use the License Information field to name the licensee. Confirm the domain, actual EULA, renewal terms and billing period in the cart.',
+            'A MyFonts account is required to order. For client work, enter the client’s legal name in License Information. Check that name on the invoice.',
+            'Confirm the domain, actual web EULA, renewal terms and billing period in the cart.',
           ],
         }
       : {}),
@@ -283,12 +285,21 @@ export async function planShop(request: Purchase, font: Font): Promise<Plan> {
         'The listing does not confirm the requested styles. Select the exact product or package.',
     };
   }
-  if (!request.monthlyPageviews)
+  const needs = {
+    licensee: 'Legal name of the license owner',
+    domain: 'Website domain',
+    monthlyPageviews: 'Expected monthly pageviews',
+  } as const;
+  const questions = (['licensee', 'domain', 'monthlyPageviews'] as const)
+    .filter((field) => request[field] === undefined)
+    .map((field) => ({ field, prompt: needs[field] }));
+  if (questions.length || !request.monthlyPageviews)
     return {
       ...base,
       status: 'needs_info',
-      message: 'Select a traffic tier for the website.',
-      questions: [{ field: 'monthlyPageviews', prompt: 'Expected monthly pageviews' }],
+      message:
+        'Check the owner and site, then select a traffic tier. Only the web tier is shared with the catalog.',
+      questions,
     };
   const tier = await lookup(font.id, [webTier]);
   const volume = nextTier(tier.p, request.monthlyPageviews);

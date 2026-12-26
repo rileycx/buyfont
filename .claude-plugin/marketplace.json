@@ -1,0 +1,13 @@
+{
+  "name": "buyfont-tools",
+  "owner": { "name": "Buyfont contributors", "url": "https://github.com/rileycx/buyfont" },
+  "description": "Local web font search, licensing and delivery tools for agents.",
+  "plugins": [
+    {
+      "name": "buyfont",
+      "source": "./plugins/buyfont",
+      "description": "Find web font licenses, prepare foundry checkout and collect self-hosting kits from your agent, terminal or browser.",
+      "version": "0.3.0"
+    }
+  ]
+}

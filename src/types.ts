@@ -218,6 +218,7 @@ export interface Plan {
   };
   notes?: string[];
   offer?: Offer;
+  inquiry?: import('./inquiry.js').Inquiry;
   actionUrl?: string;
   kit?: Kit;
   previous?: Pick<Kit, 'kind' | 'styles' | 'orderId' | 'createdAt'>[];
