@@ -6,7 +6,7 @@ Select some text, click **Buyfont** in Chrome, and choose **Copy for agent**. Pa
 
 ## Set up the picker
 
-1. Download [buyfont-chrome.zip](https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-chrome.zip). Extract it into a folder you plan to keep.
+1. Download [buyfont-chrome.zip](https://github.com/rileycx/buyfont/releases/download/v0.4.0/buyfont-chrome.zip). Extract it into a folder you plan to keep.
 2. Follow Chrome’s [unpacked extension instructions](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked). Open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked** and choose the folder containing `manifest.json`. Pin Buyfont to the toolbar.
 3. Open a normal web page, select a few words and click the extension. The first styled element in the selection supplies the hint. Without a selection, choose from headings, paragraphs, links or the body.
 

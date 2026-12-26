@@ -77,7 +77,7 @@ export async function inventory(
       break;
     }
     try {
-      const refs = await inspectFile(name, bytes);
+      const refs = await inspectFile(name, bytes, report);
       report.filesChecked++;
       const candidates = /\.woff2$/i.test(name) ? indexed.get(digest(bytes)) : undefined;
       for (const ref of refs) {

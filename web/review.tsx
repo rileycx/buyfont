@@ -56,6 +56,9 @@ const state: Record<Phase, [string, string]> = {
 export function ReviewPage({ id }: { id: string }) {
   const [review, set] = useState<ReviewView>();
   const [busy, setBusy] = useState(false);
+  const [choice, pick] = useState<{ id: string; label: string }>();
+  const paymentChoice =
+    choice?.id === id && review?.paymentChoices?.includes(choice.label) ? choice.label : undefined;
   const [error, setError] = useState('');
   const [time, setTime] = useState(Date.now());
   useEffect(() => {
@@ -84,7 +87,13 @@ export function ReviewPage({ id }: { id: string }) {
     setBusy(true);
     setError('');
     try {
-      set(await api<ReviewView>(action, { id, approved }));
+      set(
+        await api<ReviewView>(action, {
+          id,
+          approved,
+          paymentChoice: approved ? paymentChoice : undefined,
+        }),
+      );
       if (action === 'decision') window.scrollTo(0, 0);
     } catch (e) {
       setError(errorMessage(e));
@@ -207,7 +216,7 @@ export function ReviewPage({ id }: { id: string }) {
               ['Web license', t.coverage],
               ['Term', t.duration],
               ['Renewal', t.renewal],
-              ['Agreement', <External url={t.termsUrl}>{t.termsVersion}</External>],
+              ['Agreement', <External url={t.termsUrl}>Read terms · {t.termsVersion}</External>],
 
               ['Order reference', order?.orderId],
               ['License reference', order?.licenseId],
@@ -222,9 +231,28 @@ export function ReviewPage({ id }: { id: string }) {
           <Facts
             items={[
               ['Included tax', currency({ ...t.total, amount: t.tax })],
-              ['Payment', t.paymentLabel],
+              ['Payment', review.paymentChoices ? undefined : t.paymentLabel],
             ]}
           />
+          {phase === 'pending' && review.paymentChoices ? (
+            <fieldset class="payment-options" disabled={busy}>
+              <legend>Choose a payment method</legend>
+              <div class="radio">
+                {review.paymentChoices.map((label) => (
+                  <label key={label}>
+                    <input
+                      type="radio"
+                      name="payment"
+                      value={label}
+                      checked={paymentChoice === label}
+                      onChange={() => pick({ id, label })}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
           {review.previous?.length ? (
             <div class="notice">
               <strong>Check your existing license first</strong>
@@ -252,7 +280,12 @@ export function ReviewPage({ id }: { id: string }) {
                 <p class="consent">{`By approving you agree to the linked terms on behalf of ${s.licensee} and authorize ${channel === 'agent' ? 'your agent' : 'Buyfont'} to place this order once, subject to the renewal terms shown above.`}</p>
               )}
               <div class="actions">
-                <Button primary loading={busy} onClick={() => void refresh('decision', true)}>
+                <Button
+                  primary
+                  loading={busy}
+                  disabled={!!review.paymentChoices && !paymentChoice}
+                  onClick={() => void refresh('decision', true)}
+                >
                   <Icon name={demo ? 'check' : 'lock-closed'} />
                   {demo ? 'Approve simulation' : 'Approve ' + amount}
                 </Button>

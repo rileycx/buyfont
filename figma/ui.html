@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Choose web fonts · Buyfont</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --paper: var(--figma-color-bg, #fff);
+        --ink: var(--figma-color-text, #1d1c19);
+        --fine: var(--figma-color-border, #e5e5df);
+        --soft: var(--figma-color-bg-secondary, #f5f5f2);
+        --muted: var(--figma-color-text-secondary, #64635d);
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          13px/1.42 Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      p,
+      h1,
+      ul {
+        margin: 0;
+        padding: 0;
+      }
+      button,
+      textarea,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border-radius: 7px;
+        border: 0;
+        padding: 6px 8px;
+        font-weight: 550;
+        line-height: 1.35;
+        background: transparent;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:enabled:hover {
+        background: var(--soft);
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      main {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header,
+      footer {
+        padding: 16px;
+      }
+      header {
+        padding-bottom: 10px;
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .line button {
+        font-size: 12px;
+        margin-right: -6px;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      h1 {
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        line-height: 1.25;
+      }
+      p {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      #scope {
+        margin: 5px 0 2px;
+      }
+      #warnings {
+        color: var(--ink);
+        background: var(--soft);
+        padding: 9px;
+        border-radius: 7px;
+        margin-top: 6px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      section {
+        flex: 1;
+        overflow: auto;
+        padding: 2px 16px 12px;
+      }
+      #empty {
+        text-align: center;
+        margin: 14% auto 0;
+        max-width: 235px;
+      }
+      #empty span {
+        display: block;
+        margin-bottom: 9px;
+        font:
+          normal 50px/1.2 Georgia,
+          serif;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+      }
+      #empty p {
+        font-size: 13px;
+      }
+      ul {
+        list-style: none;
+        border-top: 1px solid var(--fine);
+      }
+      li {
+        border-bottom: 1px solid var(--fine);
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 52px;
+        padding: 9px 4px;
+        cursor: pointer;
+      }
+      label:hover {
+        background: var(--soft);
+      }
+      input {
+        margin: 0;
+        flex: 0 0 16px;
+        height: 16px;
+        accent-color: var(--ink);
+      }
+      strong {
+        display: block;
+        font-weight: 580;
+        line-height: 1.5;
+      }
+      label span,
+      textarea {
+        overflow-wrap: anywhere;
+      }
+      label small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      footer {
+        border-top: 1px solid var(--fine);
+        display: grid;
+        gap: 9px;
+      }
+      footer button {
+        border: 1px solid var(--fine);
+        padding: 10px;
+        min-height: 38px;
+      }
+      #copy {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+      #copy:enabled:hover {
+        opacity: 0.9;
+      }
+      #manual {
+        width: 100%;
+        min-height: 65px;
+        resize: vertical;
+        background: var(--soft);
+        border: 1px solid var(--fine);
+        border-radius: 6px;
+        font-size: 12px;
+        padding: 7px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="line">
+          <h1>Web fonts</h1>
+          <button id="refresh">Refresh</button>
+        </div>
+        <div class="line">
+          <p id="scope" role="status">Reading your selection…</p>
+          <button id="all" hidden>Select all</button>
+        </div>
+        <p id="warnings" hidden></p>
+      </header>
+      <section aria-label="Fonts in your selection">
+        <div id="empty" hidden>
+          <span aria-hidden="true">Aa</span>
+          <p>Select text or a frame to see its font families and styles here.</p>
+        </div>
+        <ul id="choices" aria-label="Select font styles"></ul>
+      </section>
+      <footer>
+        <p id="status" role="status">
+          Only font names, styles and variable settings go into the request.
+        </p>
+        <textarea readonly id="manual" aria-label="Copy this text manually" hidden></textarea>
+        <button id="family" hidden>Copy family name</button>
+        <button id="copy" disabled>Copy for agent</button>
+      </footer>
+    </main>
+    <script>
+      /* buyfont-ui */
+    </script>
+  </body>
+</html>

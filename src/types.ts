@@ -154,6 +154,8 @@ export interface Font {
   durationChoices?: string[];
   hasDesktopTier?: boolean;
   aliases?: string[];
+  /** Search suggestions only. Never resolve a different edition as an exact match. */
+  relatedNames?: string[];
   parent?: string;
   productPages?: string[];
   notes?: string[];
@@ -178,7 +180,19 @@ export interface Offer {
   coverage: string;
   lines: string[];
   checkedAt: string;
-  shop?: { domain: string; variantId: string };
+  shop?: {
+    domain: string;
+    variantId: string;
+    /** Unsigned, unsubmitted Shop MCP create_checkout arguments for a US storefront. */
+    createCheckout: {
+      shop: string;
+      checkout: {
+        line_items: [{ item: { id: string }; quantity: 1 }];
+        context: { address_country: 'US'; currency: 'USD'; reviewer: 'human' };
+      };
+      meta: { 'idempotency-key': string };
+    };
+  };
 }
 export interface Kit {
   id: string;
@@ -218,6 +232,13 @@ export interface Plan {
   };
   notes?: string[];
   offer?: Offer;
+  /** Checked on the product page. This is neither a prepared cart nor a final quote. */
+  selection?: {
+    lines: string[];
+    tier?: string;
+    coverage?: string;
+    checkedAt: string;
+  };
   inquiry?: import('./inquiry.js').Inquiry;
   actionUrl?: string;
   kit?: Kit;

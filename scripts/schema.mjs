@@ -1,5 +1,6 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { z } from 'zod';
+import { reviewTermsSchema } from '../dist/checkout/terms.js';
 import { storeSchema } from '../dist/checkout/seller.js';
 import { importDetails } from '../dist/import.js';
 import { purchaseSchema } from '../dist/types.js';
@@ -16,6 +17,7 @@ import {
 const inputs = {
   purchase: purchaseSchema,
   terms: termsSchema,
+  'review-terms': reviewTermsSchema,
   order: orderSchema,
   'quote-request': quoteRequest,
   quote: quoteSchema,
@@ -27,6 +29,8 @@ const inputs = {
 await mkdir('schemas', { recursive: true });
 for (const [name, input] of Object.entries(inputs)) {
   const schema = z.toJSONSchema(input, { io: 'input', target: 'draft-2020-12' });
+  if (name === 'review-terms')
+    schema.oneOf = [{ required: ['paymentLabel'] }, { required: ['paymentChoices'] }];
   await writeFile(
     'schemas/' + name + '.json',
     JSON.stringify({ ...schema, title: 'Buyfont ' + name }, null, 2) + '\n',

@@ -18,7 +18,7 @@ import {
   Wait,
 } from './common.js';
 import { composeInquiry, type Inquiry } from '../src/inquiry.js';
-import { cartProvider } from '../src/capabilities.js';
+import { cartProvider, selectionProvider } from '../src/capabilities.js';
 import { Preview, type Specimen } from './preview.js';
 import { ProjectPicker } from './projects.js';
 import { Search } from './home.js';
@@ -30,6 +30,7 @@ function matchesLabel(f: Font) {
   if (f.source === 'open') return f.license ?? 'Open license';
   if (f.source === 'direct') return 'Connected seller';
   if (cartProvider(f)) return 'Prepare cart';
+  if (selectionProvider(f)) return 'Check selection';
   return f.webOffer ? 'Web option listed' : 'Review at seller';
 }
 function Matches({ plan, go }: { plan: Result; go: Go }) {
@@ -189,6 +190,7 @@ function Details({
   const cart = !!cartProvider(font);
   const direct = font.source === 'direct';
   const shop = font.source === 'shop';
+  const selection = selectionProvider(font);
   const showStyles = !shop;
   const [validation, warn] = useState('');
   const change = (data: FormData) => {
@@ -303,7 +305,11 @@ function Details({
             value={r.monthlyPageviews?.toString()}
             placeholder="Expected pageviews"
             type="number"
-            help="Use the expected number of page loads per month."
+            help={
+              selection === 'lineto'
+                ? 'Use the average monthly pageviews for this domain.'
+                : 'Use the expected number of page loads per month.'
+            }
           />
         ) : null}
       </div>
@@ -371,7 +377,9 @@ function Details({
                 ? 'Find web license'
                 : direct
                   ? 'Request final quote'
-                  : 'Prepare cart'}
+                  : selection
+                    ? 'Check selection'
+                    : 'Prepare cart'}
           <Icon name={open ? 'arrow-down-tray' : 'arrow-right'} />
         </Button>
         {!open ? <span class="hint">No charge at this step.</span> : null}
@@ -569,7 +577,8 @@ export function FontPage({ id, go, hint }: { id: string; go: Go; hint?: Selectio
   const { font, request, offer, kit, task } = plan;
   const open = font.source === 'open';
   const ask = edit || ['open_license', 'needs_info', 'ready_to_prepare'].includes(plan.status);
-  const canEdit = !!cartProvider(font) || ['shop', 'direct'].includes(font.source);
+  const canEdit =
+    !!selectionProvider(font) || !!cartProvider(font) || ['shop', 'direct'].includes(font.source);
   return (
     <div class="detail">
       {hint && 'styles' in hint ? <Back href="#identify" text="Back to files" /> : <Back />}
@@ -661,7 +670,19 @@ export function FontPage({ id, go, hint }: { id: string; go: Go; hint?: Selectio
             </>
           ) : (
             <>
-              <h2>Continue with the seller</h2>
+              <h2>{plan.selection ? 'Check your selection' : 'Continue with the seller'}</h2>
+              {plan.selection ? (
+                <Facts
+                  items={[
+                    ['Listed options', plan.selection.lines.join(' / ')],
+                    ['License owner', request.licensee],
+                    ['Website', request.domain],
+                    ['Tier', plan.selection.tier],
+                    ['Coverage', plan.selection.coverage],
+                    ['Final total', 'Confirm at checkout'],
+                  ]}
+                />
+              ) : null}
               <p>
                 Confirm the web license, domain, term, and final price with {font.seller}. Your agent
                 can bring the completed checkout here for approval.
@@ -670,6 +691,7 @@ export function FontPage({ id, go, hint }: { id: string; go: Go; hint?: Selectio
                 <External primary url={plan.actionUrl ?? font.url}>
                   Open seller
                 </External>
+                {canEdit ? <Button onClick={() => setEdit(true)}>Edit details</Button> : null}
               </div>
             </>
           )}

@@ -2,14 +2,20 @@ import type { Page } from 'playwright-core';
 import { BuyfontError, type Plan } from '../types.js';
 
 // A one-use, signed-out browser. No buyer credentials, checkout automation or cookies carried across requests.
-export async function inShop(base: Plan, run: (page: Page) => Promise<Plan>): Promise<Plan> {
+export async function inShop(
+  base: Plan,
+  run: (page: Page) => Promise<Plan>,
+  mode: 'cart' | 'selection' = 'cart',
+): Promise<Plan> {
   const { chromium } = await import('playwright-core');
   const browser = await chromium.launch({ headless: true }).catch(() => null);
   if (!browser)
     return {
       ...base,
       message:
-        'Install Chromium with buyfont install-browser to prepare this cart, or continue at the seller.',
+        mode === 'selection'
+          ? 'Install Chromium with buyfont install-browser to check styles, or continue at the seller.'
+          : 'Install Chromium with buyfont install-browser to prepare this cart, or continue at the seller.',
     };
   try {
     const page = await browser.newPage({ viewport: { width: 1500, height: 1040 }, locale: 'en-US' });
@@ -21,7 +27,9 @@ export async function inShop(base: Plan, run: (page: Page) => Promise<Plan>): Pr
       message:
         e instanceof BuyfontError
           ? e.message
-          : 'Could not verify the current cart. Continue on the official purchase page.',
+          : mode === 'selection'
+            ? 'Could not verify the product page. Check the current styles and terms at the seller.'
+            : 'Could not verify the current cart. Continue on the official purchase page.',
     };
   } finally {
     await browser.close();

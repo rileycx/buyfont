@@ -1,4 +1,4 @@
-import { cartProvider } from '../src/capabilities.js';
+import { cartProvider, selectionProvider } from '../src/capabilities.js';
 import type { Specimen } from './preview.js';
 import { useEffect, useState } from 'preact/hooks';
 import { api, Button, ErrorBox, errorMessage, Icon, type Result } from './common.js';
@@ -162,7 +162,7 @@ export function SellerStyles({ plan }: { plan: Result }) {
     .map((s) => s.trim())
     .filter(Boolean);
   const show = choices.filter((s) => s.toLowerCase().includes(search.toLowerCase()));
-  const canRead = !!cartProvider(font) || available.length > 0;
+  const canRead = !!selectionProvider(font) || !!cartProvider(font) || available.length > 0;
   const placeholder = font.id.startsWith('foundry:grilli:')
     ? 'Standard Regular'
     : font.id.startsWith('foundry:klim:')

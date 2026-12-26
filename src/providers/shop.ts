@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { fetchJson } from '../net.js';
 import {
   type Font,
+  type Offer,
   type Plan,
   type Purchase,
   ensure,
@@ -12,9 +13,9 @@ import {
   today,
   normalize,
 } from '../types.js';
-import { digest } from '../vault.js';
+import { digest, uid } from '../vault.js';
 
-const market = { address_country: 'US', currency: 'USD' };
+const market = { address_country: 'US', currency: 'USD' } as const;
 const api = 'https://mcp.shop.com/';
 const protocol = '2026-07-28';
 const option = z.object({ name: z.string(), label: z.string() });
@@ -265,6 +266,23 @@ export function checkVariant(v: Variant, volume: string, font: Font) {
   );
   return { url: target.href, subtotal: v.price };
 }
+// Keep the original verified seller and variant IDs intact. This payload is data for an
+// authorized host. Buyfont never sends a create_checkout or complete_checkout request.
+export function shopHandoff(v: Variant): NonNullable<Offer['shop']> {
+  ensure(official(v), 'Choose a verified MyFonts listing.');
+  return {
+    domain: v.seller.domain,
+    variantId: v.id,
+    createCheckout: {
+      shop: v.seller.domain,
+      checkout: {
+        line_items: [{ item: { id: v.id }, quantity: 1 }],
+        context: { ...market, reviewer: 'human' },
+      },
+      meta: { 'idempotency-key': uid() },
+    },
+  };
+}
 export async function planShop(request: Purchase, font: Font): Promise<Plan> {
   const base: Plan = {
     font,
@@ -329,7 +347,7 @@ export async function planShop(request: Purchase, font: Font): Promise<Plan> {
       coverage: volume.label,
       lines: [font.family + ' · Webfonts'],
       checkedAt: today(),
-      shop: { domain: v.seller.domain, variantId: v.id },
+      shop: shopHandoff(v),
     },
     actionUrl: url,
   };

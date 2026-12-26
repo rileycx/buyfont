@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkVariant, nextTier, planShop } from '../src/providers/shop.js';
+import { checkVariant, nextTier, planShop, shopHandoff } from '../src/providers/shop.js';
 import type { Font } from '../src/types.js';
 
 const listing: Font = {
@@ -84,4 +84,25 @@ test('different styles or missing pageviews stop before a Shop lookup', async ()
   );
   assert.equal((await planShop({ ...request, styles: ['Bold'] }, listing)).status, 'manual_review');
   assert.equal((await planShop(request, { ...listing, webOffer: false })).status, 'manual_review');
+});
+
+test('Shop handoff keeps the exact web variant, US context and explicit human review', () => {
+  const { createCheckout } = shopHandoff(testVariant);
+  assert.equal(createCheckout.shop, testVariant.seller.domain);
+  assert.deepEqual(createCheckout.checkout, {
+    line_items: [{ item: { id: testVariant.id }, quantity: 1 }],
+    context: { address_country: 'US', currency: 'USD', reviewer: 'human' },
+  });
+  assert.ok(createCheckout.meta['idempotency-key']);
+  assert.notEqual(
+    createCheckout.meta['idempotency-key'],
+    shopHandoff(testVariant).createCheckout.meta['idempotency-key'],
+  );
+  assert.doesNotMatch(
+    JSON.stringify(createCheckout),
+    /payment|licensee|example\.org|email|pageviews|secret/,
+  );
+  assert.throws(() =>
+    shopHandoff({ ...testVariant, seller: { ...testVariant.seller, domain: 'other.example' } }),
+  );
 });

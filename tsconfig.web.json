@@ -6,5 +6,5 @@
     "noEmit": true,
     "rootDir": "."
   },
-  "include": ["web", "extension"]
+  "include": ["web", "extension", "figma/ui.ts"]
 }

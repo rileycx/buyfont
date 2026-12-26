@@ -21,10 +21,13 @@ const line = z
   .max(1600)
   .refine((s) => !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u202a-\u202e\u2066-\u2069]/.test(s));
 const ref = z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
-const paymentLabel = label
+export const paymentLabel = label
   .max(80)
   .refine(
-    (s) => !/\d(?:[ -]?\d){5,}|(?:^|\s)(?:sk_|pm_|tok_|https?:)/i.test(s),
+    (s) =>
+      (s.normalize('NFKC').match(/\p{Nd}/gu)?.length ?? 0) <= 4 &&
+      !/(?:sk_|pm_|tok_|https?:|[a-z0-9_-]{28,})/i.test(s) &&
+      !/\p{Cf}/u.test(s),
     'Use a payment label only, such as Visa ending 1234.',
   );
 export const scopeSchema = z.strictObject({
@@ -67,6 +70,26 @@ export const termsSchema = z.strictObject({
     .describe('Seller checkout assigns this licensee. Billing contact alone is insufficient.'),
 });
 export type Terms = z.output<typeof termsSchema>;
+// The host keeps its payment instruments. A pending assisted review may present
+// only distinct, masked labels that all have the same seller-confirmed total.
+export const reviewTermsSchema = termsSchema
+  .extend({
+    paymentLabel: paymentLabel
+      .optional()
+      .describe('One already chosen payment label. Omit it when offering paymentChoices.'),
+    paymentChoices: z
+      .array(paymentLabel)
+      .min(1)
+      .max(10)
+      .optional()
+      .describe(
+        'Offer these distinct masked labels with no default. All must have the same final terms. Omit paymentLabel.',
+      ),
+  })
+  .refine(
+    (t) => (t.paymentLabel === undefined) !== (t.paymentChoices === undefined),
+    'Provide either a selected label or a choice of masked labels.',
+  );
 export const quoteSchema = z.strictObject({
   id: ref,
   expiresAt: z.iso.datetime(),

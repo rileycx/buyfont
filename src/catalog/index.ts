@@ -1,5 +1,6 @@
 import { type Font, normalize, same, productLink, ensure, label } from '../types.js';
 import { commercialFamilies } from './commercial.js';
+import { selectionListings } from './selections.js';
 import { moreListings } from './more.js';
 import { dinamoSections, klimFamilies } from './subfamilies.js';
 import { dinamo, shops } from './foundries.js';
@@ -260,11 +261,17 @@ function foundries(): Font[] {
     }
   return entries;
 }
-export const directory = [...foundries(), ...moreListings()];
+export const directory = [...foundries(), ...moreListings(), ...selectionListings()];
 export const exact = (f: Font, s: string) =>
   same(f.family, s) || f.aliases?.some((a) => same(a, s)) === true;
 export const nameMatches = (f: Font, s: string) =>
-  [f.family, ...(f.aliases ?? [])].some((a) => normalize(a).includes(normalize(s)));
+  [f.family, ...(f.aliases ?? [])].some((a) => normalize(a).includes(normalize(s))) ||
+  !!f.relatedNames?.some(
+    (related) =>
+      same(related, s) ||
+      (normalize(s).startsWith(normalize(related) + ' ') &&
+        sellerStyle.test(normalize(s).slice(normalize(related).length + 1))),
+  );
 const rank = (f: Font, q: string) =>
   exact(f, q) ? 0 : normalize(f.family).startsWith(normalize(q)) ? 1 : nameMatches(f, q) ? 2 : 3;
 export function webQuery(q: string) {
@@ -283,6 +290,8 @@ export async function fromUrl(value: string, expected?: string, extra: Font[] = 
   if (u.hostname === 'www.grillitype.com' && path.endsWith('/buy')) u.pathname = path.slice(0, -4);
   const match = directory.find((f) => {
     if (expected && !exact(f, expected)) return false;
+    // A script-specific page can have different cuts from the default edition.
+    if (u.hostname === 'lineto.com' && u.searchParams.has('set')) return false;
     if (f.productPages?.includes(u.origin + path + '/')) return true;
     if (f.parent && !expected && directory.some((p) => p.id === f.parent && p.url === f.url))
       return false;

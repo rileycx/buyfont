@@ -61,7 +61,9 @@ export function inventoryText(report: Inventory) {
       ...(f.records.length ? [] : ['  No matching local record.']),
     ]),
     ...report.skipped.map((s) => 'Skipped ' + s.name + ' · ' + s.reason),
-    report.limitReached ? 'Scan limit reached. Check smaller folders separately.' : '',
+    report.limitReached
+      ? 'Scan limit reached. Check smaller folders or stylesheet sections separately.'
+      : '',
     'Check the original terms, styles and coverage before buying. A matching file or family alone does not establish rights.',
   ].join('\n');
 }

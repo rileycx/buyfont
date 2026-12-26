@@ -20,6 +20,7 @@ npm run test:ui
 
 - `npm run plugin` regenerates the Git-backed Codex and Claude Code catalogs, copies the skill into `plugins/buyfont` and builds the portable ZIP in `artifacts/`. Run this after updating the skill or plugin metadata. Commit the generated manifests and skill copies. `npm run check` verifies that they match.
 - `npm run build` creates the [Chrome extension](docs/picker.md) in `dist/extension/` and `dist/buyfont-chrome.zip`. The browser tests inspect the shipped permissions. For popup interaction only, a temporary copy can access the local fixture page because a scripted click doesn’t grant Chrome’s `activeTab` access.
+- `npm run build` also creates `dist/buyfont-figma.zip`. Keep it local and read-only. Test selection logic with `npx tsx --test test/figma.test.ts`, run `npm run test:ui -- --project chromium -g "Figma popup"` and check [Figma development setup](docs/figma.md) for host testing.
 - `npm run bundle:mcpb` builds an unsigned [desktop bundle](docs/agents.md#desktop-bundle) in `artifacts/`. The build installs production dependencies in a temporary directory, unpacks the result, checks the tool list and opens a simulated review through an MCP client. No seller account is involved.
 
 ## Add a listing
@@ -41,7 +42,7 @@ For a seller-operated direct connection, see [the merchant contract](docs/seller
 
 ## Optional live checks
 
-`npm run test:live` contacts public catalog providers and downloads open files. It skips foundry cart tests by default. Run a specific cart check only when authorized to create an anonymous share link on that store.
+`npm run test:live` contacts public catalog providers and downloads open files. It checks Shop arguments against the published tool schema without opening a checkout. Set `BUYFONT_TEST_SELECTIONS=1` to include DJR and Lineto product pages in a signed-out browser. Foundry cart tests are skipped by default. Run a specific cart check only when authorized to create an anonymous share link on that store.
 
 ```sh
 BUYFONT_TEST_CARTS=1 npx tsx --test --test-name-pattern="Commercial Type" test/live/carts.test.ts

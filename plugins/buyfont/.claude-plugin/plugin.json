@@ -1,6 +1,6 @@
 {
   "name": "buyfont",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Find web font licenses, prepare foundry checkout and collect self-hosting kits from your agent, terminal or browser.",
   "author": { "name": "Buyfont contributors", "url": "https://github.com/rileycx/buyfont" },
   "homepage": "https://github.com/rileycx/buyfont#readme",
@@ -14,12 +14,14 @@
       "cdn.jsdelivr.net",
       "commercialtype.com",
       "data.jsdelivr.com",
+      "djr.com",
       "domicilefoundry.com",
       "fontdue.typejockeys.com",
       "fortfoundry.com",
       "github.com",
       "jtdtype.com",
       "klim.co.nz",
+      "lineto.com",
       "mass-driver.com",
       "mcp.shop.com",
       "registry.npmjs.org",
@@ -45,7 +47,7 @@
       "args": [
         "--yes",
         "--prefer-offline",
-        "https://github.com/rileycx/buyfont/releases/download/v0.3.0/buyfont-0.3.0.tgz",
+        "https://github.com/rileycx/buyfont/releases/download/v0.4.0/buyfont-0.4.0.tgz",
         "mcp"
       ]
     }

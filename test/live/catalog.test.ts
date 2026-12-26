@@ -1,3 +1,5 @@
+import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv';
+import { version } from '../../src/version.js';
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
@@ -52,6 +54,39 @@ test(
     assert.ok(hit.offer?.subtotal?.amount);
     assert.equal(hit.offer.tax, 'at_checkout');
     assert.equal(hit.reviewId, undefined);
+    // Check the arguments locally against the service's public schema. Never create a checkout.
+    const protocol = '2026-07-28';
+    const response = await fetch('https://mcp.shop.com/', {
+      method: 'POST',
+      signal: AbortSignal.timeout(10000),
+      headers: {
+        accept: 'application/json, text/event-stream',
+        'content-type': 'application/json',
+        'MCP-Protocol-Version': protocol,
+        'Mcp-Method': 'tools/list',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/list',
+        params: {
+          _meta: {
+            'io.modelcontextprotocol/protocolVersion': protocol,
+            'io.modelcontextprotocol/clientCapabilities': {},
+            'io.modelcontextprotocol/clientInfo': { name: 'buyfont', version },
+          },
+        },
+      }),
+    });
+    assert.ok(response.ok);
+    const schema = (await response.json()).result.tools.find(
+      (v: { name: string }) => v.name === 'create_checkout',
+    ).inputSchema;
+    const validate = new AjvJsonSchemaValidator().getValidator(schema);
+    const args = hit.offer.shop?.createCheckout;
+    assert.ok(args && validate(args).valid);
+    assert.equal(args.checkout.context.reviewer, 'human');
+    assert.equal(args.checkout.line_items[0].item.id, hit.offer.shop?.variantId);
     const products = await findFonts('Gotham');
     assert.ok(products.results.some((p) => p.family.includes('Gotham') && p.webOffer));
   },

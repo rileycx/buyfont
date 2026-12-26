@@ -3,7 +3,7 @@ import type { Details } from '../src/types.js';
 import type { Inventory } from '../src/inventory.js';
 import { filePath } from '../src/hints.js';
 import { roles, inventoryTask } from '../src/inventory-text.js';
-import { api, Back, base64, Copy, ErrorBox, errorMessage, Icon, Wait } from './common.js';
+import { api, Back, base64, Button, Copy, ErrorBox, errorMessage, Icon, Wait } from './common.js';
 import { ProjectPicker } from './projects.js';
 
 export function Identify({ hidden = false }: { hidden?: boolean }) {
@@ -12,7 +12,20 @@ export function Identify({ hidden = false }: { hidden?: boolean }) {
   const [error, setError] = useState('');
   const [fileName, setName] = useState('');
   const [over, setOver] = useState(false);
+  const [paste, mode] = useState(false);
+  const [css, write] = useState('');
   const selected = useRef<File[]>([]);
+  function reset() {
+    selected.current = [];
+    set(undefined);
+    setError('');
+    setName('');
+  }
+  function switchMode(next: boolean) {
+    if (next === paste) return;
+    reset();
+    mode(next);
+  }
   const project = useRef<Details | undefined>(undefined);
   async function inspect(files: File[]) {
     if (!files.length || busy) return;
@@ -62,39 +75,103 @@ export function Identify({ hidden = false }: { hidden?: boolean }) {
           void inspect(selected.current);
         }}
       />
-      <label
-        class="drop"
-        data-over={over}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setOver(false);
-          void inspect(Array.from(e.dataTransfer?.files ?? []));
-        }}
-      >
-        <input
-          type="file"
-          multiple
-          aria-label="Choose a file or several files"
-          accept=".css,.woff2,.woff,.ttf,.otf"
-          disabled={busy}
-          onChange={(e) => {
-            const input = e.currentTarget;
-            void inspect(Array.from(input.files ?? []));
-            input.value = '';
+      <div class="switch source-method" role="group" aria-label="Identify from">
+        <button type="button" disabled={busy} aria-pressed={!paste} onClick={() => switchMode(false)}>
+          Choose files
+        </button>
+        <button type="button" disabled={busy} aria-pressed={paste} onClick={() => switchMode(true)}>
+          Paste CSS
+        </button>
+      </div>
+      {paste ? (
+        <form
+          class="css-input"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (css.trim()) void inspect([new File([css], 'pasted.css', { type: 'text/css' })]);
           }}
-        />
-        <Icon name="document-arrow-up" />
-        <strong>{fileName || 'Drop files here or choose files'}</strong>
-        <span class="hint">
-          {fileName ? 'Choose different files' : 'CSS under 2 MB · WOFF2, WOFF, TTF or OTF under 16 MB'}
-        </span>
-        {!fileName ? <span class="hint">Up to 32 files · 28 MB total</span> : null}
-      </label>
+        >
+          <label for="pasted-css">CSS from your design or website</label>
+          <textarea
+            id="pasted-css"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck={false}
+            rows={5}
+            aria-describedby="paste-help"
+            value={css}
+            placeholder={'font-family: "Inter", sans-serif;\nfont-weight: 700;'}
+            disabled={busy}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
+            onInput={(e) => {
+              write(e.currentTarget.value);
+              reset();
+            }}
+          />
+          <span id="paste-help" class="hint">
+            Paste styles or a full stylesheet under 2 MB. Buyfont reads names locally and never follows
+            imports or font URLs.
+          </span>
+          <div class="actions">
+            <Button primary type="submit" disabled={!css.trim()} loading={busy}>
+              Check CSS
+            </Button>
+            {css ? (
+              <Button
+                disabled={busy}
+                onClick={() => {
+                  write('');
+                  reset();
+                }}
+              >
+                Clear
+              </Button>
+            ) : null}
+          </div>
+        </form>
+      ) : (
+        <label
+          class="drop"
+          data-over={over}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setOver(false);
+            void inspect(Array.from(e.dataTransfer?.files ?? []));
+          }}
+        >
+          <input
+            type="file"
+            multiple
+            aria-label="Choose a file or several files"
+            accept=".css,.woff2,.woff,.ttf,.otf"
+            disabled={busy}
+            onChange={(e) => {
+              const input = e.currentTarget;
+              void inspect(Array.from(input.files ?? []));
+              input.value = '';
+            }}
+          />
+          <Icon name="document-arrow-up" />
+          <strong>{fileName || 'Drop files here or choose files'}</strong>
+          <span class="hint">
+            {fileName
+              ? 'Choose different files'
+              : 'CSS under 2 MB · WOFF2, WOFF, TTF or OTF under 16 MB'}
+          </span>
+          {!fileName ? <span class="hint">Up to 32 files · 28 MB total</span> : null}
+        </label>
+      )}
       <details class="picker-help">
         <summary>Identify text on a website</summary>
         <p>
@@ -122,6 +199,36 @@ export function Identify({ hidden = false }: { hidden?: boolean }) {
           browser session.
         </p>
       </details>
+      <details class="picker-help">
+        <summary>Identify text in Figma</summary>
+        <p>
+          For one text style, paste its CSS above. To check a selection or frame in Figma Design, use
+          the optional desktop development plugin.
+        </p>
+        <ol>
+          <li>
+            <a href="/buyfont-figma.zip" download>
+              Download the Figma files
+            </a>{' '}
+            and unzip them.
+          </li>
+          <li>
+            In the desktop app, create a new plugin under <strong>Plugins → Development</strong>. Choose
+            Figma design, name it Buyfont and save a new Custom UI template.
+          </li>
+          <li>
+            Replace the starter <code>code.js</code> and <code>ui.html</code> with the downloaded files.
+            Keep Figma’s manifest.
+          </li>
+          <li>
+            Select text or a frame. Run Buyfont from the Development menu and choose the exact styles to
+            copy to your agent.
+          </li>
+        </ol>
+        <p>
+          The plugin has no network calls. A font available in a design may still need a web license.
+        </p>
+      </details>
       <ErrorBox message={error} />
       {busy ? <Wait text="Reading font names…" /> : null}
       {results ? <Report report={results} /> : null}
@@ -141,7 +248,10 @@ function Report({ report }: { report: Inventory }) {
           : 'Try different files or search for a family by name.'}
       </p>
       {limitReached ? (
-        <p class="notice">Some names could not be checked. Try smaller groups of files.</p>
+        <p class="notice">
+          Some names or styles could not be checked. Try smaller groups of files or split a large
+          stylesheet.
+        </p>
       ) : null}
       {skipped.map((s, i) => (
         <p key={i} class="notice">

@@ -540,3 +540,154 @@ test('agent setup offers versioned installs and the local server configuration',
   expect(config.mcpServers.buyfont.args.at(-1)).toBe('mcp');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('a related edition requires confirmation and a Lineto selection has no payment action', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 860 });
+  await search(page, 'Circular Std');
+  await expect(page.getByRole('heading', { name: 'Choose a listing' })).toBeVisible();
+  await page.getByRole('link', { name: /Circular Lineto/ }).click();
+  await expect(page.getByText(/confirm the exact edition/i)).toBeVisible();
+  await expect(page.getByLabel('Monthly pageviews')).toBeVisible();
+  await expect(page.getByLabel('Desktop computers')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Prepare cart' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Check selection' })).toBeVisible();
+});
+test('individual seller selections retain their usage and can be edited without a purchase', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 920 });
+  await search(page, 'Forma DJR');
+  const link = 'https://djr.com/forma#buy';
+  await page.route('**/api/options', (route) =>
+    route.fulfill({ json: { options: { styles: ['Forma DJR Starter Pack', 'Forma DJR Regular'] } } }),
+  );
+  await page.getByRole('button', { name: 'Choose styles' }).click();
+  await page.getByLabel('Forma DJR Regular', { exact: true }).check();
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await page.getByLabel('License owner').fill('Example Studio');
+  await page.getByLabel('Website', { exact: true }).fill('example.org');
+  await page.getByLabel('Monthly unique visitors').fill('14000');
+  await page.getByLabel('Desktop computers').fill('0');
+  let request;
+  await page.route('**/api/plan', (route) => {
+    request = route.request().postDataJSON();
+    return route.fulfill({
+      json: {
+        request,
+        status: 'manual_review',
+        message: 'Check the final tax and total at checkout.',
+        actionUrl: link,
+        font: {
+          id: 'foundry:djr:forma',
+          family: 'Forma DJR',
+          seller: 'DJR',
+          source: 'foundry',
+          url: link,
+          metric: 'monthlyVisitors',
+          hasDesktopTier: true,
+        },
+        selection: {
+          lines: ['Forma DJR Regular · Micro, Text, Deck, Display, Banner · $50 per style'],
+          tier: 'Mini',
+          coverage: '15,000 monthly unique visitors and 3 workstations',
+        },
+        task: 'Check the final checkout.',
+        inquiry: { subject: 'Quote', body: 'Confirm the rights.' },
+      },
+    });
+  });
+  await page.getByRole('button', { name: 'Check selection' }).click();
+  await expect(page.getByRole('heading', { name: 'Check your selection' })).toBeVisible();
+  expect(request).toMatchObject({
+    styles: ['Forma DJR Regular'],
+    monthlyVisitors: 14000,
+    desktopComputers: 0,
+    prepareCart: false,
+  });
+  await expect(page.getByText('Example Studio', { exact: true })).toBeVisible();
+  await expect(page.getByText('Mini', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Open seller/ })).toHaveAttribute('href', link);
+  await expect(page.getByRole('button', { name: /Pay|Approve|Prepare cart/ })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+  await page.getByRole('button', { name: 'Edit details' }).click();
+  await expect(page.getByLabel('Desktop computers')).toHaveValue('0');
+  await expect(page.getByLabel('Styles or package')).toHaveValue('Forma DJR Regular');
+});
+
+test('one review shows the exact owner and total, with no preselected wallet', async ({ page }) => {
+  const id = 'bb7affac-5210-4721-ba47-8535d3c8dcfa';
+  const terms = JSON.parse(await readFile('examples/terms.json', 'utf8'));
+  const choices = ['Company wallet ending 0123', 'Personal wallet ending 4567'];
+  const pending = {
+    id,
+    phase: 'pending',
+    channel: 'agent',
+    quote: { terms: { ...terms, paymentLabel: 'Awaiting buyer selection' } },
+    paymentChoices: choices,
+    deadline: new Date(Date.now() + 600000).toISOString(),
+  };
+  let decision;
+  await page.route('**/api/review', (route) => route.fulfill({ json: pending }));
+  await page.route('**/api/decision', (route) => {
+    decision = route.request().postDataJSON();
+    return route.fulfill({
+      json: {
+        ...pending,
+        phase: 'approved',
+        paymentChoices: undefined,
+        quote: { terms: { ...terms, paymentLabel: choices[1] } },
+      },
+    });
+  });
+  await page.setViewportSize({ width: 320, height: 960 });
+  await page.goto('/#review/' + id);
+  await expect(page.getByRole('heading', { name: 'Review your order' })).toBeVisible();
+  await expect(page.getByText('Example Studio', { exact: true })).toBeVisible();
+  const approve = page.getByRole('button', { name: /Approve .*87\.50/ });
+  await expect(approve).toBeDisabled();
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Decline' })).toBeEnabled();
+  await page.getByRole('radio', { name: choices[1] }).check();
+  await expect(approve).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+  expect(decision).toBeUndefined();
+  await approve.click();
+  await expect(page.getByRole('heading', { name: 'Approved for your agent' })).toBeVisible();
+  expect(decision).toEqual({ id, approved: true, paymentChoice: choices[1] });
+  await expect(page.getByText(choices[1]!, { exact: true })).toBeVisible();
+  await expect(page.getByText(choices[0]!, { exact: true })).toHaveCount(0);
+});
+
+test('paste bare design styles, check the weight and return to the same private CSS', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  const outside: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('private.example')) outside.push(r.url());
+  });
+  await page.goto('/#identify');
+  await page.getByRole('button', { name: 'Paste CSS' }).click();
+  const input = page.getByLabel('CSS from your design or website');
+  const css =
+    'font-family: "Inter", Arial, sans-serif;\nfont-weight: 700;\nbackground-image: url("https://private.example/studio");';
+  await input.fill(css);
+  await input.press('Control+Enter');
+  const family = page.getByRole('link', { name: /Inter 700/ });
+  await expect(family).toBeVisible();
+  await expect(page.getByText(/only listed as a fallback/i)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+  await family.click();
+  await expect(page.getByRole('button', { name: '700 Bold' })).toHaveAttribute('aria-pressed', 'true');
+  expect(page.url()).not.toContain('private.example');
+  await page.getByRole('link', { name: /Back to files/ }).click();
+  await expect(input).toHaveValue(css);
+  await expect(family).toBeVisible();
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(input).toHaveValue('');
+  await expect(family).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Check CSS' })).toBeDisabled();
+  expect(outside).toHaveLength(0);
+});

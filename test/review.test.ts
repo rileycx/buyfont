@@ -78,3 +78,54 @@ test('a declined or expired checkout cannot be claimed', async (t) => {
   assert.equal((await readReview(id)).phase, 'expired');
   stub.mock.restore();
 });
+
+test('payment choice must be unique, masked and selected by the buyer on a single pending decision', async (t) => {
+  await isolated(t);
+  const { decide } = await import('../src/checkout/seller.js');
+  const terms = { ...sample(), paymentLabel: undefined };
+  for (const paymentChoices of [
+    undefined,
+    [],
+    ['A', 'a'],
+    ['Example Card', 'Example  CARD'],
+    ['ABC 1234 5678'],
+    ['Card １２３４５６'],
+    ['pm_hidden'],
+    ['https://example.com'],
+  ]) {
+    await assert.rejects(askAgentReview({ ...terms, paymentChoices }));
+  }
+  const paymentChoices = ['Card ending 0001', 'Card ending 0002'];
+  await assert.rejects(askAgentReview({ ...sample(), paymentChoices }));
+  const input = { ...terms, paymentChoices };
+  const { id } = await askAgentReview(input);
+  assert.equal((await askAgentReview(input)).id, id);
+  await assert.rejects(decide(id, true));
+  await assert.rejects(decide(id, true, undefined, 'Other card'));
+  assert.equal((await readReview(id)).phase, 'pending');
+  const attempts = await Promise.allSettled(
+    paymentChoices.map((label) => decide(id, true, undefined, label)),
+  );
+  assert.equal(attempts.filter((x) => x.status === 'fulfilled').length, 1);
+  const r = await readReview(id);
+  const chosen = r.quote.terms.paymentLabel;
+  assert.ok(paymentChoices.includes(chosen));
+  const other = paymentChoices.find((v) => v !== chosen)!;
+  await assert.rejects(claimReview(id, { ...sample(), paymentLabel: other }), /changed/);
+  assert.equal((await readReview(id)).phase, 'changed');
+  await assert.rejects(claimReview(id, { ...sample(), paymentLabel: chosen }));
+});
+test('updated payment options invalidate a stale pending review and a fixed method cannot be replaced', async (t) => {
+  await isolated(t);
+  const { decide } = await import('../src/checkout/seller.js');
+  const terms = { ...sample(), paymentLabel: undefined };
+  const first = await askAgentReview({ ...terms, paymentChoices: ['A', 'B'] });
+  const second = await askAgentReview({ ...terms, paymentChoices: ['A', 'C'] });
+  assert.notEqual(first.id, second.id);
+  await assert.rejects(decide(first.id, true, undefined, 'A'));
+  assert.equal((await readReview(first.id)).phase, 'changed');
+  assert.equal((await decide(second.id, false)).phase, 'declined');
+  const fixed = await askAgentReview(sample());
+  await assert.rejects(decide(fixed.id, true, undefined, 'C'));
+  assert.equal((await readReview(fixed.id)).phase, 'pending');
+});

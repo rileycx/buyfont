@@ -1915,3 +1915,57 @@ fieldset {
   min-height: 2.5rem;
   min-width: 0;
 }
+
+.payment-options legend {
+  font-size: 0.94rem;
+  font-weight: 550;
+}
+.payment-options .radio {
+  display: grid;
+  gap: 0.42rem;
+}
+.payment-options .radio label {
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--fine);
+  border-radius: 0.6rem;
+  overflow-wrap: anywhere;
+}
+.payment-options .radio label:has(:checked) {
+  border-color: var(--ink);
+  background: var(--well);
+}
+.payment-options input {
+  flex-shrink: 0;
+}
+.review-card .summary,
+.review-card .notice {
+  white-space: pre-wrap;
+}
+
+.identify .source-method {
+  margin: 1.6rem 0 1rem;
+}
+.identify .source-method + .drop {
+  margin-top: 1rem;
+}
+.css-input {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1.5rem 0 1.8rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.css-input label {
+  font-weight: 510;
+  font-size: 0.95rem;
+}
+.css-input textarea {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  line-height: 1.5;
+  font-size: 1rem;
+  resize: vertical;
+  padding: 1rem;
+}
+.css-input .actions {
+  margin-top: 0.3rem;
+}

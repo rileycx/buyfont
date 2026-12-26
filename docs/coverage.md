@@ -14,7 +14,7 @@ The release checks exercised real static, italic, variable and multi-subset file
 
 ## Commercial carts
 
-The local directory contains **1,434 listings across 29 sellers**, including related families, collections and individual cuts. It overlaps the live catalogs. Of these, 1,001 entries use one of the 13 foundry adapters. Listings are starting points. They do not guarantee stock, availability or a valid cart.
+The local directory contains **1,541 listings across 34 sellers**, including related families, collections and individual cuts. It overlaps the live catalogs. Of these, 1,001 entries use one of the 13 foundry adapters. Listings are starting points. They do not guarantee stock, availability or a valid cart.
 
 The following examples were checked against signed-out storefronts. No payment, login, acceptance of a commercial EULA or paid download took place. Each test covers a specific selection. Other products, scripts, regions and seller changes can require manual review.
 
@@ -38,6 +38,15 @@ Run `buyfont install-browser` once for these shops. Buyfont uses a fresh Chromiu
 
 For Dinamo, use `--enterprise` if the group is publicly traded or had more than €100 million in revenue in the last full calendar year. Use `--standard` only after confirming the other case. Enterprise orders and staff counts over 2,000 go to the foundry. Mass-Driver orders above 300 staff also require a quote. Typejockeys asks buyers above 250 staff to contact the foundry. The seller’s current terms take precedence.
 
+## Check the selection before checkout
+
+Buyfont reads current product pages for 20 DJR families and 83 Lineto families using the same optional browser. It reports a checked selection separately from a cart. The links reopen the seller’s page, where you or your agent can select the confirmed items.
+
+- [DJR](https://djr.com/license) uses monthly unique visitors and desktop workstations for the standard website selection. We checked [Forma DJR](https://djr.com/forma#buy) at Mini and Small, including an individual cut with multiple optical sizes, plus [Forma DJR Mono](https://djr.com/forma-mono#buy). Prices are displayed as shown by the seller. Confirm the final currency, discounts, taxes and rights. Custom usage, separate script editions and special eligibility need a seller check. [Fit Devanagari](https://www.motaitalic.com/product/fit-devanagari/) has its own store.
+- [Lineto](https://lineto.com/information/help/licence-user-rights/basic-licencing) asks for average monthly pageviews per domain. We checked [Circular Regular and Bold](https://lineto.com/typefaces/circular/pricing). The listed starting prices do not establish the final price of web rights. A search for Circular Std offers a possible family for verification. Buyfont keeps script-specific links separate.
+
+Use `buyfont styles "Forma DJR"` or the app’s **Choose styles** button for the current names. Check any conflicting or missing edition before continuing.
+
 ## Marketplace listings
 
 Buyfont searches the [Shop catalog](https://shopify.dev/docs/agents/shop-mcp) in the US market. It also searches MyFonts specifically. For eligible MyFonts products, Buyfont verifies the Webfonts option, exact product, quantity, variant and smallest matching monthly pageview tier. The release check matched **Neue Helvetica Pro 55 Roman** at 22,500 monthly pageviews to the 25,000 tier. It did not submit an order.
@@ -48,6 +57,7 @@ Buyfont searches the [Shop catalog](https://shopify.dev/docs/agents/shop-mcp) in
 
 The local directory contains public names, aliases and product links. It includes entries for Pangram Pangram, Fontshare, Swiss Typefaces, CoType, Schick Toikka, Displaay, Optimo, OH no Type Co, Blaze Type, Faire Type, HAL Typefaces, ArrowType, General Type Studio, Mark Simonson Studio, [Samuelstype](https://www.samuelstype.se/licences) and [Studio René Bieder](https://www.renebieder.com/info#licenses). These entries guide the agent to the seller. Verify the page, edition, style and current terms before purchase.
 
+- [Berkeley Mono](https://usgraphics.com/products/berkeley-mono) has a separate Web Fonts module on its [developer order](https://usgraphics.com/catalog/FX-102). Confirm the licensee, master or variable options, and eligibility for your organization and any client work with U.S. Graphics.
 - [Swiss Typefaces](https://www.swisstypefaces.com/licensing/) offers personal and company plans. Check the employee count of the licensed company, coverage for contractors and any group licensing needs. Buyfont can draft an [inquiry](cli.md#ask-for-a-quote).
 - [Pangram Pangram](https://pangrampangram.com/pages/faq) distinguishes web use from apps. Verify the combined pageview limit and each included weight.
 - [Fontshare](https://www.fontshare.com/about) offers different agreements. Check the individual family before assuming a free download has an open license.

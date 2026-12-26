@@ -19,6 +19,7 @@ import {
   type ReviewView,
   type Channel,
   newReview,
+  approveAgent,
   readReview,
   transition,
 } from './ledger.js';
@@ -231,7 +232,12 @@ async function fulfill(review: Review, raw: unknown) {
     kitId: kit.id,
   });
 }
-export async function decide(id: string, approved: boolean, provider?: Seller): Promise<Review> {
+export async function decide(
+  id: string,
+  approved: boolean,
+  provider?: Seller,
+  choice?: string,
+): Promise<Review> {
   const r = await readReview(id);
   // An external approval can be withdrawn until the agent claims it. The same
   // transaction that records a claim prevents a later withdrawal from taking effect.
@@ -241,7 +247,8 @@ export async function decide(id: string, approved: boolean, provider?: Seller): 
       r.channel.type === 'agent' ? ['pending', 'approved'] : ['pending'],
       'declined',
     );
-  if (r.channel.type === 'agent') return transition(id, ['pending'], 'approved');
+  if (r.channel.type === 'agent') return approveAgent(id, choice);
+  ensure(choice === undefined, 'The connected seller sets the payment method. Request a new quote.');
   ensure(r.phase === 'pending', 'This request is no longer awaiting approval.');
   const engine = provider ?? (await connect(r.channel, r.quote));
   const fresh = await engine.refresh(r.quote.id);
@@ -296,6 +303,9 @@ export async function view(r: Review): Promise<ReviewView> {
     ...r,
     previous,
     channel: r.channel.type,
+    ...(r.channel.type === 'agent' && r.phase === 'pending' && r.channel.paymentChoices
+      ? { paymentChoices: r.channel.paymentChoices }
+      : {}),
     kit: r.kitId ? await readKit(r.kitId) : undefined,
     next: steps[r.phase],
   };

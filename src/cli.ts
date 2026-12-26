@@ -7,7 +7,14 @@ import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
-import { requestFont, fontOptions, findFonts, demoRequest, existingLicense } from './engine.js';
+import {
+  draftInquiry,
+  requestFont,
+  fontOptions,
+  findFonts,
+  demoRequest,
+  existingLicense,
+} from './engine.js';
 import { ensure, formatMoney, friendly, purchaseSchema, details, type Plan } from './types.js';
 import { serve, mcpConfig } from './http.js';
 import { listKits, profile, profiles, pretty, readAttachment, type Files, exportKit } from './vault.js';
@@ -24,7 +31,6 @@ import { verifiedTerms, orderSchema } from './checkout/terms.js';
 import { inventoryPaths } from './inventory.js';
 import { inventoryText } from './inventory-text.js';
 import { inspectFile } from './identify.js';
-import { composeInquiry } from './inquiry.js';
 import { importProof, importDetails } from './import.js';
 
 const help = `Buyfont · web font licensing
@@ -59,7 +65,7 @@ const help = `Buyfont · web font licensing
 Pass a name, result ID or public product URL. Use "buyfont buy NAME" for reserved command names.
 Options include --licensee, --domain, --styles, --subsets, --pageviews, --visitors, --employees,
 --role self|client, --standard or --enterprise, --seller URL, --profile, --use,
---term (when a shop offers duration choices), --views and --computers (JTD bundle),
+--term (when a shop offers duration choices), --views (JTD), --computers (JTD or DJR),
 --port, --open, --prepare, --json and --help. Preparing a seller cart may share client details.
 A paid transaction always requires buyer review. External shops can require a handoff.`;
 
@@ -86,6 +92,8 @@ function showPlan(p: Plan) {
       ? `${p.offer.subtotal ? formatMoney(p.offer.subtotal) : p.offer.displaySubtotal} before final tax · ${p.offer.coverage}`
       : null,
     ...(p.offer?.lines ?? []),
+    p.selection?.tier ? p.selection.tier + ' · ' + p.selection.coverage : null,
+    ...(p.selection?.lines ?? []),
     ...(p.notes ?? []),
     p.font?.termsUrl ? 'Seller terms or guidance  ' + p.font.termsUrl : null,
     p.actionUrl,
@@ -221,8 +229,9 @@ async function run() {
     ensure(arg, 'Supply a local CSS or font file.');
     const found = [];
     for (const path of pos.slice(1)) {
-      const families = await inspectFile(path, await readAttachment(path));
-      found.push({ file: basename(path), families });
+      const status = { limitReached: false };
+      const families = await inspectFile(path, await readAttachment(path), status);
+      found.push({ file: basename(path), families, ...status });
     }
     if (v.json) json(found);
     else {
@@ -233,6 +242,8 @@ async function run() {
           if (ref.warning) console.log('  ' + ref.warning);
         }
         if (!group.families.length) console.log('  No named families found.');
+        if (group.limitReached)
+          console.log('  Scan limit reached. Check smaller sections of this stylesheet.');
       }
       console.log('These are names from the file. Check the seller and usage rights separately.');
     }
@@ -362,10 +373,11 @@ async function run() {
           prepareCart: v.prepare,
           ...props,
         };
-  const p = await requestFont(purchaseSchema.parse(raw), !inquiry);
+  const request = purchaseSchema.parse(raw);
+  const p = inquiry ? await draftInquiry(request) : await requestFont(request);
   if (inquiry) {
     if (!p.font) return v.json ? void json(p) : showPlan(p);
-    const draft = composeInquiry(p.font, p.request);
+    const draft = p.inquiry;
     ensure(draft, 'No commercial inquiry needed for this listing.');
     if (v.json) json({ ...draft, sent: false });
     else console.log(draft.subject + '\n\n' + draft.body);

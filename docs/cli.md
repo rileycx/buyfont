@@ -22,13 +22,15 @@ buyfont inventory ./src ./public/fonts --profile studio --json
 buyfont inventory ./styles ./fonts --licensee "Example Studio" --domain example.org
 ```
 
+In the app, **Identify a font → Paste CSS** checks copied rules or bare declarations. **Identify text in Figma** offers a [development plugin for selected layers](figma.md).
+
 Inventory reads explicit files and folders locally. It groups CSS families, `@font-face` rules, font metadata and [Google Fonts CSS imports](https://developers.google.com/fonts/docs/css2) without loading a page. Static CSS cannot determine what the browser actually rendered. It may miss dynamically generated declarations, aliases or styles in other files. A fallback may be unused. Verify actual usage before buying.
 
 - **Identical file** means a project WOFF2 matched a verified copy of a file in a local kit. **Family name only** means the name matched without establishing a byte match. A different subset or version may produce different files.
 - **Project records** need both the legal owner and domain. With either missing, the search covers only open kits. Imported purchases remain unverified. Check the agreement, term, traffic limit, domain and receipt yourself.
 - **Style warning** appears when a common subfamily label such as Regular and its [OpenType weight](https://learn.microsoft.com/en-us/typography/opentype/spec/os2#usweightclass) disagree. The exact seller style takes precedence for purchasing.
 
-The CLI accepts up to 32 paths and checks up to 250 CSS and font files, 64 MB total, 12 directory levels and 400 grouped families per run. It skips symlinks, hidden directory entries, `node_modules` and the private library. Check reported omissions and split large folders. For the local app, choose **Identify a font** and select up to 32 files totaling 28 MB. **Copy for agent** leaves out paths, customer details and families found only as fallbacks.
+The CLI accepts up to 32 paths and checks up to 250 CSS and font files, 64 MB total, 12 directory levels and 400 grouped families per run. It skips symlinks, hidden directory entries, `node_modules` and the private library. Each stylesheet is limited to 100 distinct families and 30 style hints per family. Check `limitReached`, reported omissions and large folders. For the local app, choose **Identify a font** and select up to 32 files totaling 28 MB. **Copy for agent** leaves out paths, customer details and families found only as fallbacks.
 
 ## Ask for a quote
 
@@ -74,7 +76,7 @@ The first command creates or replaces the entire named profile. The next two lis
 | `--standard` or `--enterprise`   | Confirmed Dinamo eligibility. See [coverage](coverage.md).                                                                                     |
 | `--term`                         | Seller’s license duration. Use `Annual` for the tested Latinotype cart. Identity Letters offers `1 year`, `3 years`, `5 years` or `Perpetual`. |
 | `--views`                        | Monthly views under JTD’s definition. Confirm these separately from visitors or pageviews.                                                     |
-| `--computers`                    | Computers in JTD’s bundled offer. Enter 0 for confirmed web-only use. The smallest available desktop tier is still included.                   |
+| `--computers`                    | Computers for JTD or DJR. Enter 0 for confirmed web-only use. The smallest available desktop tier is still included.                           |
 | `--use`                          | Defaults to `web`. Other uses can require manual review.                                                                                       |
 
 ## Prepare a commercial checkout
@@ -87,12 +89,16 @@ buyfont "Druk Wide Super" --profile studio --prepare
 buyfont "Neue Helvetica Pro 55 Roman" --profile studio
 buyfont "Recoleta Basic Regular" --term Annual --profile studio --prepare
 buyfont "Allrounder Grotesk Regular" --term "3 years" --profile studio --prepare
+buyfont "Forma DJR" --styles "Forma DJR Starter Pack" --visitors 20000 --computers 0 --licensee "Example Studio" --domain example.org
+buyfont "LL Circular" --styles Regular,Bold --pageviews 15000 --licensee "Example Studio" --domain example.org
 buyfont "Oculi Display Regular" --views 72000 --computers 7 --profile studio --prepare
 ```
 
 Run `buyfont install-browser` before reading styles or preparing a cart at a browser-based shop. The first command can tell you what is missing. `--prepare` authorizes an anonymous cart or a quote from your connected seller. This may send the client’s name, pricing tier or requested license details to that seller. The MyFonts lookup selects a variant directly. Follow the [seller-specific notes](coverage.md) before opening a checkout.
 
 For scripting, `--json` emits a plan with `status` and `message`. Check the status even if the process exited successfully. A question or a manual handoff is a valid result. Errors exit nonzero. Keep output containing project facts and cart links private. Node can write SQLite warnings to standard error.
+
+For DJR and Lineto, complete requests check current styles without creating a cart. The `manual_review` plan includes `selection` only after that check. A price on a product page is provisional. For an assisted purchase, [review terms](agents.md#let-the-buyer-choose-a-payment-method) can include payment choices.
 
 ## Review and collect
 

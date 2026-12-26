@@ -30,6 +30,8 @@ const hosts = [
   'data.jsdelivr.com',
   'cdn.jsdelivr.net',
   'mcp.shop.com',
+  'djr.com',
+  'lineto.com',
   'abcdinamo.com',
   'klim.co.nz',
   'www.grillitype.com',

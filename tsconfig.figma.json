@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "lib": ["ES2020"],
+    "types": ["@figma/plugin-typings"],
+    "noEmit": true
+  },
+  "include": ["figma/main.ts", "figma/selection.ts"]
+}

@@ -1,5 +1,5 @@
 import { extname } from 'node:path';
-import { parse, type Rule, type AtRule } from 'postcss';
+import { parse, type Rule, type AtRule, type Root } from 'postcss';
 import parseValue from 'postcss-value-parser';
 import { BuyfontError, ensure, label, normalize } from './types.js';
 
@@ -14,13 +14,19 @@ export interface FamilyRef {
 const generic =
   /^(?:initial|unset|revert(?:-layer)?|inherit|serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|emoji|math|fangsong|-apple-system|blinkmacsystemfont)$/i;
 const variables = /^--[\w-]+$/;
+export interface ScanStatus {
+  limitReached: boolean;
+}
 function familyNames(
   raw: string,
   vars: Map<string, string>,
-  budget: { remaining: number },
+  budget: { remaining: number; status: ScanStatus },
   depth = 0,
 ): string[] {
-  if (depth > 4 || (budget.remaining -= raw.length + 1) < 0) return [];
+  if (depth > 4 || (budget.remaining -= raw.length + 1) < 0) {
+    budget.status.limitReached = true;
+    return [''];
+  }
   const out: string[] = [];
   let text = '';
   const push = () => {
@@ -42,12 +48,15 @@ function familyNames(
         );
       else out.push('');
     } else if (['string', 'word', 'space'].includes(n.type)) text += n.value;
-    if (out.length > 200) break;
+    if (out.length > 200) {
+      budget.status.limitReached = true;
+      break;
+    }
   }
   push();
   return out;
 }
-function declaredStyle(parent: Rule | AtRule | undefined) {
+function declaredStyle(parent: Rule | AtRule | Root | undefined) {
   if (!parent) return '';
   const options: Record<string, string> = {};
   for (const node of parent.nodes ?? [])
@@ -60,22 +69,32 @@ function declaredStyle(parent: Rule | AtRule | undefined) {
   return [weight, slant === 'italic' || slant === 'oblique' ? slant : ''].filter(Boolean).join(' ');
 }
 // Static hints only. No network activity, local URLs, imports or CSS are executed.
-export function inspectCSS(css: string): FamilyRef[] {
+export function inspectCSS(css: string, status: ScanStatus = { limitReached: false }): FamilyRef[] {
   ensure(Buffer.byteLength(css) < 2_000_000, 'Use a stylesheet under 2 MB.');
   try {
     const doc = parse(css, { from: undefined });
     const found = new Map<string, FamilyRef>();
     function remember(family: string, style: string, role: Usage) {
-      if (!family || generic.test(family) || found.size >= 100) return;
+      if (!family || generic.test(family)) return;
       const key = normalize(family);
+      if (found.size >= 100 && !found.has(key)) {
+        status.limitReached = true;
+        return;
+      }
       const entry: FamilyRef = found.get(key) ?? { family, styles: [], roles: [], source: 'CSS' };
-      if (style && !entry.styles.includes(style) && entry.styles.length < 30) entry.styles.push(style);
+      if (style && !entry.styles.includes(style)) {
+        if (entry.styles.length < 30) entry.styles.push(style);
+        else status.limitReached = true;
+      }
       if (!entry.roles.includes(role)) entry.roles.push(role);
       found.set(key, entry);
     }
     // Only read declared family parameters. Never follow @import or src URLs.
     doc.walkAtRules(/^import$/i, (rule) => {
-      if (found.size >= 100 || rule.params.length > 4096) return;
+      if (rule.params.length > 4096) {
+        status.limitReached = true;
+        return;
+      }
       const start = parseValue(rule.params).nodes[0];
       const value =
         start?.type === 'string'
@@ -97,11 +116,12 @@ export function inspectCSS(css: string): FamilyRef[] {
       if (variables.test(d.prop)) vars.set(d.prop, d.value);
     });
     const hints = new WeakMap<object, string>();
-    const budget = { remaining: 4_000_000 };
+    const budget = { remaining: 4_000_000, status };
     doc.walkDecls(/^font(?:-family)?$/i, (d) => {
       let value = d.value;
-      if (found.size >= 100 || budget.remaining < 0) return;
-      const parent = d.parent?.type === 'root' ? undefined : d.parent;
+      if (budget.remaining < 0) return;
+      // Design tools often copy a bare declaration list, with the weight and slant at the root.
+      const parent = d.parent;
       let style = parent ? (hints.get(parent) ?? declaredStyle(parent)) : '';
       if (parent) hints.set(parent, style);
       if (d.prop.toLowerCase() === 'font') {
@@ -163,8 +183,12 @@ export function styleFromTables(
     warning,
   };
 }
-export async function inspectFile(filename: string, data: Buffer): Promise<FamilyRef[]> {
-  if (extname(filename).toLowerCase() === '.css') return inspectCSS(data.toString());
+export async function inspectFile(
+  filename: string,
+  data: Buffer,
+  status?: ScanStatus,
+): Promise<FamilyRef[]> {
+  if (extname(filename).toLowerCase() === '.css') return inspectCSS(data.toString(), status);
   ensure(
     /\.(woff2?|ttf|otf)$/i.test(filename) && data.length > 32 && data.length < 16_000_000,
     'Choose a CSS, WOFF, WOFF2, TTF or OTF file under 16 MB.',

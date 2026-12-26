@@ -130,3 +130,34 @@ test('partial scans clearly report malformed files and the file limit', async (t
   assert.equal(report.limitReached, true);
   assert.match(inventoryTask(report), /Some files could not be checked/);
 });
+
+test('report partial results on a stylesheet cap and retain roles for already known families', async (t) => {
+  await isolated(t);
+  const sheet = (count: number) => ({
+    name: 'many.css',
+    bytes: Buffer.from(
+      Array.from({ length: count }, (_, i) => '.item' + i + '{font-family:Name' + i + '}').join('\n') +
+        '@font-face{font-family:Name0;font-weight:400}',
+    ),
+  });
+  const complete = await inventory([sheet(100)]);
+  assert.equal(complete.limitReached, false);
+  const large = await inventory([sheet(101)]);
+  assert.equal(large.families.length, 100);
+  assert.equal(large.limitReached, true);
+  assert.deepEqual(large.families[0]!.roles, ['primary', 'face']);
+  assert.match(inventoryText(large), /Scan limit reached/);
+  const styles = await inventory([
+    {
+      name: 'weights.css',
+      bytes: Buffer.from(
+        Array.from(
+          { length: 31 },
+          (_, i) => '.item' + i + '{font-family:Mixed;font-weight:' + (100 + i) + '}',
+        ).join(''),
+      ),
+    },
+  ]);
+  assert.equal(styles.limitReached, true);
+  assert.equal(styles.families[0]!.styles.length, 30);
+});

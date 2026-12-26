@@ -9,10 +9,13 @@ import {
   fingerprint,
   orderSchema,
   verifiedTerms,
+  reviewTermsSchema,
 } from './terms.js';
 
 export type Channel =
-  { type: 'agent' } | { type: 'demo' } | { type: 'direct'; store: string; origin: string; sku: string };
+  | { type: 'agent'; paymentChoices?: string[] }
+  | { type: 'demo' }
+  | { type: 'direct'; store: string; origin: string; sku: string };
 export type Phase =
   | 'pending'
   | 'declined'
@@ -39,6 +42,7 @@ export interface Review {
 }
 export type ReviewView = Omit<Review, 'channel'> & {
   channel: Channel['type'];
+  paymentChoices?: string[];
   kit?: Kit;
   next: string;
   previous?: Awaited<ReturnType<typeof priorOrders>>;
@@ -170,16 +174,44 @@ export async function transition(
   });
 }
 export async function askAgentReview(raw: unknown) {
-  const terms = verifiedTerms(raw);
+  const { paymentChoices, ...input } = reviewTermsSchema.parse(raw);
+  if (paymentChoices)
+    ensure(
+      new Set(paymentChoices.map(normalize)).size === paymentChoices.length,
+      'Use distinct payment labels the buyer can identify.',
+    );
+  const terms = verifiedTerms({
+    ...input,
+    paymentLabel: input.paymentLabel ?? 'Awaiting buyer selection',
+  });
   return newReview(
     { terms, id: uid(), expiresAt: new Date(Date.now() + 15 * 60_000).toISOString() },
-    { type: 'agent' },
+    paymentChoices ? { type: 'agent', paymentChoices } : { type: 'agent' },
   );
+}
+export function approveAgent(id: string, choice?: string) {
+  return edit(id, (r) => {
+    ensure(
+      r.phase === 'pending' && r.channel.type === 'agent',
+      'This request is no longer awaiting approval.',
+    );
+    const choices = r.channel.paymentChoices;
+    if (choices) {
+      ensure(
+        choice !== undefined && choices.includes(choice),
+        'Choose one of the listed payment methods.',
+      );
+      r.quote.terms.paymentLabel = choice;
+    } else ensure(choice === undefined, 'The payment method has changed. Request a new review.');
+    r.phase = 'approved';
+  });
 }
 export async function claimReview(id: string, latest: Terms) {
   const result = await edit(id, (r) => {
     ensure(
-      r.channel.type === 'agent' && r.phase === 'approved',
+      r.channel.type === 'agent' &&
+        r.phase === 'approved' &&
+        (!r.channel.paymentChoices || r.channel.paymentChoices.includes(r.quote.terms.paymentLabel)),
       'No unused buyer approval for this checkout.',
     );
     r.phase = fingerprint(latest) === fingerprint(r.quote.terms) ? 'claimed' : 'changed';

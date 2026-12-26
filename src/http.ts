@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { agentTask, fontOptions, demoRequest, findFonts, requestFont } from './engine.js';
 import { collectOrder } from './checkout/collect.js';
 import { confirmUnpaid, recentReviews, readReview } from './checkout/ledger.js';
+import { paymentLabel } from './checkout/terms.js';
 import { view, decide, reconcile } from './checkout/seller.js';
 import { ensure, friendly, purchaseSchema, projectName, label, domain, details } from './types.js';
 import {
@@ -57,7 +58,7 @@ function headers(res: ServerResponse) {
 }
 const idSchema = z.string().uuid();
 const idOnly = z.strictObject({ id: idSchema });
-const decideSchema = idOnly.extend({ approved: z.boolean() });
+const decideSchema = idOnly.extend({ approved: z.boolean(), paymentChoice: paymentLabel.optional() });
 const attachments = z
   .array(z.strictObject({ name: z.string().max(200), data: z.base64() }))
   .min(1)
@@ -92,9 +93,9 @@ export async function serve(options: Options = {}) {
       return view(await readReview(id));
     }
     if (path === '/api/decision') {
-      const { id, approved } = decideSchema.parse(data);
+      const { id, approved, paymentChoice } = decideSchema.parse(data);
       allowed(id);
-      const review = await view(await decide(id, approved));
+      const review = await view(await decide(id, approved, undefined, paymentChoice));
       res.once('finish', () => options.onDecision?.(id));
       return review;
     }
@@ -190,7 +191,11 @@ export async function serve(options: Options = {}) {
       }
       case '/api/identify': {
         const input = z.strictObject({ name: z.string().max(250), data: z.base64() }).parse(data);
-        return { families: await inspectFile(input.name, Buffer.from(input.data, 'base64')) };
+        const status = { limitReached: false };
+        return {
+          families: await inspectFile(input.name, Buffer.from(input.data, 'base64'), status),
+          ...status,
+        };
       }
       case '/api/import': {
         const u = uploadSchema.parse(data);
@@ -210,10 +215,11 @@ export async function serve(options: Options = {}) {
         return;
       }
       if (req.method === 'GET') {
-        if (!options.reviewOnly && path === '/buyfont-chrome.zip') {
-          const data = await readFile(join(root, 'buyfont-chrome.zip'));
+        if (!options.reviewOnly && ['/buyfont-chrome.zip', '/buyfont-figma.zip'].includes(path)) {
+          const filename = path.slice(1);
+          const data = await readFile(join(root, filename));
           res.setHeader('Content-Type', 'application/zip');
-          res.setHeader('Content-Disposition', 'attachment; filename="buyfont-chrome.zip"');
+          res.setHeader('Content-Disposition', 'attachment; filename="' + filename + '"');
           res.end(data);
           return;
         }

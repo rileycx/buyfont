@@ -45,12 +45,12 @@ async function start(t: TestContext, mode?: 'accept' | 'decline') {
   }
   return { client, seen, completed, call, result };
 }
-async function buyerAction(url: string, approved: boolean) {
+async function buyerAction(url: string, approved: boolean, paymentChoice?: string) {
   const { origin, hash } = new URL(url);
   const resp = await fetch(origin + '/api/decision', {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json', 'X-Buyfont': '1' },
-    body: JSON.stringify({ id: hash.split('/')[1], approved }),
+    body: JSON.stringify({ id: hash.split('/')[1], approved, paymentChoice }),
   });
   assert.equal(resp.status, 200);
 }
@@ -146,4 +146,25 @@ test('declining URL elicitation stops the agent without approval', async (t) => 
   assert.match(plan.instruction, /Stop here/);
   const status = await result('purchase_status', { reviewId: plan.reviewId });
   assert.equal(status.review.phase, 'pending');
+});
+
+test('MCP shows masked choices, buyer selects once, only selected terms can be claimed', async (t) => {
+  const { result, call } = await start(t);
+  const { paymentLabel, ...terms } = sample();
+  const paymentChoices = [paymentLabel, 'Wallet ending 3456'];
+  const pending = await result('review_checkout', { terms: { ...terms, paymentChoices } });
+  const { reviewId, reviewUrl } = pending;
+  assert.deepEqual(pending.review.paymentChoices, paymentChoices);
+  assert.equal((await call('claim_approval', { reviewId, currentTerms: sample() })).isError, true);
+  await buyerAction(reviewUrl, true, paymentChoices[1]);
+  const approved = await result('purchase_status', { reviewId });
+  assert.equal(approved.review.phase, 'approved');
+  assert.equal(approved.review.paymentChoices, undefined);
+  assert.equal(approved.review.quote.terms.paymentLabel, paymentChoices[1]);
+  const claim = await result('claim_approval', {
+    reviewId,
+    currentTerms: { ...terms, paymentLabel: paymentChoices[1] },
+  });
+  assert.equal(claim.status, 'claimed');
+  assert.equal(claim.terms.paymentLabel, paymentChoices[1]);
 });

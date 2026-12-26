@@ -12,7 +12,7 @@ import { askAgentReview, readReview, claimReview, reportOrder } from './checkout
 import { uid, profile } from './vault.js';
 import { collectOrder, inbox } from './checkout/collect.js';
 import { reconcile, view } from './checkout/seller.js';
-import { orderSchema, termsSchema } from './checkout/terms.js';
+import { orderSchema, termsSchema, reviewTermsSchema } from './checkout/terms.js';
 
 async function result(run: () => Promise<object>): Promise<CallToolResult> {
   try {
@@ -198,8 +198,8 @@ export async function startMcp() {
     'review_checkout',
     {
       description:
-        'For an agent-assisted checkout only. Present the seller-confirmed final price, actual EULA, assigned licensee, renewals, scope and masked payment label for one human decision. Never pass card numbers, credentials or checkout links. Give the review URL to the buyer and wait. Do not interact with the approval page yourself.',
-      inputSchema: z.strictObject({ terms: termsSchema }),
+        'For an agent-assisted checkout only. Present the seller-confirmed final price, actual EULA, assigned licensee, renewals, scope and already chosen paymentLabel or distinct masked paymentChoices for one human decision. Offer choices only at identical final terms. Read the chosen label from purchase_status. Never pass card numbers, credentials or checkout links. Give the review URL to the buyer and wait. Do not interact with the approval page yourself.',
+      inputSchema: z.strictObject({ terms: reviewTermsSchema }),
       annotations: { ...write, openWorldHint: false },
     },
     ({ terms }) =>
