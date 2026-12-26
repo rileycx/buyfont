@@ -1,6 +1,6 @@
 import { parseHint, parseFileHint } from '../src/hints.js';
 import { render } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { Identify } from './identify.js';
 import { Home } from './home.js';
 import { Library } from './library.js';
@@ -34,7 +34,8 @@ function Demo() {
 function App() {
   const [path, set] = useState(hash());
   const [expanded, toggle] = useState(false);
-  useEffect(() => {
+  // The first link can be followed before the browser paints the home screen.
+  useLayoutEffect(() => {
     const change = () => {
       set(hash());
       toggle(false);

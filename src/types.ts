@@ -109,6 +109,25 @@ export const purchaseSchema = details.extend({
     .max(12)
     .optional(),
   use: z.enum(['web', 'web-app', 'app', 'desktop', 'other']).default('web'),
+  swissPlan: z
+    .enum(['personal', 'company', 'group'])
+    .optional()
+    .describe('Swiss Typefaces only. Confirm the legal owner’s plan. A group needs a custom quote.'),
+  companyEmployees: z
+    .number()
+    .int()
+    .min(0)
+    .max(1e12)
+    .optional()
+    .describe(
+      'Swiss Typefaces Company plan only. Count all employees of the single licensed entity. Never infer from a saved group headcount.',
+    ),
+  sharingExtension: z
+    .boolean()
+    .optional()
+    .describe(
+      'Swiss Typefaces Company plan only. Confirm whether to include the Sharing Extension for outside contractors.',
+    ),
   licenseTerm: label
     .optional()
     .describe(
@@ -167,7 +186,16 @@ export interface Money {
   currency: string;
 }
 export type FieldName =
-  keyof Details | 'styles' | 'subsets' | 'use' | 'licenseTerm' | 'monthlyViews' | 'desktopComputers';
+  | keyof Details
+  | 'styles'
+  | 'subsets'
+  | 'use'
+  | 'licenseTerm'
+  | 'monthlyViews'
+  | 'desktopComputers'
+  | 'swissPlan'
+  | 'companyEmployees'
+  | 'sharingExtension';
 export interface Question {
   field: FieldName;
   prompt: string;

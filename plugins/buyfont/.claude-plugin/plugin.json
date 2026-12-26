@@ -1,6 +1,6 @@
 {
   "name": "buyfont",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Find web font licenses, prepare foundry checkout and collect self-hosting kits from your agent, terminal or browser.",
   "author": { "name": "Buyfont contributors", "url": "https://github.com/rileycx/buyfont" },
   "homepage": "https://github.com/rileycx/buyfont#readme",
@@ -24,6 +24,8 @@
       "lineto.com",
       "mass-driver.com",
       "mcp.shop.com",
+      "node1.itoris.com",
+      "pangrampangram.com",
       "registry.npmjs.org",
       "release-assets.githubusercontent.com",
       "store.domicilefoundry.com",
@@ -32,10 +34,12 @@
       "store.jtdtype.com",
       "store.latinotype.com",
       "store.mass-driver.com",
+      "swisstypefaces.com",
       "www.dopestype.com",
       "www.grillitype.com",
       "www.identity-letters.com",
       "www.latinotype.com",
+      "www.swisstypefaces.com",
       "www.typedunord.com",
       "www.typejockeys.com"
     ]
@@ -47,7 +51,7 @@
       "args": [
         "--yes",
         "--prefer-offline",
-        "https://github.com/rileycx/buyfont/releases/download/v0.4.0/buyfont-0.4.0.tgz",
+        "https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-0.5.0.tgz",
         "mcp"
       ]
     }

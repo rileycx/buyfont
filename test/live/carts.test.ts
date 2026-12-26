@@ -6,6 +6,18 @@ import type { Request } from '../../src/types.js';
 
 const cases: [string, Request, string, RegExp][] = [
   [
+    'Swiss Typefaces',
+    {
+      font: 'foundry:swiss:suisse:intl',
+      swissPlan: 'company',
+      companyEmployees: 33,
+      sharingExtension: false,
+      styles: ['Regular'],
+    },
+    'swisstypefaces.com',
+    /Company · 26 - 100 employees · without Sharing Extension/,
+  ],
+  [
     'Dinamo',
     { font: 'dinamo:diatype', styles: ['Regular'], employees: 14, enterprise: false },
     'abcdinamo.com',
@@ -116,7 +128,14 @@ for (const [seller, options, host, tier] of cases) {
       assert.equal(result.status, 'checkout_ready', result.message);
       const action = new URL(result.actionUrl!);
       assert.equal(action.hostname, host);
-      assert.match(action.pathname, /^\/(?:share|shared-cart|shared_carts)\//);
+      if (seller === 'Swiss Typefaces') {
+        assert.ok(
+          /^\/cart\/copy\/[a-zA-Z0-9_-]{8}$/.test(action.pathname),
+          'Expected a Swiss Typefaces copy link.',
+        );
+        assert.deepEqual(result.offer?.lines, ["Suisse Int'l Regular"]);
+        assert.equal(result.offer?.subtotal?.currency, 'CHF');
+      } else assert.match(action.pathname, /^\/(?:share|shared-cart|shared_carts)\//);
       assert.match(result.offer!.coverage, tier);
       assert.equal(result.offer!.tax, 'at_checkout');
       assert.ok(result.offer!.subtotal?.amount || result.offer!.displaySubtotal);

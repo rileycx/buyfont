@@ -691,3 +691,97 @@ test('paste bare design styles, check the weight and return to the same private 
   await expect(page.getByRole('button', { name: 'Check CSS' })).toBeDisabled();
   expect(outside).toHaveLength(0);
 });
+
+test('a company plan keeps sharing explicit, a group request stays local', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await search(page, 'Suisse Intl');
+  const plan = page.getByLabel('License plan');
+  await expect(plan).toHaveValue('');
+  const attempts: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().endsWith('/api/buy')) attempts.push('buy');
+  });
+  await page.getByLabel('Styles or package').fill('Regular');
+  await page.getByLabel('License owner').fill('Example Studio');
+  await page.getByLabel('Website', { exact: true }).fill('example.org');
+  await plan.selectOption('company');
+  const employees = page.getByLabel('Employees at the licensed company');
+  await expect(employees).toHaveValue('');
+  await employees.fill('26');
+  const share = page.getByRole('group', { name: 'Include the Sharing Extension?' });
+  await expect(share.locator(':checked')).toHaveCount(0);
+  await share.getByLabel('No', { exact: true }).check();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole('button', { name: 'Ask for a quote' }).click();
+  const draft = page.getByRole('textbox', { name: 'Message' });
+  await expect(draft).toHaveValue(/licensed company — 26[\s\S]*Sharing Extension — exclude/);
+  await page.getByRole('button', { name: 'Discard draft and return to details' }).click();
+  await expect(plan).toHaveValue('company');
+  await expect(employees).toHaveValue('26');
+  await plan.selectOption('personal');
+  await expect(employees).toHaveCount(0);
+  await expect(share).toHaveCount(0);
+  await plan.selectOption('group');
+  await expect(page.getByRole('button', { name: 'Prepare cart' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Draft group request' }).click();
+  await expect(draft).toHaveValue(/Swiss Typefaces plan — group/);
+  await expect(draft).not.toHaveValue(/26|Sharing Extension/);
+  expect(attempts).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+test('get a quote from incomplete coverage details without visiting the seller', async ({ page }) => {
+  await search(page, 'PP Neue Montreal');
+  await expect(page.getByRole('button', { name: 'Check selection' })).toBeVisible();
+  await expect(page.getByText(/Combine pageviews for the covered domains/)).toBeVisible();
+  await page.getByLabel('Styles or package').fill('Bold');
+  const emitted: string[] = [];
+  const icon = new URL('/assets/clipboard-document.svg', page.url()).href;
+  page.on('request', (r) => {
+    if (r.method() !== 'GET' || r.url() !== icon) emitted.push(r.url());
+  });
+  await page.getByRole('button', { name: 'Ask for a quote' }).click();
+  const msg = page.getByRole('textbox', { name: 'Message' });
+  await expect(msg).toHaveValue(/Requested styles — Bold/);
+  await expect(msg).not.toHaveValue(/Monthly pageviews|undefined|Website —/);
+  expect(emitted).toEqual([]);
+});
+
+test('a link followed as soon as the home screen appears reaches its destination', async ({ page }) => {
+  await page.addInitScript(() => {
+    const follow = new MutationObserver(() => {
+      const link = document.querySelector<HTMLAnchorElement>('nav a[href="#agents"]');
+      if (!link) return;
+      follow.disconnect();
+      link.click();
+    });
+    follow.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Connect your agent' })).toBeVisible();
+});
+
+test('switching clients clears company-specific pricing and sharing choices', async ({ page }) => {
+  await page.route('**/api/profiles', (r) =>
+    r.fulfill({
+      json: [
+        {
+          name: 'next',
+          details: { licensee: 'Another company', domain: 'second.example', employees: 988 },
+        },
+      ],
+    }),
+  );
+  await page.goto('/#font/foundry:swiss:suisse:intl');
+  const plan = page.getByLabel('License plan');
+  await plan.selectOption('company');
+  const headcount = page.getByLabel('Employees at the licensed company');
+  await headcount.fill('25');
+  await page.getByRole('radio', { name: 'Yes', exact: true }).check();
+  await page.getByLabel('Saved project').selectOption('next');
+  await expect(page.getByLabel('License owner')).toHaveValue('Another company');
+  await expect(plan).toHaveValue('');
+  await plan.selectOption('company');
+  await expect(headcount).toHaveValue('');
+  await expect(page.getByRole('radio', { name: 'Yes', exact: true })).not.toBeChecked();
+  await expect(page.getByRole('radio', { name: 'No', exact: true })).not.toBeChecked();
+});

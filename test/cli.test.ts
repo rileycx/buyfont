@@ -16,7 +16,7 @@ const result = async (...args: string[]) => JSON.parse((await cli(...args)).stdo
 test('command line uses a saved project without a live seller or credential', async (t) => {
   await isolated(t);
   assert.match((await cli('--help')).stdout, /buyfont mcp/);
-  assert.equal((await cli('--version')).stdout.trim(), '0.4.0');
+  assert.equal((await cli('--version')).stdout.trim(), '0.5.0');
   assert.equal((await result('config')).mcpServers.buyfont.args.at(-1), 'mcp');
   await result(
     'profile',
@@ -151,4 +151,33 @@ test('CLI inventory checks an explicit local project without requesting any font
   assert.equal(report.families[0].family, 'Inter');
   assert.match((await cli('inventory', 'dist/assets/inter.woff2')).stdout, /1 file checked · 1 family/);
   await assert.rejects(cli('inventory', '--prepare', 'dist/assets'), /read-only/);
+});
+
+test('Swiss Typefaces CLI asks for explicit licensee facts and preserves zero and no', async (t) => {
+  await isolated(t);
+  const args = [
+    'foundry:swiss:suisse:intl',
+    '--licensee',
+    'Example',
+    '--domain',
+    'example.org',
+    '--styles',
+    'Regular',
+    '--swiss-plan',
+    'company',
+    '--company-employees',
+    '0',
+    '--json',
+  ];
+  const p = await result(...args);
+  assert.equal(p.status, 'needs_info');
+  assert.deepEqual(
+    p.questions.map((q: { field: string }) => q.field),
+    ['sharingExtension'],
+  );
+  const chosen = await result(...args, '--no-sharing');
+  assert.equal(chosen.status, 'ready_to_prepare');
+  assert.equal(chosen.request.companyEmployees, 0);
+  assert.equal(chosen.request.sharingExtension, false);
+  await assert.rejects(cli(...args, '--sharing', '--no-sharing'));
 });

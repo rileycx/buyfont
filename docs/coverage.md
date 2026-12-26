@@ -14,36 +14,47 @@ The release checks exercised real static, italic, variable and multi-subset file
 
 ## Commercial carts
 
-The local directory contains **1,541 listings across 34 sellers**, including related families, collections and individual cuts. It overlaps the live catalogs. Of these, 1,001 entries use one of the 13 foundry adapters. Listings are starting points. They do not guarantee stock, availability or a valid cart.
+The local directory contains **1,620 listings across 34 sellers**, including related families, collections and individual cuts. It overlaps the live catalogs. Of these, 1,049 entries use one of the 14 foundry adapters. Listings are starting points. They do not guarantee stock, availability or a valid cart.
 
 The following examples were checked against signed-out storefronts. No payment, login, acceptance of a commercial EULA or paid download took place. Each test covers a specific selection. Other products, scripts, regions and seller changes can require manual review.
 
-| Seller and primary guidance                                 | Example tested              | What the cart uses                                                                                                |
-| ----------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [Dinamo](https://abcdinamo.com/licenses)                    | ABC Diatype Regular         | Web only. Company size including related entities. Requires the buyer’s role and enterprise eligibility.          |
-| [Klim Type Foundry](https://klim.co.nz/licences/web-fonts/) | Söhne Buch and Fett         | Web with monthly page views.                                                                                      |
-| [Grilli Type](https://www.grillitype.com/support)           | GT America Standard Regular | Web with monthly unique visitors across the covered domains.                                                      |
-| [Commercial Type](https://commercialtype.com/eula)          | Druk Wide Super             | Web, one domain and monthly unique visitors. An account is required to complete the order.                        |
-| [Mass-Driver](https://mass-driver.com/licensing)            | MD Nichrome Regular         | The Commercial license includes web use. The selection uses the licensee’s staff count.                           |
-| [Dopestype](https://www.dopestype.com/licenses)             | Postmark Bold               | Web for one website, priced by monthly visitors. Confirm the seller’s counting method.                            |
-| [Domicile Foundry](https://domicilefoundry.com/eula)        | Rondeau Regular             | Web with monthly unique visitors.                                                                                 |
-| [Fort Foundry](https://fortfoundry.com/licenses)            | Termina Regular             | Web priced by pageviews per month.                                                                                |
-| [Latinotype](https://www.latinotype.com/licensing)          | Recoleta Basic Regular      | Annual web option, priced by monthly pageviews. Confirm renewal. Contact the seller for other terms.              |
-| [Identity Letters](https://www.identity-letters.com/eula)   | Allrounder Grotesk Regular  | Monthly pageviews for one domain owned by the licensee. Choose one, three or five years, or perpetual.            |
-| [Type Du Nord](https://www.typedunord.com/license)          | Stockinette Regular         | One domain. Include subdomains in the monthly pageview total.                                                     |
-| [Typejockeys](https://www.typejockeys.com/en/licensing)     | Marie Regular               | Commercial license including web use. Count full-time, part-time and temporary staff at the end client.           |
-| [JTD Type Foundry](https://jtdtype.com/eula/DesktopWeb)     | Oculi Display Regular       | Combined desktop, web and social offer. Verify the seller’s monthly views and the number of computers separately. |
+| Seller and primary guidance                                  | Example tested                                              | What the cart uses                                                                                                        |
+| ------------------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [Swiss Typefaces](https://www.swisstypefaces.com/licensing/) | Suisse Int’l Regular and Euclid Circular B Regular and Bold | Personal for one individual, or Company with the licensed company’s staff count and an explicit Sharing Extension choice. |
+| [Dinamo](https://abcdinamo.com/licenses)                     | ABC Diatype Regular                                         | Web only. Company size including related entities. Requires the buyer’s role and enterprise eligibility.                  |
+| [Klim Type Foundry](https://klim.co.nz/licences/web-fonts/)  | Söhne Buch and Fett                                         | Web with monthly page views.                                                                                              |
+| [Grilli Type](https://www.grillitype.com/support)            | GT America Standard Regular                                 | Web with monthly unique visitors across the covered domains.                                                              |
+| [Commercial Type](https://commercialtype.com/eula)           | Druk Wide Super                                             | Web, one domain and monthly unique visitors. An account is required to complete the order.                                |
+| [Mass-Driver](https://mass-driver.com/licensing)             | MD Nichrome Regular                                         | The Commercial license includes web use. The selection uses the licensee’s staff count.                                   |
+| [Dopestype](https://www.dopestype.com/licenses)              | Postmark Bold                                               | Web for one website, priced by monthly visitors. Confirm the seller’s counting method.                                    |
+| [Domicile Foundry](https://domicilefoundry.com/eula)         | Rondeau Regular                                             | Web with monthly unique visitors.                                                                                         |
+| [Fort Foundry](https://fortfoundry.com/licenses)             | Termina Regular                                             | Web priced by pageviews per month.                                                                                        |
+| [Latinotype](https://www.latinotype.com/licensing)           | Recoleta Basic Regular                                      | Annual web option, priced by monthly pageviews. Confirm renewal. Contact the seller for other terms.                      |
+| [Identity Letters](https://www.identity-letters.com/eula)    | Allrounder Grotesk Regular                                  | Monthly pageviews for one domain owned by the licensee. Choose one, three or five years, or perpetual.                    |
+| [Type Du Nord](https://www.typedunord.com/license)           | Stockinette Regular                                         | One domain. Include subdomains in the monthly pageview total.                                                             |
+| [Typejockeys](https://www.typejockeys.com/en/licensing)      | Marie Regular                                               | Commercial license including web use. Count full-time, part-time and temporary staff at the end client.                   |
+| [JTD Type Foundry](https://jtdtype.com/eula/DesktopWeb)      | Oculi Display Regular                                       | Combined desktop, web and social offer. Verify the seller’s monthly views and the number of computers separately.         |
 
 Run `buyfont install-browser` once for these shops. Buyfont uses a fresh Chromium session for style lists and cart preparation. It checks the selected lines, license type and pricing tier before returning a seller’s share link. [Shared carts](https://www.fontdue.com/docs/platform/cart-and-checkout) can expose the contents to anyone with the link. Dinamo receives the client name when an agent prepares a client bag.
 
 For Dinamo, use `--enterprise` if the group is publicly traded or had more than €100 million in revenue in the last full calendar year. Use `--standard` only after confirming the other case. Enterprise orders and staff counts over 2,000 go to the foundry. Mass-Driver orders above 300 staff also require a quote. Typejockeys asks buyers above 250 staff to contact the foundry. The seller’s current terms take precedence.
 
+### Work with a client at Swiss Typefaces
+
+The [seller’s plan guide](https://www.swisstypefaces.com/support/license/) distinguishes a single person, one legal entity and a group. For a company, supply its employee count separately from any group headcount. Choose the Sharing Extension if the client wants its license to cover eligible contractors. Without it, the contractor needs separate coverage. For a group, use **Draft group request**. The draft stays on your device.
+
+On the [Suisse page](https://www.swisstypefaces.com/fonts/suisse/), a style name like Regular appears in several subfamilies. Choose the exact subfamily or supply a fully qualified name. A package includes the number of styles in its label. The test checked a company cart for 33 employees without the extension. A separate Personal test reopened a two-style [Euclid](https://www.swisstypefaces.com/fonts/euclid/) cart in another signed-out browser. Keep that link private. Check the login, licensee and invoice before completing an order.
+
+![Choosing the Swiss company headcount and contractor coverage for an example client](images/swiss.png)
+
 ## Check the selection before checkout
 
-Buyfont reads current product pages for 20 DJR families and 83 Lineto families using the same optional browser. It reports a checked selection separately from a cart. The links reopen the seller’s page, where you or your agent can select the confirmed items.
+Buyfont reads current product pages for 20 DJR families, 83 Lineto families and 67 Pangram Pangram listings using the same optional browser. It reports a checked selection separately from a cart. The links reopen the seller’s page, where you or your agent can select the confirmed items.
 
 - [DJR](https://djr.com/license) uses monthly unique visitors and desktop workstations for the standard website selection. We checked [Forma DJR](https://djr.com/forma#buy) at Mini and Small, including an individual cut with multiple optical sizes, plus [Forma DJR Mono](https://djr.com/forma-mono#buy). Prices are displayed as shown by the seller. Confirm the final currency, discounts, taxes and rights. Custom usage, separate script editions and special eligibility need a seller check. [Fit Devanagari](https://www.motaitalic.com/product/fit-devanagari/) has its own store.
 - [Lineto](https://lineto.com/information/help/licence-user-rights/basic-licencing) asks for average monthly pageviews per domain. We checked [Circular Regular and Bold](https://lineto.com/typefaces/circular/pricing). The listed starting prices do not establish the final price of web rights. A search for Circular Std offers a possible family for verification. Buyfont keeps script-specific links separate.
+
+- [Pangram Pangram](https://pangrampangram.com/pages/faq) uses combined monthly pageviews across covered domains, microsites and subdomains. We checked [Neue Montreal](https://pangrampangram.com/products/neue-montreal) and [Editorial New](https://pangrampangram.com/products/editorial-new). Buyfont selects Web License, clears the default Print License and verifies each chosen item’s displayed USD subtotal. A changed selection or unrecognized tier needs a seller check. Verify all rights for any additional use.
 
 Use `buyfont styles "Forma DJR"` or the app’s **Choose styles** button for the current names. Check any conflicting or missing edition before continuing.
 
@@ -55,11 +66,9 @@ Buyfont searches the [Shop catalog](https://shopify.dev/docs/agents/shop-mcp) in
 
 ## Other sellers and editions
 
-The local directory contains public names, aliases and product links. It includes entries for Pangram Pangram, Fontshare, Swiss Typefaces, CoType, Schick Toikka, Displaay, Optimo, OH no Type Co, Blaze Type, Faire Type, HAL Typefaces, ArrowType, General Type Studio, Mark Simonson Studio, [Samuelstype](https://www.samuelstype.se/licences) and [Studio René Bieder](https://www.renebieder.com/info#licenses). These entries guide the agent to the seller. Verify the page, edition, style and current terms before purchase.
+The local directory contains public names, aliases and product links. It includes entries for Fontshare, CoType, Schick Toikka, Displaay, Optimo, OH no Type Co, Blaze Type, Faire Type, HAL Typefaces, ArrowType, General Type Studio, Mark Simonson Studio, [Samuelstype](https://www.samuelstype.se/licences) and [Studio René Bieder](https://www.renebieder.com/info#licenses). These entries guide the agent to the seller. Verify the page, edition, style and current terms before purchase.
 
 - [Berkeley Mono](https://usgraphics.com/products/berkeley-mono) has a separate Web Fonts module on its [developer order](https://usgraphics.com/catalog/FX-102). Confirm the licensee, master or variable options, and eligibility for your organization and any client work with U.S. Graphics.
-- [Swiss Typefaces](https://www.swisstypefaces.com/licensing/) offers personal and company plans. Check the employee count of the licensed company, coverage for contractors and any group licensing needs. Buyfont can draft an [inquiry](cli.md#ask-for-a-quote).
-- [Pangram Pangram](https://pangrampangram.com/pages/faq) distinguishes web use from apps. Verify the combined pageview limit and each included weight.
 - [Fontshare](https://www.fontshare.com/about) offers different agreements. Check the individual family before assuming a free download has an open license.
 - A hosted subscription such as [Adobe Fonts](https://helpx.adobe.com/fonts/web/font-licensing/webfont-licensing.html) can have its own delivery requirements. Check whether the seller offers the self-hosting rights you need.
 

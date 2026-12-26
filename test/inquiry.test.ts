@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isolated } from './fixtures.js';
-import { requestFont } from '../src/engine.js';
+import { requestFont, draftInquiry } from '../src/engine.js';
 import { composeInquiry } from '../src/inquiry.js';
 
 test('an enterprise request stays a draft and discloses only the relevant pricing metric', async (t) => {
@@ -70,20 +70,23 @@ test('open font kits and simulations do not send the buyer to a commercial licen
 });
 test('a request for a known listing never prepares a cart when only drafting', async (t) => {
   await isolated(t);
-  const result = await requestFont(
-    {
-      font: 'foundry:swiss:suisse:intl',
-      styles: ['Regular'],
-      employees: 21,
-      monthlyVisitors: 267,
-      licensee: 'Example',
-      domain: 'example.org',
-    },
-    false,
-  );
+  const result = await draftInquiry({
+    font: 'foundry:swiss:suisse:intl',
+    styles: ['Regular'],
+    companyEmployees: 21,
+    employees: 392,
+    swissPlan: 'company',
+    sharingExtension: false,
+    prepareCart: true,
+    monthlyVisitors: 267,
+    licensee: 'Example',
+    domain: 'example.org',
+  });
   assert.equal(result.status, 'manual_review');
   assert.ok(result.inquiry!.body.includes('Suisse Int’l'));
   assert.ok(result.inquiry!.body.includes('21'));
   assert.ok(!result.inquiry!.body.includes('267'));
-  assert.match(result.notes!.join(' '), /Sharing Extension/);
+  assert.match(result.inquiry!.body, /Sharing Extension — exclude/);
+  assert.doesNotMatch(result.inquiry!.body, /392/);
+  assert.equal(result.request.prepareCart, false);
 });

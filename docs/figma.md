@@ -17,7 +17,7 @@ The optional development plugin reads the active text range, selected layers or 
 
 ### Set up in the desktop app
 
-1. Download [buyfont-figma.zip](https://github.com/rileycx/buyfont/releases/download/v0.4.0/buyfont-figma.zip) from the release or **Identify a font → Identify text in Figma** in the local app. Extract it.
+1. Download [buyfont-figma.zip](https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-figma.zip) from the release or **Identify a font → Identify text in Figma** in the local app. Extract it.
 2. In Figma desktop, open a design file and choose **Plugins → Development → New plugin**. Select **Figma design**, call it Buyfont, and select **Custom UI**. Save to a **new folder**. See [Figma’s quickstart](https://developers.figma.com/docs/plugins/plugin-quickstart-guide/).
 3. Replace the two starter files `code.js` and `ui.html` in that folder with the downloaded copies. Keep Figma’s generated `manifest.json` and [its plugin ID](https://developers.figma.com/docs/plugins/manifest/). There is no build step. Running the starter template’s build can overwrite Buyfont.
 4. Select some text or a frame. Open **Plugins → Development → Buyfont**. Check the styles you need and click **Copy for agent**. Paste the request into your [connected agent](agents.md). If the clipboard is blocked, use the selected text and your usual copy shortcut.

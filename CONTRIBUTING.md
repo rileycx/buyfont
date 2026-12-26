@@ -46,7 +46,7 @@ For a seller-operated direct connection, see [the merchant contract](docs/seller
 
 ## Optional live checks
 
-`npm run test:live` contacts public catalog providers and downloads open files. It checks Shop arguments against the published tool schema without opening a checkout. Set `BUYFONT_TEST_SELECTIONS=1` to include DJR and Lineto product pages in a signed-out browser. Foundry cart tests are skipped by default. Run a specific cart check only when authorized to create an anonymous share link on that store.
+`npm run test:live` contacts public catalog providers and downloads open files. It checks Shop arguments against the published tool schema without opening a checkout. Set `BUYFONT_TEST_SELECTIONS=1` to include DJR, Lineto, Pangram Pangram and Swiss Typefaces product pages in a signed-out browser. Foundry cart tests are skipped by default. Run a specific cart check only when authorized to create an anonymous share link on that store.
 
 ```sh
 BUYFONT_TEST_CARTS=1 npx tsx --test --test-name-pattern="Commercial Type" test/live/carts.test.ts

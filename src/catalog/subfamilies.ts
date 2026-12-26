@@ -134,3 +134,16 @@ export const klimFamilies: Record<string, string[]> = {
   tiempos: ['tiempos-fine', 'tiempos-headline', 'tiempos-text'],
   untitled: ['untitled-sans', 'untitled-serif'],
 };
+
+export const swissFamilies: Record<string, string[]> = {
+  euclid: ['Circular A', 'Circular B', 'Square', 'Triangle', 'Flex'],
+  newpanam: ['Skyline'],
+  newparis: ['KingSize', 'Headline', 'Text'],
+  'only-extended': ['Extended'],
+  riviera: ['Nights'],
+  sangbleu: ['Empire', 'Kingdom', 'Republic', 'Versailles', 'Sunrise'],
+  'sangbleu-og': ['Serif', 'Sans', 'Condensed'],
+  simplon: ['Norm', 'Mono'],
+  suisse: ['Int’l', 'Works', 'Screen', 'Int’l Mono', 'Int’l Condensed', 'Neue'],
+  thew: ['NYC', 'Clan'],
+};

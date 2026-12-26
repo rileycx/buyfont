@@ -2,7 +2,7 @@ import { type Font, normalize, same, productLink, ensure, label } from '../types
 import { commercialFamilies } from './commercial.js';
 import { selectionListings } from './selections.js';
 import { moreListings } from './more.js';
-import { dinamoSections, klimFamilies } from './subfamilies.js';
+import { dinamoSections, klimFamilies, swissFamilies } from './subfamilies.js';
 import { dinamo, shops } from './foundries.js';
 import { openIndex } from '../providers/open.js';
 import { shopSearch, shopByUrl } from '../providers/shop.js';
@@ -29,6 +29,19 @@ const title = (slug: string) =>
     .split(/[-_]/)
     .map((w) => caseOverrides[w] || w[0]?.toUpperCase() + w.slice(1))
     .join(' ');
+const swissNames: Record<string, string> = {
+  brrr: 'BRRR',
+  ikanseeyouall: 'IKANSEEYOUALL',
+  'kopy-me': 'KOPYME',
+  krsna: 'KRSNA',
+  newpanam: 'NewPanam',
+  newparis: 'NewParis',
+  'only-extended': 'Only',
+  sangbleu: 'SangBleu',
+  'sangbleu-og': 'SangBleu OG',
+  thew: 'TheW',
+  vogy: 'Vogy Smog',
+};
 const extras: Record<string, string[]> = {
   soehne: ['Soehne', 'Sohne'],
   aeonik: ['Aeonik Pro'],
@@ -74,17 +87,73 @@ function foundries(): Font[] {
     product: 'https://pangrampangram.com/products/{slug}',
     terms: 'https://pangrampangram.com/pages/faq',
     slugs: [
-      'neue-montreal',
+      'acma',
+      'agrandir',
+      'air',
+      'altera',
+      'casa-stencil',
+      'charlevoix-pro',
+      'chronos-serif',
+      'cirka',
       'editorial-new',
-      'neue-machina',
-      'neue-machina-plain',
+      'editorial-old',
+      'editorial-sans',
+      'eiko',
+      'formula',
+      'fragment',
+      'fraktion',
+      'frama',
+      'fuji-sans',
+      'gatwick',
+      'gosha-sans',
+      'grafier',
+      'hatton',
+      'kyoto',
+      'lettra-mono',
+      'migra',
+      'model',
+      'model-plastic',
       'monument',
       'monument-extended',
-      'right-grotesk',
-      'right-grotesk-tall',
-      'right-grotesk-mono',
       'mori',
-      'model-plastic',
+      'museum',
+      'neue-corp',
+      'neue-gstaad',
+      'neue-machina',
+      'neue-machina-plain',
+      'neue-montreal',
+      'neue-montreal-arabic',
+      'neue-montreal-mono',
+      'neue-world',
+      'neue-york',
+      'nikkei',
+      'object-sans',
+      'palma',
+      'pangaia',
+      'pangram-sans',
+      'pangram-sans-rounded',
+      'pier-sans',
+      'playground',
+      'rader',
+      'radio-grotesk',
+      'right-didone',
+      'right-gothic',
+      'right-grotesk',
+      'right-grotesk-mono',
+      'right-grotesk-tall',
+      'right-sans',
+      'right-serif',
+      'right-serif-mono',
+      'right-slab',
+      'stellar-sans',
+      'stylo',
+      'supply',
+      'talisman',
+      'telegraf',
+      'valve',
+      'watch',
+      'woodland',
+      'writer',
     ],
   };
   const fontshare = {
@@ -123,7 +192,7 @@ function foundries(): Font[] {
   };
   for (const group of [...shops, pp, fontshare])
     for (const slug of new Set(group.slugs)) {
-      const name = title(slug);
+      const name = group.key === 'swiss' ? (swissNames[slug] ?? title(slug)) : title(slug);
       const entry: Font = {
         id: `foundry:${group.key}:${slug}`,
         family: (group === pp ? 'PP ' : '') + name,
@@ -136,6 +205,7 @@ function foundries(): Font[] {
       if (group === pp) {
         entry.metric = 'monthlyPageviews';
         entry.notes = [
+          'Choose Web License and remove the default Print License if you only need web rights.',
           'Use the project’s combined monthly pageviews across domains. Check each requested weight. Web apps require separate review.',
         ];
       }
@@ -202,20 +272,23 @@ function foundries(): Font[] {
         }
       }
       if (group.key === 'swiss') {
-        entry.metric = 'employees';
         entry.notes = [
-          'Confirm the personal or company plan. Company pricing uses the employees of the licensed entity. Request a quote for a group.',
-          'Check whether contractors need the Sharing Extension or separate coverage.',
+          'Check whether contractors need the Sharing Extension. Group licenses require a quote.',
         ];
-      }
-      if (group.key === 'swiss' && slug === 'suisse') {
-        const members = ['Int’l', 'Works', 'Screen', 'Int’l Mono', 'Int’l Condensed', 'Neue'];
+        // Retain the original Only Extended ID for the specific subfamily.
+        const only = slug === 'only-extended';
+        const originalId = entry.id;
+        if (only) entry.id += ':collection';
+        const members = swissFamilies[slug] ?? [];
         for (const member of members) {
-          const family = 'Suisse ' + member;
+          const family = name + ' ' + member;
           entries.push({
             ...entry,
             family,
-            id: entry.id + ':' + normalize(member).replace('’', '').replace(' ', '-'),
+            id:
+              only && member === 'Extended'
+                ? originalId
+                : entry.id + ':' + normalize(member).replace('’', '').replace(' ', '-'),
             parent: entry.id,
             aliases: member.startsWith('Int’l')
               ? [

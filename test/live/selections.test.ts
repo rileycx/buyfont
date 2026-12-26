@@ -48,3 +48,32 @@ test('Lineto reads exact cuts, omits base prices, never submits', options, async
   assert.equal(p.reviewId, undefined);
   assert.equal(p.actionUrl, 'https://lineto.com/typefaces/circular/pricing');
 });
+
+test(
+  'Pangram Pangram checks web prices per style, never the default print price',
+  options,
+  async (t) => {
+    await isolated(t);
+    const result = await requestFont({
+      ...buyer,
+      font: 'foundry:pangram:neue-montreal',
+      styles: ['Regular', 'Bold'],
+      monthlyPageviews: 22500,
+    });
+    assert.equal(result.status, 'manual_review');
+    assert.equal(result.selection?.tier, 'Web License', result.message);
+    assert.equal(result.selection?.coverage, 'Up to 25,000 combined monthly pageviews');
+    assert.match(result.selection!.lines[0]!, /^Regular · \$[\d,]+ USD$/);
+    assert.match(result.selection!.lines[1]!, /^Bold · \$[\d,]+ USD$/);
+    assert.equal(result.offer, undefined);
+    assert.equal(result.reviewId, undefined);
+  },
+);
+test('Swiss Typefaces filters the live style list to the selected subfamily', options, async (t) => {
+  await isolated(t);
+  const p = await fontOptions('foundry:swiss:euclid:circular-b');
+  assert.ok(p.options?.styles.includes('Regular'), p.message);
+  assert.ok(p.options?.styles.includes('Euclid Circular B (10 styles)'));
+  assert.ok(!p.options?.styles.some((n) => n.includes('Circular A')));
+  assert.equal(p.offer, undefined);
+});

@@ -1,6 +1,7 @@
 import { directory, exact, cleanPrompt, fromUrl, searchFonts, webQuery } from './catalog/index.js';
 import { planSelection, selectionOptions } from './providers/selection.js';
 import { cartProvider, selectionProvider } from './capabilities.js';
+import { planSwiss, swissOptions } from './providers/swiss.js';
 import { planCommercial, commercialOptions } from './providers/commercial.js';
 import { demo, planDirect, sellerCatalog } from './checkout/seller.js';
 import { dinamoOptions, planDinamo } from './providers/dinamo.js';
@@ -25,6 +26,7 @@ import {
 } from './types.js';
 
 const adapters = {
+  swiss: { plan: planSwiss, options: swissOptions },
   dinamo: { plan: planDinamo, options: dinamoOptions },
   klim: { plan: planKlim, options: klimOptions },
   grilli: { plan: planGrilli, options: grilliOptions },
@@ -137,6 +139,10 @@ async function planFor(request: Purchase, font: Font, buy: boolean): Promise<Pla
         'This tool handles website embedding. Check the seller’s terms for this other use before purchasing.',
     };
   if (
+    (adapter !== 'swiss' &&
+      (request.swissPlan !== undefined ||
+        request.sharingExtension !== undefined ||
+        request.companyEmployees !== undefined)) ||
     (request.licenseTerm && !font.durationChoices) ||
     (request.desktopComputers !== undefined && !font.hasDesktopTier) ||
     (request.monthlyViews !== undefined && font.metric !== 'monthlyViews')
@@ -232,7 +238,15 @@ export function agentTask(plan: Plan) {
       request.enterprise === undefined ? undefined : request.enterprise ? 'yes' : 'no',
     'Monthly pageviews': request.monthlyPageviews,
     'Monthly unique visitors': request.monthlyVisitors,
-    Employees: request.employees,
+    Employees: cartProvider(font) === 'swiss' ? undefined : request.employees,
+    'Swiss Typefaces plan': request.swissPlan,
+    'Employees of licensed company': request.companyEmployees,
+    'Sharing Extension':
+      request.sharingExtension === undefined
+        ? undefined
+        : request.sharingExtension
+          ? 'include'
+          : 'exclude',
     'License term': request.licenseTerm,
     'Seller-defined monthly views': request.monthlyViews,
     'Desktop computers in bundle': request.desktopComputers,

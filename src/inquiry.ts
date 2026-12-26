@@ -24,6 +24,9 @@ type Facts = Pick<
   | 'licensee'
   | 'domain'
   | 'role'
+  | 'swissPlan'
+  | 'companyEmployees'
+  | 'sharingExtension'
   | 'licenseTerm'
   | 'monthlyPageviews'
   | 'monthlyVisitors'
@@ -46,7 +49,8 @@ export function composeInquiry(
   const usage = usageText[facts.use];
   const computer = font.hasDesktopTier ? facts.desktopComputers : undefined;
   const metric = font.metric;
-  const amount = metric && facts[metric];
+  const swiss = font.id.startsWith('foundry:swiss:');
+  const amount = swiss ? undefined : metric && facts[metric];
   const enterprise = font.source === 'dinamo' && (facts.enterprise || Number(facts.employees) > 2000);
   const web = facts.use === 'web' || facts.use === 'web-app';
   const lines = [
@@ -63,6 +67,13 @@ export function composeInquiry(
     facts.licensee ? 'License owner — ' + facts.licensee : undefined,
     web && facts.domain ? 'Website — ' + facts.domain : undefined,
     metric && amount ? metricNames[metric] + ' — ' + amount.toLocaleString('en-US') : undefined,
+    swiss && facts.swissPlan ? 'Swiss Typefaces plan — ' + facts.swissPlan : undefined,
+    swiss && facts.swissPlan === 'company' && facts.companyEmployees !== undefined
+      ? 'Employees of the licensed company — ' + facts.companyEmployees.toLocaleString('en-US')
+      : undefined,
+    swiss && facts.swissPlan === 'company' && facts.sharingExtension !== undefined
+      ? 'Sharing Extension — ' + (facts.sharingExtension ? 'include' : 'exclude')
+      : undefined,
     computer !== undefined ? 'Desktop computers — ' + computer.toLocaleString('en-US') : undefined,
     facts.licenseTerm ? 'Requested term — ' + facts.licenseTerm : undefined,
     '',

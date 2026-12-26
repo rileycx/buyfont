@@ -1900,6 +1900,7 @@ fieldset {
 .inventory .agent-note {
   margin-top: 1rem;
 }
+.form[hidden],
 .identify[hidden] {
   display: none;
 }

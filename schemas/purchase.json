@@ -78,6 +78,25 @@
         "other"
       ]
     },
+    "swissPlan": {
+      "description": "Swiss Typefaces only. Confirm the legal owner’s plan. A group needs a custom quote.",
+      "type": "string",
+      "enum": [
+        "personal",
+        "company",
+        "group"
+      ]
+    },
+    "companyEmployees": {
+      "description": "Swiss Typefaces Company plan only. Count all employees of the single licensed entity. Never infer from a saved group headcount.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "sharingExtension": {
+      "description": "Swiss Typefaces Company plan only. Confirm whether to include the Sharing Extension for outside contractors.",
+      "type": "boolean"
+    },
     "licenseTerm": {
       "description": "Exact seller duration from the offered choices. Never assume annual or perpetual rights.",
       "type": "string",

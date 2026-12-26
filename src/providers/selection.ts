@@ -10,6 +10,7 @@ import {
   same,
   today,
 } from '../types.js';
+import { pangram } from './pangram.js';
 import { selectionProvider } from '../capabilities.js';
 
 type Cut = { name: string; detail?: string; price?: string };
@@ -163,8 +164,10 @@ function read(base: Plan, optionsOnly: boolean, tier?: Limit) {
   return inShop(
     base,
     async (page) => {
-      const listing =
-        selectionProvider(font) === 'djr' ? await djr(page, font, tier) : await lineto(page, font);
+      const source = selectionProvider(font);
+      const pp = source === 'pangram' ? await pangram(page, font) : undefined;
+      const listing: Listing =
+        pp ?? (source === 'djr' ? await djr(page, font, tier) : await lineto(page, font));
       const cuts = listing.cuts.filter(
         (c) =>
           label.safeParse(c.name).success &&
@@ -188,14 +191,22 @@ function read(base: Plan, optionsOnly: boolean, tier?: Limit) {
           message: 'Confirm the exact cuts or package. No substitute was selected.',
           questions: [{ field: 'styles', prompt: stylePrompt, choices: styles }],
         };
-      const lines = chosen.map((c) => [c.name, c.detail, c.price].filter(Boolean).join(' · '));
+      const selection = pp
+        ? await pp.check(chosen, base.request.monthlyPageviews!)
+        : {
+            lines: chosen.map((c) => [c.name, c.detail, c.price].filter(Boolean).join(' · ')),
+            tier: listing.tier,
+            coverage: listing.coverage,
+          };
       return {
         ...base,
         options,
-        selection: { lines, tier: listing.tier, coverage: listing.coverage, checkedAt: today() },
-        message: tier
-          ? 'DJR lists these options at the selected tier. Recreate the selection at checkout and confirm the final total, currency and tax.'
-          : 'Lineto lists these cuts. Select Web and confirm your license, domain, script and total at the seller.',
+        selection: { ...selection, checkedAt: today() },
+        message: pp
+          ? 'Web-only prices checked for each item. Recreate the selection at Pangram Pangram, remove Print and verify the final total and tax.'
+          : tier
+            ? 'DJR lists these options at the selected tier. Recreate the selection at checkout and confirm the final total, currency and tax.'
+            : 'Lineto lists these cuts. Select Web and confirm your license, domain, script and total at the seller.',
         notes: [
           ...(base.notes ?? []),
           'The link opens the product page. No cart or order was created.',
@@ -210,14 +221,15 @@ export function selectionOptions(base: Plan) {
   return read(base, true);
 }
 export function planSelection(request: Purchase, font: Font): Plan | Promise<Plan> {
-  const atDjr = selectionProvider(font) === 'djr';
+  const source = selectionProvider(font);
+  const atDjr = source === 'djr';
   const base: Plan = {
     request,
     font,
     status: 'manual_review',
     notes: font.notes,
     message: 'Check the requested styles and usage with the seller.',
-    actionUrl: atDjr ? font.url : font.url + '/pricing',
+    actionUrl: source === 'lineto' ? font.url + '/pricing' : font.url,
   };
   const questions: Question[] = [];
   if (!request.styles) questions.push({ field: 'styles', prompt: stylePrompt });
@@ -234,16 +246,22 @@ export function planSelection(request: Purchase, font: Font): Plan | Promise<Pla
   } else if (!request.monthlyPageviews)
     questions.push({
       field: 'monthlyPageviews',
-      prompt: 'What are the average monthly pageviews for this domain?',
+      prompt:
+        source === 'pangram'
+          ? 'How many combined monthly pageviews across all covered domains, microsites and subdomains?'
+          : 'What are the average monthly pageviews for this domain?',
     });
   if (questions.length)
     return {
       ...base,
       questions,
       status: 'needs_info',
-      message: atDjr
-        ? 'Check the current DJR styles and standard license tier.'
-        : 'Check the cuts on Lineto’s pricing page for this website.',
+      message:
+        source === 'pangram'
+          ? 'Choose styles and check the web-only pageview tier.'
+          : atDjr
+            ? 'Check the current DJR styles and standard license tier.'
+            : 'Check the cuts on Lineto’s pricing page for this website.',
     };
   const tier = atDjr ? djrTier(request.monthlyVisitors!, request.desktopComputers!) : undefined;
   if (atDjr && !tier)

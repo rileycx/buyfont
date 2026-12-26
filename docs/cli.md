@@ -39,7 +39,7 @@ buyfont inquiry "Suisse Intl Regular" --profile studio
 buyfont inquiry "Example Serif" --seller https://seller.example/type/example-serif --styles Bold --json
 ```
 
-This prints a draft without preparing a cart or emailing the seller. A name search can consult the usual public catalogs. If the seller is unclear, verify the official product page first. Add any missing license details and check the recipient before sharing. Buyfont leaves URL query parameters, fragments, payment details, cart links and unrelated usage metrics out of the draft. The app offers an editable version under **Ask for a quote** at seller handoff.
+This prints a draft without preparing a cart or emailing the seller. A name search can consult the usual public catalogs. If the seller is unclear, verify the official product page first. Add any missing license details and check the recipient before sharing. Buyfont leaves URL query parameters, fragments, payment details, cart links and unrelated usage metrics out of the draft. The app offers an editable version under **Ask for a quote** on the license form and at seller handoff. You can draft with partial details.
 
 ## Get an open web kit
 
@@ -77,6 +77,9 @@ The first command creates or replaces the entire named profile. The next two lis
 | `--term`                         | Seller’s license duration. Use `Annual` for the tested Latinotype cart. Identity Letters offers `1 year`, `3 years`, `5 years` or `Perpetual`. |
 | `--views`                        | Monthly views under JTD’s definition. Confirm these separately from visitors or pageviews.                                                     |
 | `--computers`                    | Computers for JTD or DJR. Enter 0 for confirmed web-only use. The smallest available desktop tier is still included.                           |
+| `--swiss-plan`                   | Choose `personal`, `company` or `group` for Swiss Typefaces. Groups need a quote.                                                              |
+| `--company-employees`            | Total staff of the single company licensed by Swiss Typefaces. Saved group headcounts are ignored here.                                        |
+| `--sharing` or `--no-sharing`    | Include or exclude the Sharing Extension on that company’s license.                                                                            |
 | `--use`                          | Defaults to `web`. Other uses can require manual review.                                                                                       |
 
 ## Prepare a commercial checkout
@@ -89,6 +92,8 @@ buyfont "Druk Wide Super" --profile studio --prepare
 buyfont "Neue Helvetica Pro 55 Roman" --profile studio
 buyfont "Recoleta Basic Regular" --term Annual --profile studio --prepare
 buyfont "Allrounder Grotesk Regular" --term "3 years" --profile studio --prepare
+buyfont "Suisse Intl Regular" --swiss-plan company --company-employees 33 --no-sharing --profile studio --prepare
+buyfont "PP Neue Montreal" --styles Regular,Bold --pageviews 22500 --profile studio
 buyfont "Forma DJR" --styles "Forma DJR Starter Pack" --visitors 20000 --computers 0 --licensee "Example Studio" --domain example.org
 buyfont "LL Circular" --styles Regular,Bold --pageviews 15000 --licensee "Example Studio" --domain example.org
 buyfont "Oculi Display Regular" --views 72000 --computers 7 --profile studio --prepare
@@ -98,7 +103,7 @@ Run `buyfont install-browser` before reading styles or preparing a cart at a bro
 
 For scripting, `--json` emits a plan with `status` and `message`. Check the status even if the process exited successfully. A question or a manual handoff is a valid result. Errors exit nonzero. Keep output containing project facts and cart links private. Node can write SQLite warnings to standard error.
 
-For DJR and Lineto, complete requests check current styles without creating a cart. The `manual_review` plan includes `selection` only after that check. A price on a product page is provisional. For an assisted purchase, [review terms](agents.md#let-the-buyer-choose-a-payment-method) can include payment choices.
+For DJR, Lineto and Pangram Pangram, complete requests check current styles without creating a cart. The `manual_review` plan includes `selection` only after that check. A price on a product page is provisional. For an assisted purchase, [review terms](agents.md#let-the-buyer-choose-a-payment-method) can include payment choices.
 
 ## Review and collect
 

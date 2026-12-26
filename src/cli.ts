@@ -66,6 +66,7 @@ Pass a name, result ID or public product URL. Use "buyfont buy NAME" for reserve
 Options include --licensee, --domain, --styles, --subsets, --pageviews, --visitors, --employees,
 --role self|client, --standard or --enterprise, --seller URL, --profile, --use,
 --term (when a shop offers duration choices), --views (JTD), --computers (JTD or DJR),
+--swiss-plan personal|company|group, --company-employees N, --sharing or --no-sharing,
 --port, --open, --prepare, --json and --help. Preparing a seller cart may share client details.
 A paid transaction always requires buyer review. External shops can require a handoff.`;
 
@@ -133,6 +134,10 @@ async function run() {
       use: str,
       profile: str,
       term: str,
+      'swiss-plan': str,
+      'company-employees': str,
+      sharing: flag,
+      'no-sharing': flag,
       views: str,
       computers: str,
       pageviews: str,
@@ -325,6 +330,7 @@ async function run() {
     json({ review: await view(r), reviewUrl });
     return;
   }
+  ensure(!(v.sharing && v['no-sharing']), 'Choose either --sharing or --no-sharing.');
   ensure(!(v.enterprise && v.standard), 'Choose either --standard or --enterprise.');
   const props = Object.fromEntries(
     Object.entries({
@@ -367,6 +373,9 @@ async function run() {
           profile: v.profile,
           use: v.use,
           licenseTerm: v.term,
+          swissPlan: v['swiss-plan'],
+          companyEmployees: n(v['company-employees']),
+          sharingExtension: v.sharing ? true : v['no-sharing'] ? false : undefined,
           monthlyViews: n(v.views),
           desktopComputers: n(v.computers),
           sellerUrl: v.seller,

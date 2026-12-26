@@ -11,7 +11,7 @@ Choose one setup per client. The [GitHub plugin](../plugins/buyfont) pairs the b
 Run these commands from a terminal. They add the [Git-backed marketplace](https://developers.openai.com/plugins/build/plugins) at the release tag and install Buyfont. Restart the client and check the registered tools with `codex mcp list`.
 
 ```sh
-codex plugin marketplace add rileycx/buyfont --ref v0.4.0
+codex plugin marketplace add rileycx/buyfont --ref v0.5.0
 codex plugin add buyfont@buyfont-tools
 ```
 
@@ -22,26 +22,26 @@ To remove the plugin, run `codex plugin remove buyfont@buyfont-tools`. To remove
 Use the [marketplace install command](https://code.claude.com/docs/en/plugins/install) from a terminal with a recent version of Claude Code.
 
 ```sh
-claude plugin install buyfont --marketplace rileycx/buyfont#v0.4.0
+claude plugin install buyfont --marketplace rileycx/buyfont#v0.5.0
 ```
 
-In a Claude Code session, the equivalent is `/plugin install buyfont --marketplace rileycx/buyfont#v0.4.0`. Reload plugins or restart, then check `/mcp` in a project you trust. To uninstall, run `claude plugin uninstall buyfont@buyfont-tools`.
+In a Claude Code session, the equivalent is `/plugin install buyfont --marketplace rileycx/buyfont#v0.5.0`. Reload plugins or restart, then check `/mcp` in a project you trust. To uninstall, run `claude plugin uninstall buyfont@buyfont-tools`.
 
 ### Troubleshooting
 
-- If the first launch times out, run `npx --yes https://github.com/rileycx/buyfont/releases/download/v0.4.0/buyfont-0.4.0.tgz --version` once to populate the package cache.
+- If the first launch times out, run `npx --yes https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-0.5.0.tgz --version` once to populate the package cache.
 - If GitHub shorthand tries SSH on a machine without a GitHub key, substitute `https://github.com/rileycx/buyfont.git` for `rileycx/buyfont` and keep the tag selector.
-- If your client doesn’t support Git plugins, use the [desktop bundle](#desktop-bundle) or [CLI configuration](#one-time-setup). For clients that understand the [portable manifest](https://agent-plugins.org/), the [plugin ZIP](https://github.com/rileycx/buyfont/releases/download/v0.4.0/buyfont-plugin.zip) contains the manifests and skill. The client still needs npx.
+- If your client doesn’t support Git plugins, use the [desktop bundle](#desktop-bundle) or [CLI configuration](#one-time-setup). For clients that understand the [portable manifest](https://agent-plugins.org/), the [plugin ZIP](https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-plugin.zip) contains the manifests and skill. The client still needs npx.
 - Removing a plugin leaves your private `~/.buyfont` library in place. Keep your original purchase documents.
 
 ## Desktop bundle
 
-Download [buyfont-0.4.0.mcpb](https://github.com/rileycx/buyfont/releases/download/v0.4.0/buyfont-0.4.0.mcpb) and open it in a client that accepts [MCP bundles](https://github.com/modelcontextprotocol/mcpb) and provides Node.js 22.18 or later. Review the publisher, [release checksums](https://github.com/rileycx/buyfont/releases/download/v0.4.0/SHA256SUMS) and requested tools. The bundle is unsigned. If your client requires a signature or has an older runtime, use the CLI setup below.
+Download [buyfont-0.5.0.mcpb](https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-0.5.0.mcpb) and open it in a client that accepts [MCP bundles](https://github.com/modelcontextprotocol/mcpb) and provides Node.js 22.18 or later. Review the publisher, [release checksums](https://github.com/rileycx/buyfont/releases/download/v0.5.0/SHA256SUMS) and requested tools. The bundle is unsigned. If your client requires a signature or has an older runtime, use the CLI setup below.
 
 The bundle contains the server, production dependencies, license notices, local review pages and the buy-font instructions. It includes no account, token or browser binary. Try asking for “Inter Bold” first. Browser cart preparation needs a matching Playwright Chromium installation on the same computer. To install the optional browser from a terminal, run the following with Node.js 22.18 or later.
 
 ```sh
-npx --yes https://github.com/rileycx/buyfont/releases/download/v0.4.0/buyfont-0.4.0.tgz install-browser
+npx --yes https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-0.5.0.tgz install-browser
 ```
 
 ## One-time setup
@@ -67,7 +67,7 @@ For an MCP client that accepts JSON, merge the output of `buyfont config` into i
 }
 ```
 
-For a repository-scoped [agent skill](https://developers.openai.com/codex/skills/), copy the directory [skills/buy-font](../skills/buy-font) to `.agents/skills/buy-font` in the project where the agent works. You can also extract the [release skill archive](https://github.com/rileycx/buyfont/releases/download/v0.4.0/buy-font-skill.zip) into `.agents/skills/`. Keep its `references` and `agents` folders. The skill works with MCP or the CLI.
+For a repository-scoped [agent skill](https://developers.openai.com/codex/skills/), copy the directory [skills/buy-font](../skills/buy-font) to `.agents/skills/buy-font` in the project where the agent works. You can also extract the [release skill archive](https://github.com/rileycx/buyfont/releases/download/v0.5.0/buy-font-skill.zip) into `.agents/skills/`. Keep its `references` and `agents` folders. The skill works with MCP or the CLI.
 
 ## Try a real workflow
 
@@ -124,7 +124,11 @@ Use just the fields needed for this seller. Never pass payment secrets, private 
 
 If a shop requires a custom quote, `manual_review` can include an unsent `inquiry` with a subject and message. Confirm the seller, legal licensee, usage figures and recipient with the buyer before sharing any details. A quote request or seller estimate cannot authorize a payment.
 
-A `selection` on a `manual_review` plan contains live product-page lines, optionally the named tier and its limits. At DJR or Lineto, recreate these on the seller page. No cart has been created and listed prices are provisional.
+A `selection` on a `manual_review` plan contains live product-page lines, optionally the named tier and its limits. At DJR, Lineto or Pangram Pangram, recreate these on the seller page. No cart has been created and listed prices are provisional.
+
+For Pangram Pangram, confirm combined monthly pageviews. Check each individual price with **Web License** selected and **Print License** off for a web-only request. Recheck after every package change.
+
+For Swiss Typefaces, supply `swissPlan`. An individual uses `personal`, a single legal entity uses `company` and `group` needs a quote. For a company, include `companyEmployees` and `sharingExtension`. A profile’s `employees` field cannot substitute for that single-entity count. A client can be the license owner while someone else pays. Verify the client’s actual rights and record the plan, tier and sharing decision in the final coverage.
 
 ## Assisted purchase
 

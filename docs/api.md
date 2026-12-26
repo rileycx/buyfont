@@ -3,7 +3,7 @@
 Buyfont is an ESM package for Node.js 22.18+. Install the release in a project, then import the functions you need.
 
 ```sh
-npm install https://github.com/rileycx/buyfont/releases/download/v0.4.0/buyfont-0.4.0.tgz
+npm install https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-0.5.0.tgz
 ```
 
 ## Fetch website files
