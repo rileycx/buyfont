@@ -1,0 +1,47 @@
+name: Request a font or foundry
+description: Point Buyfont to a public listing or ask for support for a new seller.
+title: 'Add support for '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [current coverage](https://github.com/rileycx/buyfont/blob/main/docs/coverage.md) and [open requests](https://github.com/rileycx/buyfont/issues) first.
+
+        This report will be public. Share only public links. Leave out client details, account information, cart or download links, screenshots of orders, receipts and font files.
+  - type: input
+    id: name
+    attributes:
+      label: Font family and seller
+      description: Include the edition, width or script if it matters.
+      placeholder: Example Sans Condensed by Example Type
+    validations:
+      required: true
+  - type: input
+    id: listing
+    attributes:
+      label: Public product page
+      description: Use a link anyone can open while signed out. Remove tracking parameters.
+      placeholder: https://seller.example/typefaces/example-sans
+    validations:
+      required: true
+  - type: input
+    id: guidance
+    attributes:
+      label: Public licensing guidance or agreement
+      placeholder: https://seller.example/licensing/web
+  - type: dropdown
+    id: need
+    attributes:
+      label: What should Buyfont help with?
+      options:
+        - Find the official product
+        - Check the available styles or scripts
+        - Select the right web license
+        - Prepare a cart
+        - Connect a seller account for direct checkout
+        - Something else
+  - type: textarea
+    id: details
+    attributes:
+      label: What makes this purchase difficult?
+      description: Tell us what the seller asks for. Use fictional examples for any numbers or names.

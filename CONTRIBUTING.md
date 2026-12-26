@@ -2,6 +2,10 @@
 
 The most useful contributions help someone identify the exact font, select the right web rights or file the actual seller documents. Small additions are welcome.
 
+## Help without writing code
+
+[Request a missing family or seller](https://github.com/rileycx/buyfont/issues/new?template=foundry.yml) with a public product page. If an existing listing or cart no longer matches the shop, [report the change](https://github.com/rileycx/buyfont/issues/new?template=storefront.yml). Describe what you saw using fictional buyer details. Leave out credentials, orders, private links and font files. For an uncertain charge, start with [order recovery](SECURITY.md#recover-an-order).
+
 ## Run locally
 
 Use Node.js 22.18 or later and npm.

@@ -1,0 +1,50 @@
+name: Report a changed storefront
+description: Flag an incorrect listing, missing style, wrong license tier or changed checkout.
+title: 'Check storefront for '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If a payment is uncertain, check the original seller order first. **Never retry a payment to reproduce a bug.** See [order recovery](https://github.com/rileycx/buyfont/blob/main/SECURITY.md#recover-an-order).
+
+        This report will be public. Use fictional examples. Exclude real buyers, domains, order IDs, credentials, cart and download links, logs, font files and customer documents. For a sensitive problem, follow [private reporting guidance](https://github.com/rileycx/buyfont/blob/main/SECURITY.md#report-a-problem).
+  - type: input
+    id: font
+    attributes:
+      label: Seller, family and style
+      placeholder: Example Type, Example Sans, Regular
+    validations:
+      required: true
+  - type: input
+    id: listing
+    attributes:
+      label: Public product or licensing page
+      description: Link to the public product or guidance page only.
+      placeholder: https://seller.example/typefaces/example-sans
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where did you notice the problem?
+      options:
+        - Finding the correct family or edition
+        - Listing styles and packages
+        - Checking web rights or usage limits
+        - Preparing a cart
+        - Reviewing the owner and final terms
+        - Receiving or filing the license
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did Buyfont show and what did you expect?
+      description: Summarize the difference in your own words. Redact the project and use sample numbers.
+      placeholder: With 20,000 monthly visitors, the next tier shown by the seller is different.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Buyfont version and client
+      placeholder: 0.4.0 in Codex CLI

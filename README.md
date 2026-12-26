@@ -143,6 +143,7 @@ npm run check
 npm start -- --open
 ```
 
+- [Request a missing font or foundry](https://github.com/rileycx/buyfont/issues/new?template=foundry.yml) or [report a changed storefront](https://github.com/rileycx/buyfont/issues/new?template=storefront.yml) with public links only
 - [Add a seller or improve a listing](CONTRIBUTING.md)
 - [Integrate a foundry in your own store](docs/sellers.md)
 - [Use the library from JavaScript or TypeScript](docs/api.md)
