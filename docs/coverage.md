@@ -1,0 +1,54 @@
+# Which fonts can I get?
+
+Start with any family name or public HTTPS product page. A name can identify several different products. Buyfont asks you to choose when it cannot resolve one listing. If no listing matches, it suggests a web search for the official seller. Your agent can bring a seller-confirmed checkout back for review.
+
+**A search result, a style list and a cart are different levels of support.** Only a delivered kit or the original seller documents can tell you what files you have. Read the applicable license for the rights you received.
+
+## Open files
+
+[Fontsource](https://fontsource.org/docs/api/introduction) returned 2,871 distinct family names in the release check on December 26, 2026. The live catalog changes. Buyfont looks up exact family metadata, checks the selected weights, slants and subsets, and fetches a versioned package from [jsDelivr](https://www.jsdelivr.com/). It checks for the expected license text before returning the WOFF2 files. [Variable weights](https://fontsource.org/docs/api/variable) require a confirmed weight axis. Choose static or variable files for a given kit.
+
+![Editing an open Fraunces specimen and selecting variable italic files](images/specimen.png)
+
+The release checks exercised real static, italic, variable and multi-subset files, including Noto Sans JP. A Latin subset alone cannot cover Japanese text. Specify the scripts you use. Keep all license and attribution notices with the files. A new or unrecognized license goes to manual review.
+
+## Commercial carts
+
+The following examples were checked against signed-out storefronts. No payment, login, acceptance of a commercial EULA or paid download took place. Each test covers a specific selection. Other products, scripts, regions and seller changes can require manual review.
+
+| Seller and primary guidance                                 | Example tested              | What the cart uses                                                                                       |
+| ----------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [Dinamo](https://abcdinamo.com/licenses)                    | ABC Diatype Regular         | Web only. Company size including related entities. Requires the buyer’s role and enterprise eligibility. |
+| [Klim Type Foundry](https://klim.co.nz/licences/web-fonts/) | Söhne Buch and Fett         | Web with monthly page views.                                                                             |
+| [Grilli Type](https://www.grillitype.com/support)           | GT America Standard Regular | Web with monthly unique visitors across the covered domains.                                             |
+| [Commercial Type](https://commercialtype.com/eula)          | Druk Wide Super             | Web, one domain and monthly unique visitors. An account is required to complete the order.               |
+| [Mass-Driver](https://mass-driver.com/licensing)            | MD Nichrome Regular         | The Commercial license includes web use. The selection uses the licensee’s staff count.                  |
+| [Dopestype](https://www.dopestype.com/licenses)             | Postmark Bold               | Web for one website, priced by monthly visitors. Confirm the seller’s counting method.                   |
+| [Domicile Foundry](https://domicilefoundry.com/eula)        | Rondeau Regular             | Web with monthly unique visitors.                                                                        |
+| [Fort Foundry](https://fortfoundry.com/licenses)            | Termina Regular             | Web priced by pageviews per month.                                                                       |
+
+Run `buyfont install-browser` once for these shops. Buyfont uses a fresh Chromium session for style lists and cart preparation. It checks the selected lines, license type and pricing tier before returning a seller’s share link. [Shared carts](https://www.fontdue.com/docs/platform/cart-and-checkout) can expose the contents to anyone with the link. Dinamo receives the client name when an agent prepares a client bag.
+
+For Dinamo, use `--enterprise` if the group is publicly traded or had more than €100 million in revenue in the last full calendar year. Use `--standard` only after confirming the other case. Enterprise orders and staff counts over 2,000 go to the foundry. Mass-Driver orders above 300 staff also require a quote. The seller’s current terms take precedence.
+
+## Marketplace listings
+
+Buyfont searches the [Shop catalog](https://shopify.dev/docs/agents/shop-mcp) in the US market. It also searches MyFonts specifically. For eligible MyFonts products, Buyfont verifies the Webfonts option, exact product, quantity, variant and smallest matching monthly pageview tier. The release check matched **Neue Helvetica Pro 55 Roman** at 22,500 monthly pageviews to the 25,000 tier. It did not submit an order.
+
+Check the [MyFonts license information](https://www.myfonts.com/pages/faq), the applicable EULA, owner, billing period, renewal and domain at checkout. A marketplace listing can default to desktop rights. Opening a Shop checkout link can replace the current cart. Buyfont does not call Shop’s payment tool. Follow [Shop’s checkout requirements](https://shopify.dev/docs/agents/carts-and-checkout) if a separate authorized client completes the order.
+
+## Other sellers and editions
+
+The local directory contains public names, aliases and product links. It includes entries for Pangram Pangram, Fontshare, Swiss Typefaces, CoType, Schick Toikka, Displaay, Optimo, OH no Type Co, Blaze Type, Faire Type, HAL Typefaces, ArrowType, JTD Type Foundry, General Type Studio and Mark Simonson Studio. These entries guide the agent to the seller. Verify the page, edition, style and current terms before purchase.
+
+- [Pangram Pangram](https://pangrampangram.com/pages/faq) distinguishes web use from apps. Verify the combined pageview limit and each included weight.
+- [Fontshare](https://www.fontshare.com/about) offers different agreements. Check the individual family before assuming a free download has an open license.
+- A hosted subscription such as [Adobe Fonts](https://helpx.adobe.com/fonts/web/font-licensing/webfont-licensing.html) can have its own delivery requirements. Check whether the seller offers the self-hosting rights you need.
+
+Paste the official seller’s public link for any missing listing. Avoid account, checkout, order and download URLs. Buyfont does not fetch arbitrary product pages on its server. A trusted agent with a browser can verify the page and prepare an [assisted purchase](agents.md).
+
+## Limits
+
+The purchase contract targets websites. Desktop, app embedding, web apps, broadcast, additional domains, special jurisdictions, trials, language extensions and enterprise agreements can change what you need. Verify the exact use, any necessary extensions, the end client and all limits. Buyfont cannot decide legal eligibility, infer a visitor count from pageviews, convert a desktop license into web rights, or guarantee that a storefront permits agent checkout.
+
+[Contribute a listing or adapter →](../CONTRIBUTING.md)

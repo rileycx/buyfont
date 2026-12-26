@@ -1,0 +1,17 @@
+[
+  {
+    "id": "example",
+    "name": "Example Foundry",
+    "origin": "https://seller.example",
+    "tokenEnv": "BUYFONT_TOKEN_EXAMPLE",
+    "products": [
+      {
+        "sku": "example-sans",
+        "family": "Example Sans",
+        "url": "https://seller.example/fonts/example-sans",
+        "styles": ["Regular", "Bold"],
+        "metric": "monthlyPageviews"
+      }
+    ]
+  }
+]

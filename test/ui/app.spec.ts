@@ -1,0 +1,290 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { unzipSync, strFromU8 } from 'fflate';
+import { AxeBuilder } from '@axe-core/playwright';
+
+async function download(page: Page) {
+  const waiting = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download ZIP' }).first().click();
+  const file = await waiting;
+  expect(file.suggestedFilename()).toMatch(/^buyfont-[a-f0-9]{8}\.zip$/);
+  return unzipSync(await readFile(await file.path()));
+}
+async function search(page: Page, text: string) {
+  await page.goto('/');
+  await page.getByRole('searchbox').fill(text);
+  await page.getByRole('button', { name: 'Find font' }).click();
+}
+test('select styles in the open web kit and verify the actual archive', async ({ page }) => {
+  await search(page, 'Buy Instrument Serif');
+  await expect(page.getByRole('heading', { name: 'Instrument Serif' })).toBeVisible();
+  await page.getByRole('button', { name: '400 Regular italic' }).click();
+  await expect(page.getByText('2 WOFF2 files', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Get web kit' }).click();
+  await expect(page.getByRole('heading', { name: 'Web kit ready' })).toBeVisible();
+  const files = await download(page);
+  expect(Object.keys(files).sort()).toEqual([
+    'LICENSE.txt',
+    'fonts.css',
+    'instrument-serif-latin-400-italic.woff2',
+    'instrument-serif-latin-400-normal.woff2',
+    'manifest.json',
+    'source.json',
+  ]);
+  expect(strFromU8(files['fonts.css']!)).toContain('font-style: italic');
+  expect(strFromU8(files['LICENSE.txt']!)).toContain('OPEN FONT LICENSE');
+  expect(JSON.parse(strFromU8(files['manifest.json']!)).location).toBeUndefined();
+  await page.locator('main').getByRole('link', { name: 'License library' }).click();
+  await expect(page.getByText('Open license').first()).toBeVisible();
+});
+test('identify a local file, choose a family, and get a variable web kit', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Identify from a file' }).click();
+  await page.getByLabel('Choose a file').setInputFiles('dist/assets/inter.woff2');
+  await expect(page.getByText('100–900 variable')).toBeVisible();
+  await page.getByRole('link', { name: /Inter 100/ }).click();
+  await page.getByRole('button', { name: 'Variable 100–900' }).click();
+  await page.getByRole('button', { name: 'Get web kit' }).click();
+  const zip = await download(page);
+  expect(strFromU8(zip['fonts.css']!)).toContain('font-weight: 100 900');
+});
+test('static CSS discovery does not navigate or fetch its content', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (r) => {
+    if (!r.url().startsWith('http://127.0.0.1:')) requests.push(r.url());
+  });
+  await page.goto('/#identify');
+  await page.getByLabel('Choose a file').setInputFiles({
+    name: 'app.css',
+    mimeType: 'text/css',
+    buffer: Buffer.from(
+      '@import "https://example.test/private"; body{font-family: "ABC Diatype", serif;font-weight:700}',
+    ),
+  });
+  await expect(page.getByText('ABC Diatype')).toBeVisible();
+  expect(requests).toEqual([]);
+});
+test('an enterprise web request stops for a quote without preparing a cart', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /ABC Diatype/ }).click();
+  await page.getByLabel('Styles or package').fill('Regular');
+  await page.getByLabel('License owner').fill('Example');
+  await page.getByLabel('Website', { exact: true }).fill('example.org');
+  await page.getByLabel('A client').check();
+  await page.getByLabel('Company size', { exact: true }).fill('50');
+  await page.getByLabel('Yes', { exact: true }).check();
+  await page.getByRole('button', { name: 'Prepare cart' }).click();
+  await expect(page.getByText(/Ask Dinamo for enterprise/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open seller' })).toHaveAttribute(
+    'href',
+    'https://abcdinamo.com/contact',
+  );
+  await expect(page.getByRole('button', { name: /Approve/ })).toHaveCount(0);
+});
+test('review presents amount, owner, and term before a simulated purchase', async ({ page }) => {
+  await page.goto('/#demo');
+  const approve = page.getByRole('button', { name: 'Approve simulation' });
+  await expect(approve).toBeVisible();
+  await expect(page.locator('.amount')).toContainText('64.80');
+  await expect(page.getByText('Example Studio', { exact: true })).toBeVisible();
+  await expect(page.getByText('Renewal', { exact: true })).toBeVisible();
+  const url = page.url();
+  await approve.click();
+  await expect(page.getByRole('heading', { name: 'Demo complete' })).toBeVisible();
+  await expect(approve).toHaveCount(0);
+  const data = await download(page);
+  expect(JSON.parse(strFromU8(data['order.json']!)).simulation).toBe(true);
+  expect(strFromU8(data['receipt.txt']!)).toContain('SIMULATION');
+  expect(strFromU8(data['fonts.css']!)).toContain('Instrument Serif');
+  await page.reload();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('heading', { name: 'Demo complete' })).toBeVisible();
+});
+test('decline stops a simulated checkout', async ({ page }) => {
+  await page.goto('/#demo');
+  await page.getByRole('button', { name: 'Decline' }).click();
+  await expect(page.getByRole('heading', { name: 'Order declined' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download ZIP' })).toHaveCount(0);
+});
+test('unlisted shops stay in assisted review', async ({ page }) => {
+  await search(page, 'https://shop.example/typefaces/test');
+  await expect(page.getByText(/Unverified product page/)).toBeVisible();
+  await page.getByText('Read the request').click();
+  await expect(page.locator('.agent-note pre')).toContainText('review_checkout');
+  await expect(page.getByRole('link', { name: 'Open seller' })).toHaveAttribute(
+    'rel',
+    'noreferrer noopener',
+  );
+});
+test('buyer imports original documents and downloads a private unverified record', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto('/#library');
+  await page.getByRole('button', { name: 'Import license' }).click();
+  const name = 'Private Family ' + browserName;
+  for (const [key, val] of Object.entries({
+    family: name,
+    styles: 'Book',
+    licensee: 'Example Studio',
+    domain: 'example.org',
+    source: 'https://seller.example/fonts/book',
+    orderId: 'EX-11',
+  })) {
+    await page.locator('#' + key).fill(val);
+  }
+  for (const key of ['license', 'receipt'])
+    await page.locator('#' + key).setInputFiles({
+      name: 'original.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Test ' + key),
+    });
+  await page.getByRole('button', { name: 'Import records' }).click();
+  const record = page.locator('details.record').filter({ hasText: name });
+  await record.locator('summary').click();
+  await expect(record).toContainText('unverified');
+  const files = await download(page);
+  expect(strFromU8(files['license.txt']!)).toBe('Test license');
+  expect(strFromU8(files['receipt.txt']!)).toBe('Test receipt');
+});
+test('phone navigation opens and dismisses with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('navigation')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('navigation')).toBeHidden();
+  await page.getByRole('button', { name: 'Next font specimen' }).click();
+  await expect(page.getByRole('link', { name: 'Get Space Grotesk' })).toBeVisible();
+});
+for (const width of [320, 390, 768, 1440])
+  test('no horizontal page overflow at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [path, expected] of [
+      ['/', 'Commercial fonts'],
+      ['/#agents', 'Connect your agent'],
+      ['/#library', 'License library'],
+      ['/#identify', 'Identify a font'],
+      ['/#font/dinamo:diatype', 'License details'],
+      ['/#font/open:inter', 'Build a web kit'],
+      ['/#demo', 'Review your order'],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { name: expected, exact: true })).toBeVisible();
+      const overflow = await page.evaluate(async () => {
+        await document.fonts.ready;
+        return document.documentElement.scrollWidth - window.innerWidth;
+      });
+      expect(overflow, path).toBeLessThanOrEqual(1);
+    }
+  });
+test('key routes have no WCAG A or AA findings in axe', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium');
+  const results = [];
+  for (const [path, expected] of [
+    ['/', 'Commercial fonts'],
+    ['/#agents', 'Connect your agent'],
+    ['/#library', 'License library'],
+    ['/#identify', 'Identify a font'],
+    ['/#font/dinamo:diatype', 'License details'],
+    ['/#font/open:inter', 'Build a web kit'],
+    ['/#demo', 'Review your order'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: expected, exact: true })).toBeVisible();
+    const scan = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    results.push(
+      ...scan.violations.map((v) => ({
+        path,
+        id: v.id,
+        targets: v.nodes.map((n) => n.target).slice(0, 3),
+      })),
+    );
+  }
+  expect(results).toEqual([]);
+});
+
+test('preview uses a real font, keeps typing local and saves only on request', async ({ page }) => {
+  await page.goto('/#library');
+  await expect(page.locator('.wait')).toHaveCount(0);
+  const count = await page.locator('details.record').count();
+  const sent: string[] = [];
+  page.on('request', (r) => sent.push(r.postData() || ''));
+  await page.goto('/#font/open:inter');
+  const preview = page.getByLabel('Try the font');
+  await expect(preview).toBeEnabled();
+  await preview.fill('Confidential project letters');
+  await page.getByRole('button', { name: 'Variable 100–900' }).click();
+  const weight = page.getByRole('slider', { name: /Weight/ });
+  await expect(weight).toBeVisible();
+  await weight.press('End');
+  await expect(preview).toBeEnabled();
+  await expect(preview).toHaveCSS('font-weight', '900');
+  await expect(preview).toHaveCSS('font-family', /BuyfontPreview/);
+  await expect(preview).toHaveValue('Confidential project letters');
+  expect(sent.every((d) => !d.includes('Confidential'))).toBe(true);
+  await page.getByRole('link', { name: 'License library' }).click();
+  await expect(page.locator('details.record')).toHaveCount(count);
+});
+
+test('website-only archive contains exactly the license, CSS and WOFF2', async ({ page }) => {
+  await page.goto('/#font/open:instrument-serif');
+  await page.getByRole('button', { name: 'Get web kit' }).click();
+  const waiting = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Website files' }).click();
+  const zip = unzipSync(await readFile(await (await waiting).path()));
+  expect(Object.keys(zip).sort()).toEqual([
+    'LICENSE.txt',
+    'fonts.css',
+    'instrument-serif-latin-400-normal.woff2',
+  ]);
+  await expect(page.locator('.snippet').first()).toContainText('/fonts/fonts.css');
+  await expect(page.locator('.snippet').last()).toContainText('"Instrument Serif"');
+});
+
+test('a saved project fills the correct license metric and can be removed separately', async ({
+  page,
+  browserName,
+}) => {
+  const name = 'studio-' + browserName;
+  await page.goto('/#library');
+  await page.getByText('Saved projects', { exact: false }).click();
+  await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByLabel('Project name').fill(name);
+  await page.getByLabel('Website', { exact: true }).fill('sample.example');
+  await page.getByLabel('License owner').fill('Studio Example');
+  await page.getByLabel('Monthly pageviews').fill('45678');
+  await page.getByLabel('Monthly unique visitors').fill('12345');
+  await page.getByLabel('Company size').fill('14');
+  await page.getByLabel('Buying for').selectOption('client');
+  await page.getByLabel(/publicly traded/).selectOption('no');
+  await page.getByRole('button', { name: 'Save project' }).click();
+  await expect(page.getByRole('status')).toContainText('Saved ' + name);
+  for (const [id, metric, value] of [
+    ['foundry:klim:soehne', 'monthlyPageviews', '45678'],
+    ['foundry:commercial:druk:druk_wide', 'monthlyVisitors', '12345'],
+    ['dinamo:diatype', 'employees', '14'],
+  ] as const) {
+    await page.goto('/#font/' + id);
+    await page.getByLabel('Saved project', { exact: true }).selectOption(name);
+    await expect(page.getByLabel('License owner')).toHaveValue('Studio Example');
+    await expect(page.getByLabel('Website', { exact: true })).toHaveValue('sample.example');
+    await expect(page.locator('#' + metric)).toHaveValue(value);
+    if (metric === 'employees') {
+      await expect(page.getByLabel('A client')).toBeChecked();
+      await expect(page.getByLabel('No', { exact: true })).toBeChecked();
+    }
+  }
+  await page.goto('/#library');
+  await page.getByText('Saved projects', { exact: false }).click();
+  const saved = page.locator('.project-line').filter({ hasText: name });
+  await saved.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(page.getByLabel('Buying for')).toHaveValue('client');
+  await expect(page.getByLabel(/publicly traded/)).toHaveValue('no');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await saved.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByRole('button', { name: 'Remove project' }).click();
+  await expect(page.getByRole('status')).toContainText('Removed the saved project');
+});

@@ -1,0 +1,369 @@
+import { type Font, normalize, same, productLink, ensure, label } from '../types.js';
+import { commercialFamilies } from './commercial.js';
+import { moreListings } from './more.js';
+import { dinamoSections, klimFamilies } from './subfamilies.js';
+import { dinamo, shops } from './foundries.js';
+import { openIndex } from '../providers/open.js';
+import { shopSearch, shopByUrl } from '../providers/shop.js';
+
+const caseOverrides: Record<string, string> = {
+  gt: 'GT',
+  pp: 'PP',
+  scto: 'Scto',
+  ceo: 'CEO',
+  rm: 'RM',
+  px: 'Px',
+  soehne: 'Söhne',
+  plain1: 'Plain',
+  newparis: 'NewParis',
+  newpanam: 'NewPanam',
+  sangbleu: 'SangBleu',
+  aeonik: 'Aeonik',
+  xx: 'XX',
+  xxx: 'XXX',
+  xxxx: 'XXXX',
+};
+const title = (slug: string) =>
+  slug
+    .split(/[-_]/)
+    .map((w) => caseOverrides[w] || w[0]?.toUpperCase() + w.slice(1))
+    .join(' ');
+const extras: Record<string, string[]> = {
+  soehne: ['Soehne', 'Sohne'],
+  aeonik: ['Aeonik Pro'],
+};
+function foundries(): Font[] {
+  const entries: Font[] = Object.entries(dinamo).map(([slug, name]) => ({
+    id: 'dinamo:' + slug,
+    source: 'dinamo',
+    seller: 'Dinamo',
+    family: 'ABC ' + name,
+    aliases: [name],
+    url: 'https://abcdinamo.com/buy/' + slug,
+    termsUrl: 'https://abcdinamo.com/licenses',
+    metric: 'employees',
+  }));
+  for (const [slug, sections] of Object.entries(dinamoSections)) {
+    const parent = entries.find((e) => e.id === 'dinamo:' + slug)!;
+    for (const section of sections) {
+      const name = 'ABC ' + section;
+      if (same(parent.family, name)) continue;
+      entries.push({
+        ...parent,
+        id: parent.id + ':' + normalize(section).replaceAll(' ', '-'),
+        family: name,
+        aliases: [section],
+        parent: parent.id,
+      });
+    }
+  }
+  entries.push({
+    id: 'foundry:dinamo:areal',
+    source: 'foundry',
+    family: 'ABC Areal',
+    aliases: ['Areal', 'ABC Areal Mono', 'ABC Areal Semi Mono'],
+    seller: 'Dinamo',
+    url: 'https://abcdinamo.com/free/areal',
+    termsUrl: 'https://abcdinamo.com/licenses',
+    notes: ['Review the download conditions and usage rights with Dinamo.'],
+  });
+  const pp = {
+    key: 'pangram',
+    name: 'Pangram Pangram',
+    product: 'https://pangrampangram.com/products/{slug}',
+    terms: 'https://pangrampangram.com/pages/faq',
+    slugs: [
+      'neue-montreal',
+      'editorial-new',
+      'neue-machina',
+      'neue-machina-plain',
+      'monument',
+      'monument-extended',
+      'right-grotesk',
+      'right-grotesk-tall',
+      'right-grotesk-mono',
+      'mori',
+      'model-plastic',
+    ],
+  };
+  const fontshare = {
+    key: 'fontshare',
+    name: 'Fontshare',
+    product: 'https://www.fontshare.com/fonts/{slug}',
+    terms: 'https://www.fontshare.com/about',
+    slugs: [
+      'satoshi',
+      'general-sans',
+      'switzer',
+      'cabinet-grotesk',
+      'clash-display',
+      'clash-grotesk',
+      'zodiak',
+      'panchang',
+      'author',
+      'chillax',
+      'array',
+      'bespoke-slab',
+      'supreme',
+      'ranade',
+      'melodrama',
+      'synonym',
+      'boska',
+      'spline-sans',
+      'stardom',
+      'telma',
+      'tanker',
+      'zodiak',
+      'khand',
+      'alpino',
+      'aktura',
+      'gambetta',
+    ],
+  };
+  for (const group of [...shops, pp, fontshare])
+    for (const slug of new Set(group.slugs)) {
+      const name = title(slug);
+      const entry: Font = {
+        id: `foundry:${group.key}:${slug}`,
+        family: (group === pp ? 'PP ' : '') + name,
+        aliases: [...(group === pp ? [name] : []), ...(extras[slug] ?? [])],
+        source: 'foundry',
+        url: group.product.replace('{slug}', slug),
+        termsUrl: group.terms || undefined,
+        seller: group.name,
+      };
+      if (group === pp) {
+        entry.metric = 'monthlyPageviews';
+        entry.notes = [
+          'Use the project’s combined monthly pageviews across domains. Check each requested weight. Web apps require separate review.',
+        ];
+      }
+      if (group === fontshare)
+        entry.notes = [
+          'Review this family’s license on Fontshare. A no-cost license can still require acceptance or attribution.',
+        ];
+      if (group.key === 'klim') {
+        entry.metric = 'monthlyPageviews';
+        entry.termsUrl = 'https://klim.co.nz/licences/web-fonts/';
+      }
+      if (group.key === 'grilli') entry.metric = 'monthlyVisitors';
+      if (group.key === 'typeco') entry.termsUrl = 'https://cotypefoundry.com/licensing';
+      if (group.key === 'displaay') entry.termsUrl = 'https://displaay.net/help/licenses';
+      if (group.key === 'ohno') entry.termsUrl = 'https://ohnotype.co/info/licenses/web';
+      if (group.key === 'commercial') {
+        entry.metric = 'monthlyVisitors';
+        entry.notes = [
+          'One domain. Use monthly unique visitors. Confirm the required scripts and the licensed entity at the seller.',
+          'Commercial Type requires an account for checkout.',
+        ];
+        const international =
+          slug === 'graphik_international'
+            ? ['graphik_thai']
+            : slug === 'lyon_international'
+              ? ['lyon_arabic', 'lyon_hebrew']
+              : [];
+        for (const group of international)
+          for (const child of commercialFamilies[group] ?? []) {
+            entries.push({
+              ...entry,
+              family: title(child),
+              url: 'https://commercialtype.com/catalog/' + group + '/' + child,
+              id: entry.id + ':' + child,
+              aliases: [],
+              parent: entry.id,
+            });
+          }
+        const children = commercialFamilies[slug] ?? [];
+        if (children.length) {
+          const root = entry.url;
+          if (children.includes(slug)) {
+            entry.url = root + '/' + slug;
+            entries.push({
+              ...entry,
+              id: entry.id + ':collection',
+              family: name + ' Collection',
+              url: root,
+              aliases: [],
+              parent: entry.id,
+            });
+          }
+          for (const child of children) {
+            if (child === slug) continue;
+            entries.push({
+              ...entry,
+              family: title(child),
+              url: root + '/' + child,
+              id: entry.id + ':' + child,
+              aliases: [],
+              parent: entry.id,
+            });
+          }
+        }
+      }
+      if (group.key === 'swiss' && slug === 'suisse') {
+        const members = ['Int’l', 'Works', 'Screen', 'Int’l Mono', 'Int’l Condensed', 'Neue'];
+        for (const member of members) {
+          const family = 'Suisse ' + member;
+          entries.push({
+            ...entry,
+            family,
+            id: entry.id + ':' + normalize(member).replace('’', '').replace(' ', '-'),
+            parent: entry.id,
+            aliases: member.startsWith('Int’l')
+              ? [family.replace('Int’l', 'International'), family.replace('’', "'")]
+              : [],
+          });
+        }
+      }
+      if (group.key === 'schick' && slug === 'noe') {
+        for (const part of ['Display', 'Text'])
+          entries.push({
+            ...entry,
+            family: 'Noe ' + part,
+            id: entry.id + ':' + part.toLowerCase(),
+            parent: entry.id,
+            aliases: [],
+          });
+      }
+      if (group.key === 'klim') {
+        entry.productPages = [
+          'https://klim.co.nz/fonts/' + slug + '/',
+          'https://klim.co.nz/collections/' + slug + '/',
+        ];
+        for (const part of klimFamilies[slug] ?? []) {
+          if (part === slug) continue;
+          const family = title(part);
+          entries.push({
+            ...entry,
+            family,
+            id: entry.id + ':' + part,
+            parent: entry.id,
+            aliases: part.startsWith('soehne-')
+              ? [family.replace('Söhne', 'Soehne'), family.replace('Söhne', 'Sohne')]
+              : [],
+            productPages: ['https://klim.co.nz/fonts/' + part + '/'],
+          });
+        }
+      }
+      entries.push(entry);
+    }
+  return entries;
+}
+export const directory = [...foundries(), ...moreListings()];
+export const exact = (f: Font, s: string) =>
+  same(f.family, s) || f.aliases?.some((a) => same(a, s)) === true;
+export const nameMatches = (f: Font, s: string) =>
+  [f.family, ...(f.aliases ?? [])].some((a) => normalize(a).includes(normalize(s)));
+const rank = (f: Font, q: string) =>
+  exact(f, q) ? 0 : normalize(f.family).startsWith(normalize(q)) ? 1 : nameMatches(f, q) ? 2 : 3;
+export function webQuery(q: string) {
+  const query = `"${q}" typeface official foundry webfont license buy`;
+  return { query, url: 'https://www.google.com/search?q=' + encodeURIComponent(query) };
+}
+export async function fromUrl(value: string, expected?: string, extra: Font[] = []): Promise<Font> {
+  const u = new URL(productLink.parse(value));
+  const configured = extra.filter(
+    (f) => f.source === 'direct' && f.url === u.href && (!expected || exact(f, expected)),
+  );
+  if (configured.length === 1) return configured[0]!;
+  const path = u.pathname.replace(/\/$/, '');
+  if (u.hostname === 'abcdinamo.com' && path.startsWith('/typefaces/'))
+    u.pathname = path === '/typefaces/areal' ? '/free/areal' : path.replace('/typefaces/', '/buy/');
+  if (u.hostname === 'www.grillitype.com' && path.endsWith('/buy')) u.pathname = path.slice(0, -4);
+  const match = directory.find((f) => {
+    if (expected && !exact(f, expected)) return false;
+    if (f.productPages?.includes(u.origin + path + '/')) return true;
+    if (f.parent && !expected && directory.some((p) => p.id === f.parent && p.url === f.url))
+      return false;
+    const product = new URL(f.url);
+    return (
+      product.origin === u.origin &&
+      product.pathname.replace(/\/$/, '') === u.pathname.replace(/\/$/, '') &&
+      Array.from(product.searchParams.entries()).every(([k, v]) => u.searchParams.get(k) === v)
+    );
+  });
+  if (match) return match;
+  if (u.hostname === 'fontsource.org' && path.startsWith('/fonts/')) {
+    const id = path.split('/')[2];
+    const f = (await openIndex()).find((e) => e.id === 'open:' + id);
+    if (f && (!expected || exact(f, expected))) return f;
+  }
+  if (u.hostname === 'fonts.google.com' && path.startsWith('/specimen/')) {
+    const name = decodeURIComponent(path.split('/')[2] || '').replaceAll('+', ' ');
+    const f = (await openIndex()).find((e) => same(e.family, name));
+    if (f && (!expected || exact(f, expected))) return f;
+  }
+  const shop = await shopByUrl(u).catch(() => undefined);
+  if (shop && (!expected || exact(shop, expected))) return shop;
+  // Arbitrary links are passed back for agent verification, never fetched by the server.
+  return {
+    id: u.href,
+    source: 'web',
+    family: expected ? label.parse(expected) : u.hostname,
+    seller: u.hostname,
+    url: u.href,
+  };
+}
+// Resolve a familiar style suffix only when a single, longest known family prefix matches.
+// Always preserve full family names (e.g. Inter Tight) and require seller confirmation of styles.
+const weight =
+  /^(?:(?:extra |ultra |semi |demi )?(?:thin|hairline|extra ?light|light|regular|normal|medium|semi ?bold|demi ?bold|bold|extra ?bold|black|heavy|[1-9]\d{0,2}|1000)(?: italic)?|variable(?: italic)?|italic|[1-9]00i)$/i;
+const sellerStyle =
+  /^(?:(?:standard|condensed|compressed|expanded|extended|mono|display|text|headline|narrow|fine|wide) )?(?:hairline|thin|ultra light|extra light|light|book|regular|roman|medium|semibold|semi bold|bold|extra bold|ultra bold|black|heavy|super|ultra|variable|collection|complete family|full family|family)(?: italic| oblique)?$|^(?:(?:extraleicht|leicht|buch|kräftig|halbfett|dreiviertelfett|fett|extrafett)(?: kursiv)?|italic|oblique)$/i;
+export function splitStyle(value: string, catalog: Font[]) {
+  if (catalog.some((f) => exact(f, value))) return;
+  const words = value.trim().split(/\s+/);
+  for (let n = words.length - 1; n > 0 && n >= words.length - 5; n--) {
+    const family = words.slice(0, n).join(' ');
+    const style = words.slice(n).join(' ');
+    const hits = catalog.filter((f) => exact(f, family));
+    if (hits.length !== 1) continue;
+    const match = hits[0]!;
+    if (!['open', 'direct', 'foundry', 'dinamo'].includes(match.source)) continue;
+    const allowed = match.source === 'open' ? weight : sellerStyle;
+    if (allowed.test(normalize(style))) return { font: match, style };
+  }
+}
+export function cleanPrompt(value: string) {
+  return value
+    .trim()
+    .replace(/^(?:please )?(?:buy|license|get)\s+(?:the font\s+)?["“]?(.+?)["”]?$/i, '$1');
+}
+
+export async function searchFonts(
+  query: string,
+  options: { extra?: Font[]; includeShop?: boolean } = {},
+) {
+  const q = cleanPrompt(query);
+  if (/^https:\/\//i.test(q))
+    return { results: [await fromUrl(q, undefined, options.extra)], warnings: [] as string[] };
+  label.parse(q);
+  ensure(!q.includes('://'), 'Use a public HTTPS link.');
+  const warnings: string[] = [];
+  const local = [...(options.extra ?? []), ...directory];
+  const open = await openIndex().catch(() => {
+    warnings.push('Fontsource is unavailable.');
+    return [];
+  });
+  const index = [...local, ...open];
+  const parsed = splitStyle(q, index);
+  if (parsed)
+    return {
+      results: [parsed.font],
+      warnings,
+      interpretation: { family: parsed.font.family, style: parsed.style },
+      fallback: webQuery(q),
+    };
+  const matched = index.filter((f) => nameMatches(f, q) || normalize(f.seller) === normalize(q));
+  // The open catalog and foundry list are matched locally. Only font names are sent to Shop.
+  if (options.includeShop !== false && !matched.some((f) => exact(f, q)) && q.length >= 3) {
+    const shop = await shopSearch(q).catch(() => {
+      warnings.push('Shop search is unavailable.');
+      return [];
+    });
+    matched.push(...shop);
+  }
+  const ordered = matched.sort((a, b) => rank(a, q) - rank(b, q));
+  const results = [...new Map(ordered.map((f) => [f.id, f])).values()].slice(0, 16);
+  return { results, warnings, fallback: webQuery(q) };
+}

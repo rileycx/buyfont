@@ -1,0 +1,8 @@
+dist
+node_modules
+.work
+schemas
+package-lock.json
+playwright-report
+test-results
+skills/buy-font/agents/openai.yaml

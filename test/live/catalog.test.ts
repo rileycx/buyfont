@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { requestFont, findFonts } from '../../src/engine.js';
+import { openIndex } from '../../src/providers/open.js';
+import { isolated } from '../fixtures.js';
+
+// Public, anonymous lookups and open-license files only. No accounts, payments or private links in logs.
+test(
+  'Fontsource catalog and real static, variable, and CJK web kits',
+  { timeout: 150_000 },
+  async (t) => {
+    await isolated(t);
+    const index = await openIndex();
+    assert.ok(index.length > 1500);
+    t.diagnostic(index.length + ' families listed by Fontsource');
+    for (const input of [
+      { font: 'open:dejavu-math' },
+      { font: 'open:pass-a38' },
+      { font: 'Inter Bold', subsets: ['latin', 'latin-ext'] },
+      { font: 'Instrument Serif', styles: ['400', '400 italic'] },
+      { font: 'Fraunces', styles: ['variable italic'] },
+      { font: 'Noto Sans JP', styles: ['400'], subsets: ['latin', 'japanese'] },
+    ]) {
+      const plan = await requestFont(input);
+      assert.equal(plan.status, 'delivered', plan.message);
+      const css = await readFile(join(plan.kit!.location, 'fonts.css'), 'utf8');
+      assert.match(css, /format\("woff2"\)/);
+      if (input.subsets) assert.match(css, /unicode-range: U\+/);
+      if (input.styles?.includes('variable italic')) assert.match(css, /font-weight: 100 900;/);
+      assert.ok(plan.kit?.files.some((f) => f.name === 'LICENSE.txt'));
+    }
+  },
+);
+test(
+  'MyFonts returns a verified web tier for the requested product',
+  { timeout: 75_000 },
+  async (t) => {
+    await isolated(t);
+    const name = 'Neue Helvetica Pro 55 Roman';
+    const hit = await requestFont({
+      font: name,
+      monthlyPageviews: 22500,
+      domain: 'example.org',
+      licensee: 'Example Studio',
+    });
+    assert.equal(hit.status, 'checkout_ready', hit.message);
+    assert.equal(hit.font?.family, name);
+    assert.equal(new URL(hit.actionUrl!).hostname, 'www.myfonts.com');
+    assert.equal(hit.offer?.coverage, '25,000 pageviews per month');
+    assert.ok(hit.offer?.subtotal?.amount);
+    assert.equal(hit.offer.tax, 'at_checkout');
+    assert.equal(hit.reviewId, undefined);
+    const products = await findFonts('Gotham');
+    assert.ok(products.results.some((p) => p.family.includes('Gotham') && p.webOffer));
+  },
+);

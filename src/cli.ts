@@ -1,0 +1,355 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+import { basename, extname, dirname, join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
+import { z } from 'zod';
+import { requestFont, fontOptions, findFonts, demoRequest, existingLicense } from './engine.js';
+import { ensure, formatMoney, friendly, purchaseSchema, details, type Plan } from './types.js';
+import { serve, mcpConfig } from './http.js';
+import { listKits, profile, profiles, pretty, readAttachment, type Files, exportKit } from './vault.js';
+import { inbox, collectOrder } from './checkout/collect.js';
+import {
+  readReview,
+  recentReviews,
+  claimReview,
+  reportOrder,
+  askAgentReview,
+} from './checkout/ledger.js';
+import { reconcile, view } from './checkout/seller.js';
+import { verifiedTerms, orderSchema } from './checkout/terms.js';
+import { inspectFile } from './identify.js';
+import { importProof, importDetails } from './import.js';
+
+const help = `Buyfont · web font licensing
+
+  buyfont "Inter" --styles 400,700 --out ./inter
+  buyfont search "Neue Helvetica"
+  buyfont "ABC Diatype" --styles Regular --profile studio --prepare
+  buyfont profile studio --licensee "Studio LLC" --domain example.org --employees 8 --standard --role self
+  buyfont serve --open              Local app, library and agent setup
+  buyfont install-browser           Install Chromium for supported seller carts
+  buyfont mcp                       MCP server over stdio
+  buyfont config                    MCP configuration JSON
+  buyfont demo                      Simulate an order locally
+  buyfont check FAMILY --profile NAME   Find existing licenses for this project
+  buyfont orders                    Recent checkout reviews and orders
+  buyfont profiles                  List saved project names
+  buyfont collect ID                File original documents from an order inbox
+  buyfont list                      Show downloaded and imported kits
+  buyfont styles "Söhne"            List current style names
+  buyfont inspect FILE...           Read family names from CSS or a local font
+  buyfont export ID --out PATH      Copy a private kit to a new directory
+  buyfont export ID --web-only --out PATH   Open kits only, WOFF2 + CSS + license
+  buyfont review FILE.json          Request buyer approval for an exact checkout
+  buyfont status ID                 Check approval or reconcile an order
+  buyfont claim ID CURRENT.json     Consume approval for matching terms once
+  buyfont record ID ORDER.json      Record a confirmed external order
+  buyfont import INFO.json --receipt FILE --license FILE [--file FONT.woff2]
+
+Pass a name, result ID or public product URL. Use "buyfont buy NAME" for reserved command names.
+Options include --licensee, --domain, --styles, --subsets, --pageviews, --visitors, --employees,
+--role self|client, --standard or --enterprise, --seller URL, --profile, --use,
+--port, --open, --prepare, --json and --help. Preparing a seller cart may share client details.
+A paid transaction always requires buyer review. External shops can require a handoff.`;
+
+const str = { type: 'string' } as const,
+  flag = { type: 'boolean' } as const;
+const readJSON = async (file?: string) => {
+  ensure(file, 'Supply a local JSON file.');
+  try {
+    return JSON.parse(await readFile(file, 'utf8')) as unknown;
+  } catch {
+    ensure(false, 'Unreadable JSON file. Supply a path to valid JSON.');
+  }
+};
+const split = (s?: string) => s?.split(',').map((x) => x.trim());
+const n = (v?: string) => (v === undefined ? undefined : Number(v));
+function showPlan(p: Plan) {
+  const lines = [
+    p.font ? `${p.font.family} · ${p.font.seller}` : 'Buyfont',
+    p.message,
+    ...(p.questions?.map((q) => q.prompt + (q.choices?.length ? ' — ' + q.choices.join(', ') : '')) ??
+      []),
+    ...(p.candidates?.map((f) => `  ${f.id}   ${f.family} · ${f.seller}`) ?? []),
+    p.offer
+      ? `${p.offer.subtotal ? formatMoney(p.offer.subtotal) : p.offer.displaySubtotal} before final tax · ${p.offer.coverage}`
+      : null,
+    ...(p.offer?.lines ?? []),
+    ...(p.notes ?? []),
+    p.font?.termsUrl ? 'Seller terms or guidance  ' + p.font.termsUrl : null,
+    p.actionUrl,
+    p.reviewUrl,
+    p.kit?.location,
+    p.fallback?.url,
+    p.reviewId ? 'Review  ' + p.reviewId : null,
+  ];
+  console.log(lines.filter(Boolean).join('\n'));
+}
+function openLocal(url: string) {
+  ensure(
+    /^http:\/\/127\.0\.0\.1:\d+(?:\/#review\/[a-f0-9-]{36})?$/.test(url),
+    'Only local Buyfont pages can open automatically.',
+  );
+  const command =
+    process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'rundll32.exe' : 'xdg-open';
+  const args = process.platform === 'win32' ? ['url.dll,FileProtocolHandler', url] : [url];
+  const child = spawn(command, args, { stdio: 'ignore', detached: true });
+  child.on('error', () => console.error('Open the printed Buyfont URL in this computer’s browser.'));
+  child.unref();
+}
+async function run() {
+  const { values: v, positionals: pos } = parseArgs({
+    allowPositionals: true,
+    options: {
+      help: { type: 'boolean', short: 'h' },
+      json: flag,
+      version: flag,
+      open: flag,
+      'web-only': flag,
+      styles: str,
+      subsets: str,
+      licensee: str,
+      domain: str,
+      role: str,
+      use: str,
+      profile: str,
+      pageviews: str,
+      visitors: str,
+      employees: str,
+      enterprise: flag,
+      standard: flag,
+      prepare: flag,
+      out: str,
+      port: str,
+      seller: str,
+      receipt: str,
+      license: str,
+      file: { type: 'string', multiple: true },
+    },
+  });
+  if (v.help || (!pos.length && !v.version)) {
+    console.log(help);
+    return;
+  }
+  if (v.version) {
+    console.log('0.1.0');
+    return;
+  }
+  const [cmd, arg, third] = pos;
+  const webOnly = v['web-only'];
+  ensure(!webOnly || v.out, 'Use --web-only with --out and a new directory.');
+  if (cmd === 'install-browser') {
+    const dir = dirname(fileURLToPath(import.meta.resolve('playwright-core/package.json')));
+    const install = spawn(process.execPath, [join(dir, 'cli.js'), 'install', 'chromium'], {
+      stdio: 'inherit',
+    });
+    const [code] = await once(install, 'close');
+    ensure(
+      code === 0,
+      'Chromium could not be installed. Use the seller link or run buyfont install-browser again.',
+    );
+    return;
+  }
+  const json = (d: unknown) => process.stdout.write(pretty(d));
+  if (cmd === 'mcp') {
+    const { startMcp } = await import('./mcp.js');
+    return startMcp();
+  }
+  if (cmd === 'config') {
+    json(mcpConfig());
+    return;
+  }
+  if (cmd === 'serve') {
+    const server = await serve({
+      port: z
+        .number()
+        .int()
+        .min(0)
+        .max(65535)
+        .parse(n(v.port) ?? 0),
+    });
+    if (v.open) openLocal(server.origin);
+    if (v.json) json({ url: server.origin });
+    else console.log('Buyfont is running at ' + server.origin + '\nPress Ctrl+C to stop.');
+    return;
+  }
+  if (cmd === 'search') {
+    const r = await findFonts(pos.slice(1).join(' '));
+    if (v.json) json(r);
+    else
+      console.log(
+        [
+          ...r.results.map((f) => `${f.id}  ${f.family} · ${f.seller}`),
+          ...r.warnings,
+          ...(!r.results.length ? ['No exact listing. ' + r.fallback?.url] : []),
+        ].join('\n'),
+      );
+    return;
+  }
+  if (cmd === 'styles') {
+    const plan = await fontOptions(pos.slice(1).join(' '));
+    if (v.json) json(plan);
+    else if (plan.options?.styles.length)
+      console.log(
+        [
+          plan.font?.family,
+          ...plan.options.styles.map((s) => '  ' + s),
+          plan.options.subsets ? 'Subsets · ' + plan.options.subsets.join(', ') : null,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      );
+    else showPlan(plan);
+    return;
+  }
+  if (cmd === 'inspect') {
+    ensure(arg, 'Supply a local CSS or font file.');
+    const found = [];
+    for (const path of pos.slice(1)) {
+      const families = await inspectFile(path, await readAttachment(path));
+      found.push({ file: basename(path), families });
+    }
+    if (v.json) json(found);
+    else {
+      for (const group of found) {
+        console.log(group.file);
+        for (const ref of group.families)
+          console.log('  ' + ref.family + (ref.styles.length ? ' · ' + ref.styles.join(', ') : ''));
+        if (!group.families.length) console.log('  No named families found.');
+      }
+      console.log('These are names from the file. Check the seller and usage rights separately.');
+    }
+    return;
+  }
+  if (cmd === 'check') {
+    const query = {
+      family: pos.slice(1).join(' '),
+      ...(v.profile ? { profile: v.profile } : {}),
+      ...(v.domain ? { domain: v.domain } : {}),
+      ...(v.licensee ? { licensee: v.licensee } : {}),
+    };
+    json(await existingLicense(query));
+    return;
+  }
+  if (cmd === 'profiles') {
+    json((await profiles()).map((p) => p.name));
+    return;
+  }
+  if (cmd === 'orders') {
+    json(await recentReviews());
+    return;
+  }
+  if (cmd === 'collect') {
+    ensure(arg, 'Pass the checkout review ID.');
+    json(await view(await collectOrder(arg)));
+    return;
+  }
+  if (cmd === 'list') {
+    json(await listKits());
+    return;
+  }
+  if (cmd === 'export') {
+    ensure(arg && v.out, 'Provide a kit ID and --out directory.');
+    json({ location: await exportKit(arg, v.out, { webOnly }) });
+    return;
+  }
+  if (cmd === 'import') {
+    ensure(v.receipt && v.license, 'Pass --receipt and --license with your documents.');
+    const files: Files = {};
+    for (const [key, file] of Object.entries({ receipt: v.receipt, license: v.license })) {
+      files[key + extname(file).toLowerCase()] = await readAttachment(file);
+    }
+    for (const file of v.file ?? []) {
+      const name = basename(file);
+      ensure(!files[name] && /\.woff2$/i.test(name), 'Each webfont needs a unique .woff2 filename.');
+      files[name] = await readAttachment(file);
+    }
+    json(await importProof(importDetails.parse(await readJSON(arg)), files));
+    return;
+  }
+  if (cmd === 'status' || cmd === 'claim' || cmd === 'record') {
+    ensure(arg, 'Pass the checkout review ID.');
+    if (cmd === 'status') json(await view(await reconcile(arg)));
+    if (cmd === 'claim') json(await claimReview(arg, verifiedTerms(await readJSON(third))));
+    if (cmd === 'record') {
+      const review = await reportOrder(arg, orderSchema.parse(await readJSON(third)));
+      json({ ...(await view(review)), inbox: await inbox(review) });
+    }
+    return;
+  }
+  if (cmd === 'review') {
+    const r =
+      arg && /^[a-f0-9-]{36}$/.test(arg)
+        ? await readReview(arg)
+        : await askAgentReview(await readJSON(arg));
+    const server = await serve({ reviewOnly: true });
+    const reviewUrl = server.reviewLink(r.id);
+    if (v.open) openLocal(reviewUrl);
+    json({ review: await view(r), reviewUrl });
+    return;
+  }
+  ensure(!(v.enterprise && v.standard), 'Choose either --standard or --enterprise.');
+  const props = Object.fromEntries(
+    Object.entries({
+      domain: v.domain,
+      licensee: v.licensee,
+      monthlyPageviews: n(v.pageviews),
+      monthlyVisitors: n(v.visitors),
+      employees: n(v.employees),
+      role: v.role,
+      enterprise: v.enterprise ? true : v.standard ? false : undefined,
+    }).filter(([, value]) => value !== undefined),
+  );
+  if (cmd === 'profile') {
+    ensure(arg, 'Supply a profile name.');
+    json(await profile(arg, Object.keys(props).length ? details.parse(props) : undefined));
+    return;
+  }
+  const font = (cmd === 'buy' ? pos.slice(1) : pos).join(' ');
+  const raw =
+    cmd === 'demo'
+      ? demoRequest()
+      : {
+          font,
+          styles: split(v.styles),
+          subsets: split(v.subsets),
+          profile: v.profile,
+          use: v.use,
+          sellerUrl: v.seller,
+          prepareCart: v.prepare,
+          ...props,
+        };
+  const p = await requestFont(purchaseSchema.parse(raw));
+  if (p.reviewId) p.reviewUrl = (await serve({ reviewOnly: true })).reviewLink(p.reviewId);
+  if (p.reviewUrl && v.open) openLocal(p.reviewUrl);
+  if (p.kit && v.out) {
+    const destination = await exportKit(p.kit.id, v.out, { webOnly });
+    if (v.json) {
+      json({ ...p, export: { location: destination, webOnly: !!webOnly } });
+      return;
+    }
+    p.kit.location = destination;
+  }
+  if (v.json) json(p);
+  else {
+    showPlan(p);
+    if (p.reviewUrl) console.log('Keep this process open for the review. Press Ctrl+C to stop.');
+  }
+}
+run().catch((e) => {
+  const code = (e as NodeJS.ErrnoException).code;
+  const message =
+    e instanceof TypeError && code?.startsWith('ERR_PARSE_ARGS')
+      ? e.message
+      : code === 'EADDRINUSE'
+        ? 'Port in use. Choose a different --port.'
+        : code === 'ERR_FS_CP_EEXIST' || code === 'EEXIST'
+          ? 'Target exists. Choose an empty output location.'
+          : friendly(e);
+  if (process.argv.includes('--json')) console.log(JSON.stringify({ error: message }));
+  else console.error(message);
+  process.exitCode = 1;
+});

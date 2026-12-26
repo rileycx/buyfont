@@ -1,0 +1,518 @@
+import { useEffect, useState } from 'preact/hooks';
+import {
+  api,
+  Back,
+  Button,
+  Copy,
+  currency,
+  Download,
+  ErrorBox,
+  errorMessage,
+  External,
+  Facts,
+  Field,
+  fontPath,
+  Icon,
+  type Go,
+  type Result,
+  Wait,
+} from './common.js';
+import { cartProvider } from '../src/capabilities.js';
+import { Preview, type Specimen } from './preview.js';
+import { ProjectPicker } from './projects.js';
+import { Search } from './home.js';
+import { OpenStyles, SellerStyles } from './styles.js';
+import type { Font, Request, Details as Project } from '../src/types.js';
+
+function matchesLabel(f: Font) {
+  if (f.source === 'open') return f.license ?? 'Open license';
+  if (f.source === 'direct') return 'Connected seller';
+  if (cartProvider(f)) return 'Prepare cart';
+  return f.webOffer ? 'Web option listed' : 'Review at seller';
+}
+function Matches({ plan, go }: { plan: Result; go: Go }) {
+  return (
+    <div class="narrow">
+      <Back />
+      <h1>{plan.candidates?.length ? 'Choose a listing' : 'Find the seller'}</h1>
+      <p class="sub">{plan.message}</p>
+      <Search go={go} initial={plan.request.font} />
+      {plan.candidates?.length ? (
+        <ul class="choices" role="list">
+          {plan.candidates.map((f) => (
+            <li key={f.id}>
+              <a href={'#' + fontPath(f.id)}>
+                <div>
+                  <strong>{f.family}</strong>
+                  <p>{f.seller}</p>
+                </div>
+                <span>{matchesLabel(f)}</span>
+                <Icon name="chevron-right" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <Notes items={plan.notes} />
+      {plan.fallback ? (
+        <div class="inline-help">
+          <p>
+            Can’t find the right font? Search for its official page and paste the product link above.
+          </p>
+          <External url={plan.fallback.url}>Search the web</External>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Notes({ items }: { items?: string[] }) {
+  return items?.length ? (
+    <ul class="notes" role="list">
+      {items.map((item, i) => (
+        <li key={i}>{item}</li>
+      ))}
+    </ul>
+  ) : null;
+}
+function fromForm(data: FormData, original: Request): Request {
+  const text = (key: string) => String(data.get(key) ?? '').trim();
+  const params: Request = { ...original };
+  if (data.has('styles'))
+    params.styles = text('styles')
+      ? text('styles')
+          .split(',')
+          .map((s) => s.trim())
+      : undefined;
+  if (data.has('subsets'))
+    params.subsets = text('subsets')
+      ? text('subsets')
+          .split(',')
+          .map((s) => s.trim().toLowerCase())
+      : undefined;
+  if (data.has('licensee')) params.licensee = text('licensee') || undefined;
+  if (data.has('domain')) params.domain = text('domain') || undefined;
+  if (data.has('employees')) params.employees = Number(text('employees'));
+  if (data.has('monthlyVisitors')) params.monthlyVisitors = Number(text('monthlyVisitors'));
+  if (data.has('monthlyPageviews')) params.monthlyPageviews = Number(text('monthlyPageviews'));
+  if (data.has('enterprise')) params.enterprise = text('enterprise') === 'yes';
+  if (data.has('role')) params.role = text('role') === 'client' ? 'client' : 'self';
+  return params;
+}
+
+function Details({
+  plan,
+  run,
+  busy,
+  preview,
+}: {
+  plan: Result;
+  preview: (sample?: Specimen) => void;
+  run: (r: Request, buy?: boolean) => void;
+  busy: boolean;
+}) {
+  const [project, pick] = useState<Project>();
+  const font = plan.font!,
+    r = project ?? plan.request;
+  const open = font.source === 'open';
+  const dinamo = font.source === 'dinamo';
+  const fontdue = font.id.startsWith('fontdue:');
+  const cart = !!cartProvider(font);
+  const direct = font.source === 'direct';
+  const shop = font.source === 'shop';
+  const showStyles = !shop;
+  const [validation, warn] = useState('');
+  const change = (data: FormData) => {
+    const next = fromForm(data, { ...plan.request, font: font.id, prepareCart: cart || direct });
+    if (open && (!next.styles || !next.subsets)) {
+      warn('Choose a style and a character subset.');
+      return;
+    }
+    warn('');
+    run(next, open || cart || direct);
+  };
+  return (
+    <form
+      class="form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        change(new FormData(e.currentTarget));
+      }}
+    >
+      {open ? (
+        <OpenStyles plan={plan} preview={preview} />
+      ) : showStyles ? (
+        <SellerStyles plan={plan} />
+      ) : null}
+      {!open ? <ProjectPicker onChange={pick} /> : null}
+      <div class="project-values" key={JSON.stringify(project ?? {})}>
+        {!open ? (
+          <div class="pair">
+            <Field
+              name="licensee"
+              prompt="License owner"
+              value={r.licensee}
+              placeholder="Company or legal name"
+            />
+            <Field name="domain" prompt="Website" value={r.domain} placeholder="example.com" />
+          </div>
+        ) : null}
+        {dinamo || fontdue ? (
+          <fieldset>
+            <legend>Who are you buying for?</legend>
+            <div class="radio">
+              <label>
+                <input
+                  name="role"
+                  type="radio"
+                  value="self"
+                  required
+                  defaultChecked={r.role === 'self'}
+                />
+                Myself or my company
+              </label>
+              <label>
+                <input
+                  name="role"
+                  type="radio"
+                  value="client"
+                  required
+                  defaultChecked={r.role === 'client'}
+                />
+                A client
+              </label>
+            </div>
+          </fieldset>
+        ) : null}
+        {font.metric === 'employees' ? (
+          <Field
+            name="employees"
+            prompt="Company size"
+            placeholder="Number of people"
+            type="number"
+            value={r.employees?.toString()}
+            help={
+              dinamo
+                ? 'Count staff across the owner’s group, including subsidiaries, parents and affiliates.'
+                : undefined
+            }
+          />
+        ) : null}
+        {dinamo ? (
+          <fieldset>
+            <legend>
+              Is the group publicly traded, or did its revenue exceed €100 million last full calendar
+              year?
+            </legend>
+            <div class="radio">
+              <label>
+                <input
+                  type="radio"
+                  name="enterprise"
+                  value="no"
+                  required
+                  defaultChecked={r.enterprise === false}
+                />
+                No
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="enterprise"
+                  value="yes"
+                  required
+                  defaultChecked={r.enterprise === true}
+                />
+                Yes
+              </label>
+            </div>
+          </fieldset>
+        ) : null}
+        {font.metric === 'monthlyVisitors' ? (
+          <Field
+            name="monthlyVisitors"
+            prompt="Monthly unique visitors"
+            value={r.monthlyVisitors?.toString()}
+            placeholder="Across covered sites"
+            type="number"
+          />
+        ) : null}
+        {font.metric === 'monthlyPageviews' ? (
+          <Field
+            name="monthlyPageviews"
+            prompt="Monthly pageviews"
+            value={r.monthlyPageviews?.toString()}
+            placeholder="Expected pageviews"
+            type="number"
+            help="Use the expected number of page loads per month."
+          />
+        ) : null}
+      </div>
+      {dinamo ? (
+        <p class="hint">
+          Dinamo receives the company tier and the client name for client orders. Anyone with the bag
+          link can view it.
+        </p>
+      ) : null}
+      {direct ? (
+        <p class="hint">
+          The connected seller receives the license details to calculate your final quote.
+        </p>
+      ) : null}
+      <ErrorBox message={validation} />
+      <div class="actions">
+        <Button type="submit" loading={busy} primary>
+          {busy
+            ? 'Checking…'
+            : open
+              ? 'Get web kit'
+              : shop
+                ? 'Find web license'
+                : direct
+                  ? 'Request final quote'
+                  : 'Prepare cart'}
+          <Icon name={open ? 'arrow-down-tray' : 'arrow-right'} />
+        </Button>
+        {!open ? <span class="hint">No charge at this step.</span> : null}
+      </div>
+    </form>
+  );
+}
+function Handoff({ plan, task }: { plan: Result; task: string }) {
+  const [privateLink, include] = useState(false);
+  const [project, pick] = useState<Project>();
+  const [extra, write] = useState('');
+  const hasCart = plan.status === 'checkout_ready' && plan.offer && plan.actionUrl;
+  const canAdd = !plan.request.licensee && !plan.request.domain;
+  const text = [
+    task,
+    canAdd && project?.licensee ? 'License owner — ' + project.licensee : null,
+    canAdd && project?.domain ? 'Website — ' + project.domain : null,
+    extra.trim() ? 'Additional project details — ' + extra.trim() : null,
+    privateLink && hasCart
+      ? 'Private seller cart — ' +
+        plan.actionUrl +
+        '\nKeep this link private. Check every line before using it.'
+      : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  return (
+    <div class="agent-note">
+      <h3>Hand off to your agent</h3>
+      <p class="hint">
+        The request includes the product link and the details you supply. Check the text before sharing.
+      </p>
+      {canAdd ? <ProjectPicker onChange={pick} /> : null}
+      {!hasCart ? (
+        <div class="field">
+          <label for="extra">Details for your agent (optional)</label>
+          <textarea
+            id="extra"
+            rows={2}
+            placeholder="Family, styles, website or license owner"
+            maxLength={500}
+            value={extra}
+            onInput={(e) => write(e.currentTarget.value)}
+          />
+        </div>
+      ) : null}
+      {hasCart ? (
+        <label class="share-link">
+          <input
+            type="checkbox"
+            checked={privateLink}
+            onChange={(e) => include(e.currentTarget.checked)}
+          />
+          Include the private cart link. Anyone with this link may see the cart.
+        </label>
+      ) : null}
+      <div class="actions">
+        <Copy value={text} title="Copy request" />
+        <a href="#agents" class="inline-link">
+          Set up an agent
+        </a>
+      </div>
+      <details>
+        <summary>Read the request</summary>
+        <pre>{text}</pre>
+      </details>
+    </div>
+  );
+}
+function Install({ family }: { family: string }) {
+  const snippet = `<link rel="stylesheet" href="/fonts/fonts.css">`;
+  const css = 'font-family: ' + JSON.stringify(family) + ', sans-serif;';
+  return (
+    <div class="agent-note">
+      <h3>Use on your site</h3>
+      <p class="hint">
+        Extract the website files to <code>/fonts/</code>. Add the link in the page head and the
+        declaration to a CSS rule.
+      </p>
+      <div class="snippet">
+        <code>{snippet}</code>
+        <Copy value={snippet} title="Copy link" />
+      </div>
+      <div class="snippet">
+        <code>{css}</code>
+        <Copy value={css} title="Copy CSS" />
+      </div>
+    </div>
+  );
+}
+export function FontPage({ id, go }: { id: string; go: Go }) {
+  const [plan, setPlan] = useState<Result>();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [edit, setEdit] = useState(false);
+  const [sample, preview] = useState<Specimen>();
+  async function run(request: Request, buy = false) {
+    setBusy(true);
+    setError('');
+    try {
+      const value = await api<Result>(buy ? 'buy' : 'plan', request);
+      if (value.reviewId) {
+        go('review/' + value.reviewId);
+        return;
+      }
+      setPlan(value);
+      setEdit(false);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  useEffect(() => {
+    void run({ font: id });
+  }, [id]);
+  if (!plan)
+    return (
+      <div class="narrow">
+        <Back />
+        {error ? (
+          <>
+            <ErrorBox message={error} />
+            <Search go={go} />
+          </>
+        ) : (
+          <Wait />
+        )}
+      </div>
+    );
+  if (!plan.font) return <Matches plan={plan} go={go} />;
+  const { font, request, offer, kit, task } = plan;
+  const open = font.source === 'open';
+  const ask = edit || ['open_license', 'needs_info', 'ready_to_prepare'].includes(plan.status);
+  const canEdit = !!cartProvider(font) || ['shop', 'direct'].includes(font.source);
+  return (
+    <div class="detail">
+      <Back />
+      <div class="detail-layout">
+        <div class="context">
+          <p class="eyebrow">
+            {font.seller} · {open ? font.license : 'Web license'}
+          </p>
+          <h1>{font.family}</h1>
+          <p class="sub" role="status">
+            {busy ? 'Checking the seller’s current options…' : plan.message}
+          </p>
+          <div class="sources">
+            <External url={font.url}>Product page</External>
+            {font.termsUrl ? (
+              <External url={open && ask ? font.url + '/license' : font.termsUrl}>
+                {open ? 'Read license' : 'Licensing guidance'}
+              </External>
+            ) : null}
+          </div>
+          {open && ask && sample ? (
+            <Preview id={font.id} specimen={sample} range={plan.options?.weightRange} />
+          ) : null}
+          <Notes
+            items={open && ask && plan.status === 'open_license' ? plan.notes?.slice(1) : plan.notes}
+          />
+          {ask && plan.options?.families?.length ? (
+            <details class="related">
+              <summary>Other families in this collection</summary>
+              {plan.options.families.map((f) => (
+                <a href={'#' + fontPath(f.id)} key={f.id}>
+                  {f.family}
+                  <Icon name="arrow-right" />
+                </a>
+              ))}
+            </details>
+          ) : null}
+        </div>
+        <div class="action-pane">
+          {ask ? (
+            <>
+              <h2>{open ? 'Build a web kit' : 'License details'}</h2>
+              <Details plan={plan} run={run} busy={busy} preview={preview} />
+            </>
+          ) : kit ? (
+            <>
+              <h2>Web kit ready</h2>
+              <Facts
+                items={[
+                  ['Styles', kit.styles.join(', ')],
+                  ['License', kit.license],
+                  ['Contents', kit.files.map((f) => f.name).join(', ')],
+                ]}
+              />
+              <div class="actions">
+                <Download id={kit.id} webOnly />
+                <Download id={kit.id} />
+                <a class="inline-link" href="#library">
+                  License library
+                </a>
+              </div>
+              <p class="hint">
+                Website files include WOFF2, CSS and the license. The full ZIP also includes source and
+                verification records.
+              </p>
+              <Install family={kit.family} />
+            </>
+          ) : offer ? (
+            <>
+              <h2>Review the cart</h2>
+              <Facts
+                items={[
+                  ['Styles', offer.lines.join(', ')],
+                  ['Licensee', request.licensee],
+                  ['Domain', request.domain],
+                  ['Coverage', offer.coverage],
+                  ['Subtotal', offer.subtotal ? currency(offer.subtotal) : offer.displaySubtotal],
+                  ['Final tax', 'Calculated by the seller'],
+                ]}
+              />
+              <div class="actions">
+                <External primary url={plan.actionUrl!}>
+                  Continue to {font.seller}
+                </External>
+                {canEdit ? <Button onClick={() => setEdit(true)}>Edit details</Button> : null}
+              </div>
+              <p class="hint">This is a cart. No order has been placed.</p>
+            </>
+          ) : (
+            <>
+              <h2>Continue with the seller</h2>
+              <p>
+                Confirm the web license, domain, term, and final price with {font.seller}. Your agent
+                can bring the completed checkout here for approval.
+              </p>
+              <div class="actions">
+                <External primary url={plan.actionUrl ?? font.url}>
+                  Open seller
+                </External>
+              </div>
+            </>
+          )}
+          <ErrorBox message={error} />
+          {!ask && !kit && task ? <Handoff plan={plan} task={task} /> : null}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,5 @@
+{
+  "orderId": "EXAMPLE-123",
+  "licenseId": "LICENSE-123",
+  "total": { "amount": 8750, "currency": "USD" }
+}

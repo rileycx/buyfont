@@ -1,0 +1,48 @@
+# Contribute to Buyfont
+
+The most useful contributions help someone identify the exact font, select the right web rights or file the actual seller documents. Small additions are welcome.
+
+## Run locally
+
+Use Node.js 22.18 or later and npm.
+
+```sh
+npm ci
+npm start -- --open
+npm run check
+npx playwright install chromium firefox webkit
+npm run test:ui
+```
+
+`npm ci` builds the distribution. Rebuild with `npm run build` after changing source. To run one browser, use `npm run test:ui -- --project chromium`. The default test suites use fixtures, temporary libraries and simulated orders. CI has no seller credentials.
+
+## Add a listing
+
+1. Confirm the official public product URL, seller name, exact family, subfamilies and aliases. Find the seller’s licensing guidance. Never include a private link or copied commercial font file.
+2. Add the facts to [the catalog](src/catalog). Use a stable listing ID. Keep distinct editions separate. A product link alone is enough for an agent-assisted handoff.
+3. Add a resolver test for the family and product URL. Test a nearby name that must stay distinct. Include the public source in the pull request.
+
+## Add a cart integration
+
+Read [coverage](docs/coverage.md) and [the shared browser helper](src/providers/browser.ts). Only integrate permitted storefront interactions. Use a fresh signed-out session. Do not reuse buyer cookies, submit payment, accept terms, bypass storefront controls or log private cart links.
+
+- Use [cartProvider](src/capabilities.ts) and the adapter map in [the engine](src/engine.ts). For compatible Fontdue shops inspect the [seller settings](src/catalog/more.ts) and [storefront adapter](src/providers/fontdue.ts). License names and tier semantics belong to each seller.
+- Return `needs_info` for missing facts and `ready_to_prepare` before sending project details. Read actual style and tier labels. Keep monthly pageviews, unique visitors, users, staff and domains distinct.
+- Check the exact seller origin, product, selected licenses, styles or bundle, coverage, amount and returned share URL. Avoid guessing an ISO currency from a bare dollar sign. Unexpected changes must stop at manual review.
+- Test threshold edges, unavailable tiers, extra default licenses, wrong editions, changed prices and missing documents. Scripted purchase tests must use fictional accounts and the [test foundry](examples/foundry.mjs).
+
+For a seller-operated direct connection, see [the merchant contract](docs/sellers.md). After a schema change, run `npm run build && npm run schema` and commit the updated JSON. Keep the [agent skill](skills/buy-font/SKILL.md) and guides aligned with the actual tool schemas.
+
+## Optional live checks
+
+`npm run test:live` contacts public catalog providers and downloads open files. It skips foundry cart tests by default. Run a specific cart check only when authorized to create an anonymous share link on that store.
+
+```sh
+BUYFONT_TEST_CARTS=1 npx tsx --test --test-name-pattern="Commercial Type" test/live/carts.test.ts
+```
+
+The live checks never pay. Do not point them at signed-in accounts. Keep traces, generated links, authentication details, receipts and client data out of issues and commits.
+
+## Submit your change
+
+Run `npm run format` and `npm run check`. For interface changes, attach a screenshot using a fictional project and verify narrow screens, keyboard use and accessible labels. Describe the observed behavior, the tests you ran and what still requires seller confirmation. See [SECURITY.md](SECURITY.md) for private reports.

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "sku": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,60}$"
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "styles": {
+          "minItems": 1,
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          }
+        },
+        "licensee": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "domain": {
+          "type": "string"
+        },
+        "use": {
+          "type": "string",
+          "const": "web"
+        },
+        "monthlyPageviews": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000000
+        },
+        "monthlyVisitors": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000000
+        },
+        "employees": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000000
+        }
+      },
+      "required": [
+        "family",
+        "styles",
+        "licensee",
+        "domain",
+        "use"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "sku",
+    "scope"
+  ],
+  "additionalProperties": false,
+  "title": "Buyfont quote-request"
+}

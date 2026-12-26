@@ -1,0 +1,89 @@
+{
+  "name": "buyfont",
+  "version": "0.1.0",
+  "description": "Find web font licenses, prepare foundry checkout and collect self-hosting kits from your agent, terminal or browser.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "buyfont": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./merchant": {
+      "types": "./dist/merchant.d.ts",
+      "default": "./dist/merchant.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "docs/*.md",
+    "skills/buy-font",
+    "examples",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "build": "tsc && node scripts/build-web.mjs",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json && tsc -p tsconfig.test.json",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js serve",
+    "test": "tsx --test test/*.test.ts",
+    "test:live": "tsx --test --test-concurrency=1 test/live/*.test.ts",
+    "test:ui": "playwright test",
+    "example:seller": "node examples/foundry.mjs",
+    "prepare": "npm run build",
+    "schema": "node scripts/schema.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run build && npm run typecheck && npm run format:check && npm test && npm run example:seller"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "fflate": "^0.8.4",
+    "fontkit": "^3.1.1",
+    "playwright-core": "^1.66.1",
+    "postcss": "^8.5.35",
+    "postcss-value-parser": "^4.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/fraunces": "^6.0.0",
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "heroicons": "^2.2.0",
+    "preact": "^11.3.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "5.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rileycx/buyfont.git"
+  },
+  "homepage": "https://github.com/rileycx/buyfont#readme",
+  "bugs": {
+    "url": "https://github.com/rileycx/buyfont/issues"
+  },
+  "keywords": [
+    "webfonts",
+    "typography",
+    "font-licensing",
+    "mcp",
+    "cli",
+    "woff2"
+  ]
+}

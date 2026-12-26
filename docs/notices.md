@@ -1,0 +1,17 @@
+# Licenses and acknowledgments
+
+Buyfont source code is available under the [MIT License](../LICENSE). Individual fonts, names, agreements and purchases retain their own rights and terms.
+
+The app displays five open typefaces supplied through [Fontsource](https://fontsource.org/). Each bundled WOFF2 ships with its package’s original SIL Open Font License 1.1 notice under `dist/assets/`. The offline simulation uses the original Instrument Serif regular file and its license.
+
+| Asset                                                             | License file in the built distribution                    |
+| ----------------------------------------------------------------- | --------------------------------------------------------- |
+| [Inter](https://fontsource.org/fonts/inter)                       | `inter.LICENSE.txt`                                       |
+| [Instrument Serif](https://fontsource.org/fonts/instrument-serif) | `instrument.LICENSE.txt`, `instrument-italic.LICENSE.txt` |
+| [Fraunces](https://fontsource.org/fonts/fraunces)                 | `fraunces.LICENSE.txt`                                    |
+| [Space Grotesk](https://fontsource.org/fonts/space-grotesk)       | `space.LICENSE.txt`                                       |
+| [Newsreader](https://fontsource.org/fonts/newsreader)             | `newsreader.LICENSE.txt`                                  |
+| [Heroicons](https://github.com/tailwindlabs/heroicons)            | `heroicons.LICENSE.txt`                                   |
+| [Preact](https://github.com/preactjs/preact)                      | `preact.LICENSE.txt`                                      |
+
+The build copies notices from the installed packages. Runtime dependencies are distributed through npm with their own notices. The seller directory contains names and public links for identification. Listings imply no affiliation or endorsement. No paid font files ship with the project.

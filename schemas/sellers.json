@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,60}$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 180
+      },
+      "origin": {
+        "type": "string",
+        "maxLength": 2048,
+        "format": "uri"
+      },
+      "tokenEnv": {
+        "type": "string",
+        "pattern": "^BUYFONT_TOKEN_[A-Z0-9_]+$"
+      },
+      "products": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "sku": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,60}$"
+            },
+            "family": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "url": {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "uri"
+            },
+            "styles": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              }
+            },
+            "metric": {
+              "type": "string",
+              "enum": [
+                "employees",
+                "monthlyPageviews",
+                "monthlyVisitors"
+              ]
+            }
+          },
+          "required": [
+            "sku",
+            "family",
+            "url",
+            "styles"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "origin",
+      "tokenEnv",
+      "products"
+    ],
+    "additionalProperties": false
+  },
+  "title": "Buyfont sellers"
+}

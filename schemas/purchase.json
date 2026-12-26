@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "licensee": {
+      "description": "Legal name of the person or company that will hold the license.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "domain": {
+      "type": "string"
+    },
+    "monthlyPageviews": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 1000000000000
+    },
+    "monthlyVisitors": {
+      "description": "Monthly unique visitors. Never derive this from pageviews.",
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 1000000000000
+    },
+    "employees": {
+      "description": "Total staff of the licensee including affiliates, parents and subsidiaries.",
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 1000000000000
+    },
+    "enterprise": {
+      "description": "For Dinamo, publicly traded or above EUR 100M revenue last full calendar year, including the group.",
+      "type": "boolean"
+    },
+    "role": {
+      "description": "Is the purchaser the licensee or working for a client?",
+      "type": "string",
+      "enum": [
+        "client",
+        "self"
+      ]
+    },
+    "font": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^[^\\p{Cc}]+$",
+      "description": "Family, exact product name, search result ID or public HTTPS font page."
+    },
+    "styles": {
+      "description": "Exact style names. Open fonts also accept 400, 700 italic, etc.",
+      "minItems": 1,
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 180
+      }
+    },
+    "subsets": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]{1,40}$"
+      }
+    },
+    "use": {
+      "default": "web",
+      "type": "string",
+      "enum": [
+        "web",
+        "web-app",
+        "app",
+        "desktop",
+        "other"
+      ]
+    },
+    "profile": {
+      "description": "Optional saved project name on this computer. Explicit facts override saved ones.",
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,40}$"
+    },
+    "sellerUrl": {
+      "description": "Public product page, never a private checkout link.",
+      "type": "string",
+      "maxLength": 2048,
+      "format": "uri"
+    },
+    "prepareCart": {
+      "default": false,
+      "description": "With buyer permission, build a seller bag. May share client name and company size with Dinamo. Never pays.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "font"
+  ],
+  "additionalProperties": false,
+  "title": "Buyfont purchase"
+}

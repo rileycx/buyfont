@@ -1,0 +1,26 @@
+{
+  "seller": "Example Foundry",
+  "scope": {
+    "family": "Example Sans",
+    "styles": ["Bold"],
+    "use": "web",
+    "domain": "example.org",
+    "licensee": "Example Studio",
+    "monthlyPageviews": 20000
+  },
+  "productUrl": "https://seller.example/fonts/example-sans",
+  "termsUrl": "https://seller.example/terms",
+  "termsVersion": "1",
+  "coverage": "Up to 25,000 monthly pageviews",
+  "duration": "Perpetual",
+  "renewal": "None",
+  "paymentLabel": "Test wallet",
+  "total": {
+    "amount": 8750,
+    "currency": "USD"
+  },
+  "tax": 750,
+  "notices": [],
+  "final": true,
+  "ownerConfirmed": true
+}

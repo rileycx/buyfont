@@ -1,0 +1,233 @@
+import { domainToASCII } from 'node:url';
+import { z } from 'zod';
+
+export const label = z
+  .string()
+  .trim()
+  .min(1)
+  .max(180)
+  .refine((s) => !/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(s), 'Use a single line of text.');
+export const publicLink = z
+  .string()
+  .max(2048)
+  .url()
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      if (/[\p{Cc}\p{Cf}\s\\]/u.test(value)) return false;
+      return (
+        url.protocol === 'https:' &&
+        !url.username &&
+        !url.password &&
+        !url.port &&
+        url.hostname.includes('.') &&
+        !/^(?:[\d.]+|\[)/.test(url.hostname) &&
+        !/\.(?:local|localhost|internal)$/i.test(url.hostname)
+      );
+    } catch {
+      return false;
+    }
+  }, 'Use a public HTTPS link without credentials.');
+export const productLink = publicLink.refine((value) => {
+  try {
+    const u = new URL(value);
+    const path = decodeURIComponent(u.pathname);
+    return (
+      !/\/(?:checkouts?|cart|account|orders?|shared[-_]carts?|share|login|downloads?|invoice|receipt|access)(?:\/|$)/i.test(
+        path,
+      ) &&
+      !/^\/buy\/\d+:\d+/.test(path) &&
+      !Array.from(u.searchParams.keys()).some((k) =>
+        /key|session|token|signature|secret|auth|email|password/i.test(k),
+      ) &&
+      !/(?:token|key|signature|secret|password)=/i.test(u.hash)
+    );
+  } catch {
+    return false;
+  }
+}, 'Use a public product or terms link without private order, cart or download details.');
+export const domain = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .transform((s) => s.replace(/^https?:\/\//, '').replace(/\/$/, ''))
+  .transform((s) => (/[:/?#@%\s\\]/u.test(s) ? '' : domainToASCII(s)))
+  .pipe(
+    z
+      .string()
+      .max(253)
+      .regex(
+        /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/,
+        'Use one website domain, without a path.',
+      ),
+  );
+const count = z.number().int().positive().max(1e12);
+const roles = z.enum(['client', 'self']);
+export const details = z.strictObject({
+  licensee: label
+    .optional()
+    .describe('Legal name of the person or company that will hold the license.'),
+  domain: domain.optional(),
+  monthlyPageviews: count.optional(),
+  monthlyVisitors: count
+    .optional()
+    .describe('Monthly unique visitors. Never derive this from pageviews.'),
+  employees: count
+    .optional()
+    .describe('Total staff of the licensee including affiliates, parents and subsidiaries.'),
+  enterprise: z
+    .boolean()
+    .optional()
+    .describe(
+      'For Dinamo, publicly traded or above EUR 100M revenue last full calendar year, including the group.',
+    ),
+  role: roles.optional().describe('Is the purchaser the licensee or working for a client?'),
+});
+export const projectName = z
+  .string()
+  .regex(
+    /^[a-zA-Z0-9_-]{1,40}$/,
+    'Use up to 40 letters, digits, dashes or underscores for this project.',
+  );
+export const purchaseSchema = details.extend({
+  font: z
+    .string()
+    .trim()
+    .min(1)
+    .max(2048)
+    .regex(/^[^\p{Cc}]+$/u)
+    .describe('Family, exact product name, search result ID or public HTTPS font page.'),
+  styles: z
+    .array(label)
+    .min(1)
+    .max(30)
+    .optional()
+    .describe('Exact style names. Open fonts also accept 400, 700 italic, etc.'),
+  subsets: z
+    .array(z.string().regex(/^[a-z0-9-]{1,40}$/))
+    .min(1)
+    .max(12)
+    .optional(),
+  use: z.enum(['web', 'web-app', 'app', 'desktop', 'other']).default('web'),
+  profile: projectName
+    .optional()
+    .describe('Optional saved project name on this computer. Explicit facts override saved ones.'),
+  sellerUrl: productLink.optional().describe('Public product page, never a private checkout link.'),
+  prepareCart: z
+    .boolean()
+    .default(false)
+    .describe(
+      'With buyer permission, build a seller bag. May share client name and company size with Dinamo. Never pays.',
+    ),
+});
+export type Request = z.input<typeof purchaseSchema>;
+export type Purchase = z.output<typeof purchaseSchema>;
+export type Details = z.output<typeof details>;
+export interface Font {
+  id: string;
+  family: string;
+  seller: string;
+  url: string;
+  source: 'open' | 'dinamo' | 'shop' | 'foundry' | 'direct' | 'demo' | 'web';
+  termsUrl?: string;
+  license?: string;
+  metric?: 'employees' | 'monthlyPageviews' | 'monthlyVisitors';
+  aliases?: string[];
+  parent?: string;
+  productPages?: string[];
+  notes?: string[];
+  webOffer?: boolean;
+  warnings?: string[];
+}
+export interface Money {
+  amount: number;
+  currency: string;
+}
+export type FieldName = keyof Details | 'styles' | 'subsets' | 'use';
+export interface Question {
+  field: FieldName;
+  prompt: string;
+  choices?: string[];
+}
+export interface Offer {
+  subtotal?: Money;
+  displaySubtotal?: string;
+  tax: 'at_checkout';
+  coverage: string;
+  lines: string[];
+  checkedAt: string;
+  shop?: { domain: string; variantId: string };
+}
+export interface Kit {
+  id: string;
+  kind: 'open' | 'direct' | 'imported' | 'demo';
+  family: string;
+  styles: string[];
+  license: string;
+  source: string;
+  createdAt: string;
+  files: { name: string; sha256: string }[];
+  location: string;
+  licensee?: string;
+  domain?: string;
+  orderId?: string;
+  licenseId?: string;
+}
+export interface Plan {
+  status:
+    | 'choose_font'
+    | 'needs_info'
+    | 'manual_review'
+    | 'ready_to_prepare'
+    | 'checkout_ready'
+    | 'open_license'
+    | 'delivered'
+    | 'awaiting_approval';
+  message: string;
+  request: Purchase;
+  font?: Font;
+  candidates?: Font[];
+  questions?: Question[];
+  options?: {
+    styles: string[];
+    subsets?: string[];
+    weightRange?: [number, number];
+    families?: { id: string; family: string }[];
+  };
+  notes?: string[];
+  offer?: Offer;
+  actionUrl?: string;
+  kit?: Kit;
+  reviewId?: string;
+  reviewUrl?: string;
+  fallback?: { query: string; url: string };
+}
+export class BuyfontError extends Error {}
+export function ensure(ok: unknown, message: string): asserts ok {
+  if (!ok) throw new BuyfontError(message);
+}
+export function friendly(e: unknown) {
+  if (e instanceof BuyfontError) return e.message;
+  if (e instanceof z.ZodError)
+    return e.issues
+      .slice(0, 5)
+      .map((i) => `${i.path.join('.') || 'Input'} — ${i.message}`)
+      .join(' ');
+  return 'Could not complete the request. Check your connection and seller details.';
+}
+export const normalize = (s: string) =>
+  s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s_-]+/gu, ' ')
+    .trim();
+export const same = (a: string, b: string) => normalize(a) === normalize(b);
+export function formatMoney(m: Money) {
+  const f = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: m.currency,
+    currencyDisplay: 'code',
+  });
+  return f.format(m.amount / 10 ** (f.resolvedOptions().maximumFractionDigits ?? 2));
+}
+export const today = () => new Date().toISOString();

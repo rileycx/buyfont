@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "licenseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "total": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000000,
+          "description": "Final tax-inclusive amount in currency minor units. For USD 49.00 enter 4900."
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "orderId",
+    "total"
+  ],
+  "additionalProperties": false,
+  "title": "Buyfont order"
+}

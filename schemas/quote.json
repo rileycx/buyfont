@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,100}$"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+    },
+    "terms": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "styles": {
+              "minItems": 1,
+              "maxItems": 30,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              }
+            },
+            "licensee": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "domain": {
+              "type": "string"
+            },
+            "use": {
+              "type": "string",
+              "const": "web"
+            },
+            "monthlyPageviews": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000000
+            },
+            "monthlyVisitors": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000000
+            },
+            "employees": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000000
+            }
+          },
+          "required": [
+            "family",
+            "styles",
+            "licensee",
+            "domain",
+            "use"
+          ],
+          "additionalProperties": false
+        },
+        "seller": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "productUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "format": "uri",
+          "description": "Canonical public product page. Never a private checkout link."
+        },
+        "termsUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "format": "uri",
+          "description": "Public link to the actual web EULA, not an FAQ."
+        },
+        "termsVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Version, date or stable revision of the terms shown."
+        },
+        "coverage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1600,
+          "description": "Exact limitations, web rights, hosting and usage tier from the seller."
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "License term. For example, one year from purchase."
+        },
+        "renewal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "State manual renewal, none or exact recurring charges and interval."
+        },
+        "total": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000000000,
+              "description": "Final tax-inclusive amount in currency minor units. For USD 49.00 enter 4900."
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          "required": [
+            "amount",
+            "currency"
+          ],
+          "additionalProperties": false
+        },
+        "tax": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000000,
+          "description": "Included tax in the same minor units. Use zero only if confirmed."
+        },
+        "paymentLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "summary": {
+          "description": "Verbatim final seller checkout summary if provided. No payment credentials.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1600
+        },
+        "notices": {
+          "default": [],
+          "description": "All seller disclosures and conditions.",
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1600
+          }
+        },
+        "final": {
+          "type": "boolean",
+          "const": true,
+          "description": "Seller has calculated final tax and fees, and can take payment."
+        },
+        "ownerConfirmed": {
+          "type": "boolean",
+          "const": true,
+          "description": "Seller checkout assigns this licensee. Billing contact alone is insufficient."
+        }
+      },
+      "required": [
+        "scope",
+        "seller",
+        "productUrl",
+        "termsUrl",
+        "termsVersion",
+        "coverage",
+        "duration",
+        "renewal",
+        "total",
+        "tax",
+        "paymentLabel",
+        "final",
+        "ownerConfirmed"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "expiresAt",
+    "terms"
+  ],
+  "additionalProperties": false,
+  "title": "Buyfont quote"
+}

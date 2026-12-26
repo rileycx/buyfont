@@ -1,0 +1,101 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { isolated } from './fixtures.js';
+const cli = (...args: string[]) =>
+  promisify(execFile)(process.execPath, ['dist/cli.js', ...args], {
+    env: process.env,
+    timeout: 15_000,
+  });
+const result = async (...args: string[]) => JSON.parse((await cli(...args)).stdout);
+
+test('command line uses a saved project without a live seller or credential', async (t) => {
+  await isolated(t);
+  assert.match((await cli('--help')).stdout, /buyfont mcp/);
+  assert.equal((await cli('--version')).stdout.trim(), '0.1.0');
+  assert.equal((await result('config')).mcpServers.buyfont.args.at(-1), 'mcp');
+  await result(
+    'profile',
+    'studio',
+    '--domain',
+    'studio.example',
+    '--licensee',
+    'Example Studio',
+    '--visitors',
+    '1500',
+    '--employees',
+    '10',
+    '--role',
+    'self',
+    '--standard',
+  );
+  assert.deepEqual(await result('profiles'), ['studio']);
+  const plan = await result(
+    'buy',
+    'dinamo:diatype',
+    '--styles',
+    'Regular',
+    '--profile',
+    'studio',
+    '--json',
+  );
+  assert.equal(plan.status, 'ready_to_prepare');
+  assert.equal(plan.request.employees, 10);
+  assert.equal(plan.request.licensee, 'Example Studio');
+  assert.equal(plan.request.enterprise, false);
+  const commercial = await result(
+    'foundry:commercial:druk:druk_wide',
+    '--styles',
+    'Super',
+    '--profile',
+    'studio',
+    '--json',
+  );
+  assert.equal(commercial.status, 'ready_to_prepare');
+  assert.equal(commercial.request.monthlyVisitors, 1500);
+  await assert.rejects(cli('dinamo:diatype', '--profile', 'missing', '--json'), (err) =>
+    JSON.parse((err as { stdout: string }).stdout).error.includes('Profile not found'),
+  );
+});
+test('a CLI import is private and can be found by owner and site', async (t) => {
+  const dir = await isolated(t);
+  const write = async (name: string, data: string) => {
+    const path = join(dir, name);
+    await writeFile(path, data);
+    return path;
+  };
+  const style = await write('styles.css', 'body { font-family: "Example Sans"; font-weight: 700 }');
+  const inspection = await result('inspect', style, '--json');
+  assert.equal(inspection[0].families[0].family, 'Example Sans');
+  const row = await result(
+    'import',
+    'examples/import.json',
+    '--receipt',
+    await write('paid.txt', 'Receipt'),
+    '--license',
+    await write('web.txt', 'License'),
+  );
+  assert.equal(row.kind, 'imported');
+  const existing = await result(
+    'check',
+    'Example Sans',
+    '--licensee',
+    'Example Studio',
+    '--domain',
+    'example.org',
+  );
+  assert.equal(existing.length, 1);
+  assert.equal(
+    (await result('check', 'Example Sans', '--licensee', 'Other Studio', '--domain', 'example.org'))
+      .length,
+    0,
+  );
+  await assert.rejects(cli('export', row.id, '--web-only', '--out', join(dir, 'public')));
+  assert.equal(
+    (await result('export', row.id, '--out', join(dir, 'private'))).location,
+    join(dir, 'private'),
+  );
+});

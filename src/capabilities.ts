@@ -1,0 +1,11 @@
+import type { Font } from './types.js';
+
+// Shared by the catalog, planner and interface. A seller link alone must never enable a cart.
+export function cartProvider(font: Font) {
+  if (font.source === 'dinamo') return 'dinamo';
+  if (font.source !== 'foundry') return;
+  if (font.id.startsWith('fontdue:')) return 'fontdue';
+  if (font.id.startsWith('foundry:grilli:')) return 'grilli';
+  if (font.id.startsWith('foundry:klim:')) return 'klim';
+  if (font.id.startsWith('foundry:commercial:')) return 'commercial';
+}
