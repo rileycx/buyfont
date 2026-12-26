@@ -233,7 +233,14 @@ async function fulfill(review: Review, raw: unknown) {
 }
 export async function decide(id: string, approved: boolean, provider?: Seller): Promise<Review> {
   const r = await readReview(id);
-  if (!approved) return transition(id, ['pending'], 'declined');
+  // An external approval can be withdrawn until the agent claims it. The same
+  // transaction that records a claim prevents a later withdrawal from taking effect.
+  if (!approved)
+    return transition(
+      id,
+      r.channel.type === 'agent' ? ['pending', 'approved'] : ['pending'],
+      'declined',
+    );
   if (r.channel.type === 'agent') return transition(id, ['pending'], 'approved');
   ensure(r.phase === 'pending', 'This request is no longer awaiting approval.');
   const engine = provider ?? (await connect(r.channel, r.quote));

@@ -6,6 +6,7 @@ export {
   agentTask,
   demoRequest,
 } from './engine.js';
+export { importDetails, importProof } from './import.js';
 export { listKits, readKit, zipKit, exportKit } from './vault.js';
 export { inbox, collectOrder } from './checkout/collect.js';
 export { askAgentReview, claimReview, reportOrder, recentReviews } from './checkout/ledger.js';

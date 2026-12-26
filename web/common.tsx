@@ -127,7 +127,15 @@ export function Copy({
     </>
   );
 }
-export function Download({ id, webOnly = false }: { id: string; webOnly?: boolean }) {
+export function Download({
+  id,
+  webOnly = false,
+  primary = false,
+}: {
+  id: string;
+  webOnly?: boolean;
+  primary?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   return (
@@ -150,6 +158,7 @@ export function Download({ id, webOnly = false }: { id: string; webOnly?: boolea
           }
         }}
         loading={busy}
+        primary={primary}
       >
         <Icon name="arrow-down-tray" />
         {webOnly ? 'Website files' : 'Download ZIP'}
@@ -202,7 +211,9 @@ export function Field({
   placeholder,
   required = true,
   type = 'text',
+  min = 1,
   value,
+  onValue,
   children,
   help,
 }: {
@@ -211,6 +222,8 @@ export function Field({
   placeholder?: string;
   required?: boolean;
   type?: 'text' | 'number' | 'url';
+  min?: number;
+  onValue?: (text: string) => void;
   value?: string;
   children?: ComponentChildren;
   help?: string;
@@ -225,11 +238,12 @@ export function Field({
           placeholder={placeholder}
           required={required}
           {...(type === 'number'
-            ? { type: 'number' as const, min: 1 }
+            ? { type: 'number' as const, min }
             : type === 'text'
               ? { type: 'text' as const }
               : { type: 'url' as const })}
           defaultValue={value}
+          onInput={onValue ? (e) => onValue(e.currentTarget.value) : undefined}
           maxLength={300}
         />
       )}

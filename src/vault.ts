@@ -20,8 +20,18 @@ export const digest = (data: Buffer | string) => createHash('sha256').update(dat
 export const pretty = (obj: unknown) => JSON.stringify(obj, null, 2) + '\n';
 export const uid = () => randomUUID();
 export const isId = (s: string) => /^[0-9a-f-]{36}$/.test(s);
+// Preserve the seller’s Unicode spelling. Restrict all stored names to a single portable component.
+export function portableName(s: string) {
+  return (
+    Buffer.byteLength(s) <= 200 &&
+    !/^[.\s]|[.\s]$|[<>:"/\\|?*\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(s) &&
+    !/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *(?:\.|$)/i.test(s) &&
+    /[\p{L}\p{N}]/u.test(s)
+  );
+}
 export const safeName = (s: string) =>
-  s.length <= 200 && /^[a-z0-9][a-z0-9_.-]*\.(?:txt|css|woff2|pdf|json|html)$/i.test(s);
+  portableName(s) &&
+  (/^[a-z0-9][a-z0-9_.-]*\.(?:txt|css|pdf|json|html)$/i.test(s) || /^.+\.woff2$/i.test(s));
 export async function privateDir(dir: string) {
   await mkdir(dir, { recursive: true, mode: 0o700 });
   ensure((await lstat(dir)).isDirectory(), 'Choose a local directory for Buyfont.');
@@ -152,17 +162,51 @@ export async function priorOrders(input: { family: string; domain: string; licen
     .filter((k) => k.kind !== 'open')
     .map(({ kind, styles, orderId, createdAt }) => ({ kind, styles, orderId, createdAt }));
 }
+async function verifiedFile(kit: Kit, name: string) {
+  const f = kit.files.find((f) => f.name === name);
+  ensure(f, 'File missing from kit.');
+  const file = join(kit.location, f.name);
+  ensure((await lstat(file)).isFile(), 'Unexpected file in kit.');
+  const b = await readFile(file);
+  ensure(digest(b) === f.sha256, 'A file changed after being saved. Inspect it before use.');
+  return b;
+}
 async function verifiedKit(id: string) {
   const kit = await readKit(id);
   const map: Files = {};
-  for (const f of kit.files) {
-    const file = join(kit.location, f.name);
-    ensure((await lstat(file)).isFile(), 'Unexpected file in kit.');
-    const b = await readFile(file);
-    ensure(digest(b) === f.sha256, 'A file changed after being saved. Inspect it before use.');
-    map[f.name] = b;
-  }
+  for (const f of kit.files) map[f.name] = await verifiedFile(kit, f.name);
   return { kit, map };
+}
+async function openKit(id: string) {
+  const kit = await readKit(id);
+  ensure(kit.kind === 'open', 'Only available for an open kit.');
+  return kit;
+}
+// Shared pages never return the buyer’s library, storage path or a full private archive.
+export async function websiteKit(id: string) {
+  const kit = await openKit(id);
+  const { family, license, styles, source } = kit;
+  const provenance = JSON.parse((await verifiedFile(kit, 'source.json')).toString()) as {
+    subsets: string[];
+  };
+  const subsets = provenance.subsets;
+  const count = kit.files.filter((f) => f.name.endsWith('.woff2')).length;
+  ensure(
+    Array.isArray(subsets) && subsets.length && count === styles.length * subsets.length,
+    'Unexpected web kit contents.',
+  );
+  const css = (await verifiedFile(kit, 'fonts.css')).toString();
+  const range = css.match(/font-weight: (\d+) (\d+);/);
+  const weightRange: [number, number] | undefined = range
+    ? [Number(range[1]), Number(range[2])]
+    : undefined;
+  return { id, family, license, styles, source, subsets, weightRange, count };
+}
+export async function websiteFace(id: string, index: number) {
+  const kit = await openKit(id);
+  const f = kit.files.filter((f) => f.name.endsWith('.woff2'))[index];
+  ensure(f, 'Choose a style in this kit.');
+  return verifiedFile(kit, f.name);
 }
 export interface ExportOptions {
   webOnly?: boolean;

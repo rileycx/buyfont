@@ -1,8 +1,9 @@
 import { lstat, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isAttachment } from '../bundle.js';
 import { ensure } from '../types.js';
 import { importProof } from '../import.js';
-import { home, privateDir, readAttachment, readKit, safeName, type Files } from '../vault.js';
+import { home, privateDir, readAttachment, readKit, type Files } from '../vault.js';
 import { readReview, transition, type Review } from './ledger.js';
 
 export async function inbox(review: Review) {
@@ -37,14 +38,14 @@ export async function collectOrder(id: string, attachments?: Files) {
     let size = 0;
     for (const name of names) {
       ensure(
-        safeName(name) && /^(?:license|receipt)\.(?:pdf|txt)$|\.woff2$/i.test(name),
-        'Use license.pdf or license.txt, receipt.pdf or receipt.txt and optional WOFF2 files in the order inbox.',
+        isAttachment(name),
+        'Use a seller ZIP, license.pdf or license.txt, receipt.pdf or receipt.txt and optional WOFF2 files in the order inbox.',
       );
       const file = join(folder, name);
       const st = await lstat(file);
       ensure(
-        st.isFile() && st.nlink === 1 && (size += st.size) < 59_000_000,
-        'Use regular files under 59 MB total.',
+        st.isFile() && st.nlink === 1 && (size += st.size) <= 58_000_000,
+        'Use regular files up to 58 MB total.',
       );
       files[name] = await readAttachment(file);
     }

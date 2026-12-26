@@ -8,7 +8,7 @@ import { grilliOptions, planGrilli } from './providers/grilli.js';
 import { klimOptions, planKlim } from './providers/klim.js';
 import { planOpen, openById } from './providers/open.js';
 import { planShop, shopById, shopId } from './providers/shop.js';
-import { profile } from './vault.js';
+import { profile, priorOrders } from './vault.js';
 export { existingLicense } from './vault.js';
 import {
   type Font,
@@ -81,7 +81,22 @@ export async function requestFont(input: Request, buy = true): Promise<Plan> {
   if (!buy) request.prepareCart = false;
   const resolved = await resolve(request);
   if ('status' in resolved) return resolved;
-  const font = resolved;
+  const { licensee, domain } = request;
+  const previous =
+    licensee && domain && !['open', 'demo'].includes(resolved.source)
+      ? await priorOrders({ licensee, domain, family: resolved.family })
+      : [];
+  const plan = await planFor(request, resolved, buy);
+  if (previous.length) {
+    plan.previous = previous;
+    plan.notes = [
+      'A matching owner and site have earlier records for this font. Check the original styles, term and limits before paying.',
+      ...(plan.notes ?? []),
+    ];
+  }
+  return plan;
+}
+async function planFor(request: Purchase, font: Font, buy: boolean): Promise<Plan> {
   const base: Plan = {
     font,
     request,
@@ -98,6 +113,17 @@ export async function requestFont(input: Request, buy = true): Promise<Plan> {
       message:
         'This tool handles website embedding. Check the seller’s terms for this other use before purchasing.',
     };
+  if (
+    (request.licenseTerm && !font.durationChoices) ||
+    (request.desktopComputers !== undefined && !font.hasDesktopTier) ||
+    (request.monthlyViews !== undefined && font.metric !== 'monthlyViews')
+  ) {
+    return {
+      ...base,
+      message:
+        'The requested term or bundled licensing details need confirmation with this seller. No cart was prepared.',
+    };
+  }
   if (font.source === 'open') return planOpen(request, font, buy);
   if (font.source === 'demo' || font.source === 'direct') return planDirect(request, font);
   if (font.source === 'web')
@@ -182,6 +208,9 @@ export function agentTask(plan: Plan) {
     'Monthly pageviews': request.monthlyPageviews,
     'Monthly unique visitors': request.monthlyVisitors,
     Employees: request.employees,
+    'License term': request.licenseTerm,
+    'Seller-defined monthly views': request.monthlyViews,
+    'Desktop computers in bundle': request.desktopComputers,
     'Seller guidance': font.termsUrl,
     Selection: offer?.coverage,
     'Checkout lines': offer?.lines.join(', '),

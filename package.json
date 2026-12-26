@@ -1,6 +1,6 @@
 {
   "name": "buyfont",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Find web font licenses, prepare foundry checkout and collect self-hosting kits from your agent, terminal or browser.",
   "license": "MIT",
   "type": "module",
@@ -31,8 +31,9 @@
     "SECURITY.md"
   ],
   "scripts": {
-    "build": "tsc && node scripts/build-web.mjs",
+    "build": "tsc && node scripts/build-web.mjs && node scripts/build-extension.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json && tsc -p tsconfig.test.json",
+    "bundle:mcpb": "npm run build && node scripts/build-mcpb.mjs",
     "dev": "tsx src/cli.ts",
     "start": "node dist/cli.js serve",
     "test": "tsx --test test/*.test.ts",
@@ -52,6 +53,7 @@
     "playwright-core": "^1.66.1",
     "postcss": "^8.5.35",
     "postcss-value-parser": "^4.2.0",
+    "yauzl": "^3.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -62,7 +64,9 @@
     "@fontsource-variable/space-grotesk": "^6.0.0",
     "@fontsource/instrument-serif": "^6.0.0",
     "@playwright/test": "^1.66.1",
+    "@types/chrome": "^0.3.10",
     "@types/node": "^22.20.8",
+    "@types/yauzl": "^3.4.0",
     "esbuild": "^0.28.2",
     "heroicons": "^2.2.0",
     "preact": "^11.3.0",

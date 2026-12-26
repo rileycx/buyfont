@@ -1,8 +1,8 @@
 # Buyfont
 
-**Ask for a web font by name. Get the right license and the files to use it.**
+**Select text on a website or ask your agent to buy a web font by name.**
 
-Buyfont is a local app, command-line tool and [MCP server](docs/agents.md) for designers, developers and their agents. Start with a family, a foundry link, a stylesheet or a font file.
+Buyfont is a local app, command-line tool and [MCP server](docs/agents.md) for designers, developers and their agents. Find the official seller, check what you already own, and review one exact order. Open fonts come with ready-to-use files. Paid checkout depends on the seller.
 
 > Buy ABC Diatype Regular for the studio website. Check whether we already own it. Show me the final total and the license owner before you pay.
 
@@ -11,31 +11,42 @@ Buyfont is a local app, command-line tool and [MCP server](docs/agents.md) for d
 
 ![Buyfont’s search box, font specimens, and commercial and open font lists](docs/images/buyfont.png)
 
+[Watch the 29-second walkthrough](https://github.com/rileycx/buyfont/releases/download/v0.2.0/buyfont-walkthrough.mp4) · [See seller coverage](docs/coverage.md) · [Download the release](https://github.com/rileycx/buyfont/releases/tag/v0.2.0)
+
 ## Try it
+
+| Start here                 | How to use it                                                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **I see a font I like**    | Install the [Chrome picker](docs/picker.md), select text, and click **Copy for agent**.                                    |
+| **I want to ask my agent** | Use the [desktop MCP bundle](docs/agents.md#desktop-bundle) in a compatible app, or [connect your CLI](#connect-an-agent). |
+| **I have a file**          | Open the local app below, choose **Identify a font**, and drop a stylesheet or font file.                                  |
 
 You need [Node.js](https://nodejs.org/) 22.18 or later. Run this in a terminal to open Buyfont in your browser.
 
 ```sh
-npx --yes https://github.com/rileycx/buyfont/releases/download/v0.1.0/buyfont-0.1.0.tgz serve --open
+npx --yes https://github.com/rileycx/buyfont/releases/download/v0.2.0/buyfont-0.2.0.tgz serve --open
 ```
 
 Try **Fraunces** to get a real web kit. Choose **Try a demo** to review a simulated order without a payment account. Stop the local server with Ctrl+C.
 
-For repeated use, install the [release](https://github.com/rileycx/buyfont/releases/tag/v0.1.0). The optional browser download enables the supported foundry carts.
+For repeated use, install the [release](https://github.com/rileycx/buyfont/releases/tag/v0.2.0). The optional browser download enables the supported foundry carts.
 
 ```sh
-npm install --global https://github.com/rileycx/buyfont/releases/download/v0.1.0/buyfont-0.1.0.tgz
+npm install --global https://github.com/rileycx/buyfont/releases/download/v0.2.0/buyfont-0.2.0.tgz
 buyfont install-browser
 buyfont serve --open
 ```
 
 ## What happens when you ask for a font?
 
+The release checks covered **13 commercial foundries**, MyFonts web variants and a live Fontsource catalog of **2,871 open families**. The [coverage table](docs/coverage.md) lists each tested example. You can give the agent a public product link for any shop.
+
 | Request                         | What Buyfont can do                                                                                                  |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | **Inter Bold**                  | Fetch the exact open files, original license, ready-to-use CSS and source record. No payment.                        |
 | **Druk Wide Super**             | Check the exact cut, web license, domain count and visitor tier. Prepare a private Commercial Type cart.             |
 | **Neue Helvetica Pro 55 Roman** | Look up MyFonts’ web variant and select the smallest available pageview tier that covers the site.                   |
+| **Recoleta Basic Regular**      | Prepare Latinotype’s annual web option after confirming the duration and monthly pageviews.                          |
 | **A different foundry**         | Route any public product link to the agent. Verify the seller and get the final terms through the seller’s checkout. |
 | **A connected seller**          | Request a binding quote, get one human decision, recheck the quote, submit once and collect the seller’s files.      |
 
@@ -97,7 +108,7 @@ Review pages run on the buyer’s computer. Buyfont exposes no MCP tool for appr
 
 ## Keep the evidence
 
-Your library lives in `~/.buyfont` by default. Keep the full ZIP private. An open kit’s **Website files** download contains only WOFF2 files, CSS and the license. For commercial fonts, follow the seller’s hosting terms and keep receipts, order records and private download links out of the site.
+Your library lives in `~/.buyfont` by default. Search by client, domain, family, style or order number. Add earlier purchases from a [seller ZIP or individual documents](docs/cli.md#import-a-purchase). Imported records stay marked unverified. Keep the full ZIP private. An open kit’s **Website files** download contains only WOFF2 files, CSS and the license. For commercial fonts, follow the seller’s hosting terms and keep receipts, order records and private download links out of the site.
 
 ## Build and contribute
 

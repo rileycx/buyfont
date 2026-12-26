@@ -109,6 +109,25 @@ export const purchaseSchema = details.extend({
     .max(12)
     .optional(),
   use: z.enum(['web', 'web-app', 'app', 'desktop', 'other']).default('web'),
+  licenseTerm: label
+    .optional()
+    .describe(
+      'Exact seller duration from the offered choices. Never assume annual or perpetual rights.',
+    ),
+  monthlyViews: count
+    .optional()
+    .describe(
+      'Seller-defined monthly views for a bundled license. Do not infer from visitors or pageviews.',
+    ),
+  desktopComputers: z
+    .number()
+    .int()
+    .min(0)
+    .max(1e12)
+    .optional()
+    .describe(
+      'Computers on which the buyer will install desktop fonts, for a required bundle. Use zero only if confirmed.',
+    ),
   profile: projectName
     .optional()
     .describe('Optional saved project name on this computer. Explicit facts override saved ones.'),
@@ -131,7 +150,9 @@ export interface Font {
   source: 'open' | 'dinamo' | 'shop' | 'foundry' | 'direct' | 'demo' | 'web';
   termsUrl?: string;
   license?: string;
-  metric?: 'employees' | 'monthlyPageviews' | 'monthlyVisitors';
+  metric?: 'employees' | 'monthlyPageviews' | 'monthlyVisitors' | 'monthlyViews';
+  durationChoices?: string[];
+  hasDesktopTier?: boolean;
   aliases?: string[];
   parent?: string;
   productPages?: string[];
@@ -143,7 +164,8 @@ export interface Money {
   amount: number;
   currency: string;
 }
-export type FieldName = keyof Details | 'styles' | 'subsets' | 'use';
+export type FieldName =
+  keyof Details | 'styles' | 'subsets' | 'use' | 'licenseTerm' | 'monthlyViews' | 'desktopComputers';
 export interface Question {
   field: FieldName;
   prompt: string;
@@ -198,6 +220,7 @@ export interface Plan {
   offer?: Offer;
   actionUrl?: string;
   kit?: Kit;
+  previous?: Pick<Kit, 'kind' | 'styles' | 'orderId' | 'createdAt'>[];
   reviewId?: string;
   reviewUrl?: string;
   fallback?: { query: string; url: string };

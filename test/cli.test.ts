@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { zipSync } from 'fflate';
 import { isolated } from './fixtures.js';
 const cli = (...args: string[]) =>
   promisify(execFile)(process.execPath, ['dist/cli.js', ...args], {
@@ -15,7 +16,7 @@ const result = async (...args: string[]) => JSON.parse((await cli(...args)).stdo
 test('command line uses a saved project without a live seller or credential', async (t) => {
   await isolated(t);
   assert.match((await cli('--help')).stdout, /buyfont mcp/);
-  assert.equal((await cli('--version')).stdout.trim(), '0.1.0');
+  assert.equal((await cli('--version')).stdout.trim(), '0.2.0');
   assert.equal((await result('config')).mcpServers.buyfont.args.at(-1), 'mcp');
   await result(
     'profile',
@@ -98,4 +99,20 @@ test('a CLI import is private and can be found by owner and site', async (t) => 
     (await result('export', row.id, '--out', join(dir, 'private'))).location,
     join(dir, 'private'),
   );
+});
+
+test('CLI can file an entire seller download with one --bundle argument', async (t) => {
+  const dir = await isolated(t);
+  const path = join(dir, 'Studio Family.zip');
+  await writeFile(
+    path,
+    zipSync({ 'EULA.txt': Buffer.from('License'), 'Invoice.txt': Buffer.from('Receipt') }),
+  );
+  const kit = await result('import', 'examples/import.json', '--bundle', path);
+  assert.equal(kit.kind, 'imported');
+  assert.deepEqual(kit.files.map((f: { name: string }) => f.name).sort(), [
+    'delivery.json',
+    'license.txt',
+    'receipt.txt',
+  ]);
 });

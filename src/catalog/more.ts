@@ -1,3 +1,4 @@
+import { latinotype } from './latinotype.js';
 import type { Font } from '../types.js';
 
 interface Directory {
@@ -8,10 +9,13 @@ interface Directory {
   families: string[];
   metric?: Font['metric'];
   notes?: string[];
+  durationChoices?: string[];
+  hasDesktopTier?: boolean;
+  slugs?: Record<string, string>;
 }
 interface Store extends Directory {
   metric: NonNullable<Font['metric']>;
-  license: 'Web' | 'Commercial';
+  license: 'Web' | 'Commercial' | 'Desktop, Web, & Social License' | 'Webfont License';
   variable: string;
   cartOrigin?: string;
 }
@@ -77,6 +81,144 @@ export const stores: Record<string, Store> = {
       'For web-only use, choose monthly unique visitors. The broader Standard license uses a different metric.',
     ],
   },
+  latin: {
+    name: 'Latinotype',
+    origin: 'https://www.latinotype.com',
+    cartOrigin: 'https://store.latinotype.com',
+    path: '/typefaces/',
+    terms: '/licensing',
+    families: latinotype,
+    slugs: { 'Corporative Soft': 'corporative-soft-complete', 'D.I.Y. Time': 'd-i-y-time' },
+    metric: 'monthlyPageviews',
+    license: 'Web',
+    variable: 'Page views',
+    durationChoices: ['Annual'],
+    notes: [
+      'This cart is for the annual web option. Check renewal details, owner and total at checkout. For a perpetual license, ask Latinotype.',
+    ],
+  },
+  identity: {
+    name: 'Identity Letters',
+    origin: 'https://www.identity-letters.com',
+    cartOrigin: 'https://store.identity-letters.com',
+    path: '/font-catalog/',
+    terms: '/eula',
+    families: [
+      'Allrounder Antiqua',
+      'Allrounder Baroque',
+      'Allrounder Didone',
+      'Allrounder Grotesk',
+      'Allrounder Grotesk Mono',
+      'Allrounder Monument',
+      'Baghira',
+      'Campuni',
+      'Cattivo',
+      'Compiler',
+      'Confer Sans',
+      'Faible',
+      'Flink Neue',
+      'Flink Neue Compressed',
+      'Flink Neue Condensed',
+      'Flink Neue Variable',
+      'Flink Slab',
+      'Flink Slab Compressed',
+      'Flink Slab Condensed',
+      'Flink Slab VF',
+      'Foliant Sans',
+      'Foliant Serif',
+      'Glance Sans',
+      'Glance Slab',
+      'Joie Grotesk',
+      'Kaybe Serif',
+      'Kisba Nova Headline',
+      'Kisba Nova Text',
+      'Layfort',
+      'Leifa',
+      'Mainboard',
+      'Mainboard Mono',
+      'Nomos Sans',
+      'Nomos Slab',
+      'Novaform',
+      'Portheras',
+      'Werkdruck',
+      'Werksatz',
+    ],
+    metric: 'monthlyPageviews',
+    license: 'Webfont License',
+    variable: 'Monthly Pageviews',
+    durationChoices: ['1 year', '3 years', '5 years', 'Perpetual'],
+    notes: [
+      'For one domain owned by the licensee. Confirm monthly pageviews and the requested license term.',
+    ],
+  },
+  nord: {
+    name: 'Type Du Nord',
+    origin: 'https://www.typedunord.com',
+    path: '/fonts/',
+    terms: '/license',
+    families: ['Stockinette', 'Socko', 'Yolker', 'Odie V1', 'Weightless V1', 'TDN Dingbats'],
+    metric: 'monthlyPageviews',
+    license: 'Web',
+    variable: 'Page views',
+    notes: [
+      'One domain. Count pageviews across the site and its subdomains. Confirm the domain and current terms at checkout.',
+    ],
+  },
+  jockey: {
+    name: 'Typejockeys',
+    origin: 'https://www.typejockeys.com',
+    cartOrigin: 'https://fontdue.typejockeys.com',
+    path: '/en/font/',
+    terms: '/en/licensing',
+    families: [
+      'Marie',
+      'Aniuk',
+      'Antonia',
+      'Arnika',
+      'Carabelle',
+      'Firelli',
+      'Freude',
+      'Gretel Script',
+      'Henriette',
+      'Ingeborg',
+      'Sauber Script',
+    ],
+    metric: 'employees',
+    license: 'Commercial',
+    variable: 'Company Size',
+    notes: [
+      'The commercial license includes web use. Count all full-time, part-time and temporary staff of the end client. Confirm the owner at checkout.',
+    ],
+  },
+  jtd: {
+    name: 'JTD Type Foundry',
+    origin: 'https://jtdtype.com',
+    cartOrigin: 'https://store.jtdtype.com',
+    path: '/typeface/',
+    terms: '/eula/DesktopWeb',
+    metric: 'monthlyViews',
+    variable: 'Web License',
+    license: 'Desktop, Web, & Social License',
+    hasDesktopTier: true,
+    families: [
+      'Array',
+      'Chapman',
+      'Cresta',
+      'Elfreth',
+      'Enfilade',
+      'Essonnes',
+      'Garvis',
+      'Gastromond',
+      'Oculi',
+      'Parabolica',
+      'Stack',
+      'Transducer',
+      'Ultramega',
+    ],
+    notes: [
+      'This bundle includes web, desktop and social use. Confirm the seller’s monthly views per site and count each desktop installation. Name the client during purchase.',
+    ],
+  },
   fort: {
     name: 'Fort Foundry',
     origin: 'https://fortfoundry.com',
@@ -115,6 +257,69 @@ export const stores: Record<string, Store> = {
 };
 
 const guides: Record<string, Directory> = {
+  samuel: {
+    name: 'Samuelstype',
+    origin: 'https://www.samuelstype.se',
+    path: '/fonts/',
+    terms: '/licences',
+    families: [
+      'Sordine',
+      'Marlin',
+      'Caramina',
+      'Brooklyn Samuels New',
+      'Metropolia II',
+      'Klip Klop',
+      'Dear Dolores II',
+      'Hoxton Samuels II',
+      'Chewbrio',
+      'Reba Samuels II',
+      'Orlando Samuels',
+      'Rosemary Samuels II',
+      'Maya Samuels Pro II',
+      'Lucy Samuels II',
+    ],
+    metric: 'monthlyPageviews',
+    notes: ['Confirm the domain, its subdomains and any newsletter opens with the seller.'],
+  },
+  rene: {
+    name: 'Studio René Bieder',
+    origin: 'https://www.renebieder.com',
+    path: '/fonts/',
+    terms: '/info#licenses',
+    families: [
+      'Neurath X',
+      'Neue Campton',
+      'Kreol Display',
+      'Neue Rational Condensed',
+      'Nylo',
+      'Quaria Display',
+      'Neurath X Mono',
+      'Neue Rational Narrow',
+      'Neue Rational Mono',
+      'Neurath',
+      'Neue Faktum',
+      'Neue Faktum Condensed',
+      'Neue Faktum Extended',
+      'Neue Freigeist',
+      'Neue Galano',
+      'Kreol Headline',
+      'Kreol Text',
+      'Neue Magnat Display',
+      'Neue Magnat Headline',
+      'Neue Magnat Text',
+      'Multima',
+      'Neurath Mono',
+      'Quaria Text',
+      'Neue Rational',
+      'Neue Rational Mix',
+      'Spyk Display',
+      'Spyk Text',
+      'Stakkat',
+      'Vitruv Display',
+      'Vitruv Headline',
+      'Vitruv Text',
+    ],
+  },
   hal: {
     name: 'HAL Typefaces',
     origin: 'https://www.haltypefaces.com',
@@ -142,28 +347,6 @@ const guides: Record<string, Directory> = {
     terms: '/licensing',
     families: ['Name Sans', 'Name Mono', 'Kyrios', 'Lang', 'Lang Gothic'],
   },
-  jtd: {
-    name: 'JTD Type Foundry',
-    origin: 'https://jtdtype.com',
-    path: '/typeface/',
-    terms: '',
-    families: [
-      'Array',
-      'Chapman',
-      'Cresta',
-      'Elfreth',
-      'Enfilade',
-      'Essonnes',
-      'Garvis',
-      'Gastromond',
-      'Oculi',
-      'Parabolica',
-      'Stack',
-      'Transducer',
-      'Ultramega',
-    ],
-    notes: ['Check both the desktop and website limits in the bundled offer.'],
-  },
   general: {
     name: 'General Type Studio',
     origin: 'https://www.generaltypestudio.com',
@@ -185,21 +368,26 @@ const guides: Record<string, Directory> = {
 export function moreListings(): Font[] {
   return Object.entries({ ...stores, ...guides }).flatMap(([key, shop]) =>
     shop.families.map((family): Font => {
-      const slug = family
-        .replace(/^HAL /, '')
-        .normalize('NFKD')
-        .replace(/\p{M}/gu, '')
-        .replaceAll(' ', '-')
-        .toLowerCase();
+      const slug =
+        shop.slugs?.[family] ??
+        family
+          .replace(/^HAL /, '')
+          .normalize('NFKD')
+          .replace(/\p{M}/gu, '')
+          .replaceAll(' ', '-')
+          .toLowerCase();
       const url =
         shop.origin + shop.path + (key === 'jtd' ? family : slug) + (key === 'simonson' ? '/' : '');
       return {
         family,
         url,
         seller: shop.name,
-        id: (stores[key] ? 'fontdue:' : 'foundry:') + key + ':' + slug,
+        id: (stores[key] && key !== 'jtd' ? 'fontdue:' : 'foundry:') + key + ':' + slug,
         source: 'foundry',
         metric: shop.metric,
+        ...(shop.durationChoices ? { durationChoices: shop.durationChoices } : {}),
+        ...(shop.hasDesktopTier ? { hasDesktopTier: true } : {}),
+        ...(key === 'latin' && slug === 'biennale-arabic' ? { aliases: ['بينالي عربي'] } : {}),
         termsUrl: shop.terms ? shop.origin + shop.terms : undefined,
         notes: shop.notes,
       };

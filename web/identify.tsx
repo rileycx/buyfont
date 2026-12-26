@@ -69,6 +69,33 @@ export function Identify() {
           {fileName ? 'Choose another file' : 'CSS under 2 MB · WOFF2, WOFF, TTF or OTF under 16 MB'}
         </span>
       </label>
+      <details class="picker-help">
+        <summary>Identify text on a website</summary>
+        <p>
+          With the optional Chrome extension, select text and click Buyfont. Copy the request for your
+          agent or search in this app.
+        </p>
+        <ol>
+          <li>
+            <a href="/buyfont-chrome.zip" download>
+              Download the extension
+            </a>{' '}
+            and unzip it.
+          </li>
+          <li>
+            Open <code>chrome://extensions</code>. Enable Developer mode and select{' '}
+            <strong>Load unpacked</strong>. Choose the folder that contains <code>manifest.json</code>.
+          </li>
+          <li>
+            Click the extension on this tab and connect it. On a website, select the text, click
+            Buyfont, then choose <strong>Find in Buyfont</strong>.
+          </li>
+        </ol>
+        <p>
+          The extension reads font hints when you click it. It keeps the local app address only for this
+          browser session.
+        </p>
+      </details>
       <ErrorBox message={error} />
       {busy ? <Wait text="Reading font names…" /> : null}
       {results ? (

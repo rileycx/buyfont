@@ -130,7 +130,7 @@ export function Home({ go }: { go: Go }) {
           <div class="assist">
             <a href="#identify">
               <Icon name="document-arrow-up" />
-              Identify from a file
+              Identify a font
             </a>
             <a href="#agents">
               <Icon name="command-line" />

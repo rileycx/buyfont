@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { unzipSync, strFromU8 } from 'fflate';
+import { zipSync, unzipSync, strFromU8 } from 'fflate';
 import { AxeBuilder } from '@axe-core/playwright';
 
 async function download(page: Page) {
@@ -39,7 +39,7 @@ test('select styles in the open web kit and verify the actual archive', async ({
 });
 test('identify a local file, choose a family, and get a variable web kit', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Identify from a file' }).click();
+  await page.getByRole('link', { name: 'Identify a font' }).click();
   await page.getByLabel('Choose a file').setInputFiles('dist/assets/inter.woff2');
   await expect(page.getByText('100–900 variable')).toBeVisible();
   await page.getByRole('link', { name: /Inter 100/ }).click();
@@ -287,4 +287,146 @@ test('a saved project fills the correct license metric and can be removed separa
   await saved.getByRole('button', { name: 'Remove', exact: true }).click();
   await page.getByRole('button', { name: 'Remove project' }).click();
   await expect(page.getByRole('status')).toContainText('Removed the saved project');
+});
+
+test('seller ZIP works on a phone and missing proof can be added without starting over', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/#library');
+  await page.getByRole('button', { name: 'Import license' }).click();
+  const family = 'Archive ' + browserName;
+  for (const [key, val] of Object.entries({
+    family,
+    styles: 'Bold',
+    licensee: 'Example Studio',
+    domain: 'example.org',
+    source: 'https://seller.example/fonts/book',
+    orderId: 'EX-11',
+  })) {
+    await page.locator('#' + key).fill(val);
+  }
+  await page.getByLabel('Seller ZIP').setInputFiles({
+    name: 'My ZIP.zip',
+    mimeType: 'application/zip',
+    buffer: Buffer.from(
+      zipSync({
+        'Web Licence.txt': Buffer.from('Terms'),
+        'Web/Söhne Buch.woff2': await readFile('dist/assets/instrument.woff2'),
+      }),
+    ),
+  });
+  await page.getByRole('button', { name: 'Import records' }).click();
+  await expect(page.getByText(/Attach the original receipt/)).toBeVisible();
+  await page
+    .locator('#receipt')
+    .setInputFiles({ name: 'Receipt.txt', mimeType: 'text/plain', buffer: Buffer.from('My receipt') });
+  await expect(page.locator('#family')).toHaveValue(family);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole('button', { name: 'Import records' }).click();
+  const record = page.locator('details.record').filter({ hasText: family });
+  await record.locator('summary').click();
+  await expect(record).toContainText('unverified');
+  const files = await download(page);
+  expect(strFromU8(files['receipt.txt']!)).toBe('My receipt');
+  expect(strFromU8(files['license.txt']!)).toBe('Terms');
+  expect(files['Söhne Buch.woff2']).toBeTruthy();
+});
+
+test('reopen an offline kit and switch the saved specimen without requesting a second download', async ({
+  page,
+}) => {
+  await search(page, 'Instrument Serif');
+  await page.getByRole('button', { name: '400 Regular italic' }).click();
+  await page.getByRole('button', { name: 'Get web kit' }).click();
+  await page.locator('main').getByRole('link', { name: 'License library' }).click();
+  const saved = page.locator('details.record').filter({ hasText: 'Instrument Serif' }).first();
+  await saved.locator('summary').click();
+  await page.setViewportSize({ width: 320, height: 844 });
+  const requests: string[] = [];
+  page.on('request', (r) => {
+    if (r.method() === 'POST') requests.push(new URL(r.url()).pathname);
+  });
+  await saved.getByRole('link', { name: 'Try saved files' }).click();
+  await expect(page.getByRole('heading', { name: 'Instrument Serif' })).toBeVisible();
+  await expect(page.locator('#sample')).toBeEnabled();
+  await page.locator('#sample').fill('Title test');
+  const second = page.waitForResponse((r) => r.url().endsWith('/api/face'));
+  await page.getByLabel('Preview style and subset').selectOption('1');
+  expect(await (await second).body()).toEqual(await readFile('dist/assets/instrument-italic.woff2'));
+  await expect(page.locator('#sample')).toBeEnabled();
+  await expect(page.locator('#sample')).toHaveValue('Title test');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(requests).toEqual(['/api/website', '/api/face', '/api/face']);
+  const wait = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Website files' }).click();
+  const zip = unzipSync(await readFile(await (await wait).path()));
+  expect(Object.keys(zip)).toHaveLength(4);
+  expect(zip['manifest.json']).toBeUndefined();
+});
+
+test('library search and the pre-cart warning respect both the named owner and site', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto('/#library');
+  await page.getByRole('button', { name: 'Import license' }).click();
+  const orderId = 'OLD-' + browserName;
+  for (const [key, value] of Object.entries({
+    family: 'ABC Diatype',
+    styles: 'Bold',
+    licensee: 'Café Studio',
+    domain: 'cafe.example',
+    source: 'https://abcdinamo.com/typefaces/diatype',
+    orderId,
+  }))
+    await page.locator('#' + key).fill(value);
+  await page.locator('#bundle').setInputFiles({
+    name: 'Original.zip',
+    mimeType: 'application/zip',
+    buffer: Buffer.from(
+      zipSync({
+        'Invoice.txt': Buffer.from(orderId),
+        'Web License.txt': Buffer.from('Test license'),
+      }),
+    ),
+  });
+  await page.getByRole('button', { name: 'Import records' }).click();
+  const field = page.getByLabel('Search your library');
+  await expect(page.getByRole('button', { name: 'Import license' })).toBeVisible();
+  await field.fill('cafe ' + orderId + ' diatype');
+  await expect(page.locator('details.record')).toHaveCount(1);
+  await field.fill('unrelated project');
+  await expect(page.getByText('No matching records.')).toBeVisible();
+  await page.goto('/#font/dinamo%3Adiatype');
+  await page.locator('#licensee').fill('Café Studio');
+  await page.locator('#domain').fill('cafe.example');
+  const previous = page.getByText('Check your existing license first');
+  await expect(previous).toBeVisible();
+  await expect(page.locator('.notice').filter({ hasText: orderId })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'View in library' })).toHaveAttribute(
+    'href',
+    '#library/ABC%20Diatype',
+  );
+  const find = page.waitForResponse((r) => r.url().endsWith('/api/previous'));
+  await page.locator('#licensee').fill('Different client');
+  expect(await (await find).json()).toEqual([]);
+  await expect(previous).toHaveCount(0);
+});
+
+test('cart forms show duration or computer choices only where needed', async ({ page }) => {
+  await search(page, 'Recoleta Basic Regular');
+  await expect(page.getByRole('heading', { name: 'Recoleta', exact: true })).toBeVisible();
+  await expect(page.getByLabel('License duration')).toHaveValue('');
+  await page.getByLabel('License duration').selectOption('Annual');
+  await expect(page.getByLabel('Monthly pageviews')).toBeVisible();
+  await expect(page.getByLabel('Desktop computers')).toHaveCount(0);
+  await page.goto('/#font/foundry%3Ajtd%3Aoculi');
+  await expect(page.getByLabel('Monthly views')).toBeVisible();
+  const computers = page.getByLabel('Desktop computers');
+  await computers.fill('0');
+  expect(await computers.evaluate((n) => (n as HTMLInputElement).checkValidity())).toBe(true);
+  await expect(page.getByLabel('Monthly pageviews')).toHaveCount(0);
+  await expect(page.getByLabel('License duration')).toHaveCount(0);
 });

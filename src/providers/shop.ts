@@ -94,7 +94,7 @@ export async function catalog(
             _meta: {
               'io.modelcontextprotocol/protocolVersion': protocol,
               'io.modelcontextprotocol/clientCapabilities': {},
-              'io.modelcontextprotocol/clientInfo': { name: 'buyfont', version: '0.1.0' },
+              'io.modelcontextprotocol/clientInfo': { name: 'buyfont', version: '0.2.0' },
             },
             name,
             arguments: { catalog: { ...query, context: market } },

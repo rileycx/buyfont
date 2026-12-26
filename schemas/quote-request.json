@@ -46,6 +46,16 @@
           "exclusiveMinimum": 0,
           "maximum": 1000000000000
         },
+        "monthlyViews": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000000
+        },
+        "desktopComputers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+        },
         "employees": {
           "type": "integer",
           "exclusiveMinimum": 0,

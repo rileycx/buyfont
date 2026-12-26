@@ -232,3 +232,106 @@ test('narrow product names, collection and individual cut are kept distinct', as
   );
   assert.equal(productLink.safeParse('https://commercialtype.com/shared_carts/private').success, false);
 });
+
+test('new cart planners require the exact duration and treat bundled seats separately', async (t) => {
+  await isolated(t);
+  const input = {
+    styles: ['Regular'],
+    domain: 'example.org',
+    licensee: 'Example Studio',
+    monthlyPageviews: 40000,
+    monthlyVisitors: 22000,
+    role: 'self' as const,
+  };
+  const latin = { ...input, font: 'fontdue:latin:recoleta', styles: ['Basic Regular'] };
+  assert.deepEqual(
+    (await requestFont(latin)).questions?.map((q) => [q.field, q.choices]),
+    [['licenseTerm', ['Annual']]],
+  );
+  assert.equal(
+    (await requestFont({ ...latin, licenseTerm: 'Perpetual', prepareCart: true })).status,
+    'manual_review',
+  );
+  assert.equal((await requestFont({ ...latin, licenseTerm: 'annual' })).status, 'ready_to_prepare');
+  const identity = await requestFont({ ...input, font: 'fontdue:identity:allrounder-grotesk' });
+  assert.deepEqual(identity.questions?.at(-1)?.choices, ['1 year', '3 years', '5 years', 'Perpetual']);
+  const bundled = { ...input, font: 'foundry:jtd:oculi', styles: ['Display Regular'] };
+  assert.deepEqual(
+    (await requestFont(bundled)).questions?.map((q) => q.field),
+    ['monthlyViews', 'desktopComputers'],
+  );
+  assert.equal(
+    (await requestFont({ ...bundled, monthlyViews: 30000, desktopComputers: 0 })).status,
+    'ready_to_prepare',
+  );
+  assert.equal(
+    (await requestFont({ ...input, font: 'fontdue:jockey:marie', employees: 251 })).status,
+    'manual_review',
+  );
+  assert.equal(
+    (await requestFont({ ...input, font: 'fontdue:nord:stockinette', licenseTerm: 'Annual' })).status,
+    'manual_review',
+  );
+  assert.equal(splitStyle('Recoleta Basic Regular', directory)?.style, 'Basic Regular');
+  assert.equal(
+    (await fromUrl('https://www.latinotype.com/typefaces/corporative-soft-complete')).family,
+    'Corporative Soft',
+  );
+  assert.equal((await fromUrl('https://jtdtype.com/typeface/Oculi')).id, 'foundry:jtd:oculi');
+});
+test('tiers are seller-specific even when two shops count the same usage', () => {
+  const caps = ['25.000 page views per month', '100.000 page views per month'];
+  assert.equal(storeTier('latin', caps, 25000)?.count, 25000);
+  assert.equal(storeTier('latin', caps, 25001)?.count, 100000);
+  assert.equal(storeTier('latin', ['1.500.000 page views per month'], 1222000)?.count, 1500000);
+  assert.equal(storeTier('identity', caps, 24000), undefined);
+  assert.equal(storeTier('identity', ['1.500.000 pageviews / month'], 1200000)?.count, 1500000);
+  assert.equal(storeTier('jtd', ['Up To 1,000,000 Monthly Views'], 720000)?.count, 1000000);
+  assert.equal(storeTier('jtd-computers', ['Up To 5 Computers', 'Up To 20 Computers'], 0)?.count, 5);
+  assert.equal(storeTier('jtd-computers', ['Up To 5 Computers'], 6), undefined);
+  assert.equal(storeTier('jockey', ['Company Size: up to 25 people'], 15)?.count, 25);
+  assert.equal(
+    storeTier('nord', ['50k pageviews per month', '10M pageviews per month'], 52000)?.count,
+    10000000,
+  );
+});
+
+test('commercial plans surface earlier records only for matching license owner and domain', async (t) => {
+  await isolated(t);
+  const { importProof } = await import('../src/import.js');
+  const input = {
+    family: 'ABC Diatype',
+    styles: ['Bold'],
+    licensee: 'Taylor Studio',
+    domain: 'studio.example',
+    source: 'https://abcdinamo.com/typefaces/diatype',
+    orderId: 'EX-909',
+  };
+  await importProof(input, {
+    'license.txt': Buffer.from('Private test license'),
+    'receipt.txt': Buffer.from('Private receipt test'),
+  });
+  const request = {
+    font: 'dinamo:diatype',
+    styles: ['Bold'],
+    licensee: 'Taylor Studio',
+    domain: 'studio.example',
+  };
+  const match = await requestFont(request, false);
+  assert.equal(match.status, 'needs_info');
+  assert.equal(match.previous?.[0]?.orderId, 'EX-909');
+  assert.equal(match.previous?.[0]?.kind, 'imported');
+  assert.doesNotMatch(JSON.stringify(match), /Private test license|Private receipt test/);
+  assert.equal(
+    (await requestFont({ ...request, licensee: 'Different Studio' }, false)).previous,
+    undefined,
+  );
+  assert.equal(
+    (await requestFont({ ...request, domain: 'another.example' }, false)).previous,
+    undefined,
+  );
+  assert.equal(
+    (await requestFont({ ...request, font: 'foundry:klim:soehne' }, false)).previous,
+    undefined,
+  );
+});

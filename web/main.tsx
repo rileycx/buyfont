@@ -1,3 +1,4 @@
+import { parseHint } from '../src/hints.js';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Identify } from './identify.js';
@@ -5,6 +6,7 @@ import { Home } from './home.js';
 import { Library } from './library.js';
 import { Agents } from './agents.js';
 import { ReviewPage } from './review.js';
+import { Website } from './kit.js';
 import { FontPage } from './font.js';
 import { api, Back, ErrorBox, errorMessage, Icon, type Result, Wait } from './common.js';
 
@@ -49,14 +51,17 @@ function App() {
       window.removeEventListener('keydown', key);
     };
   }, []);
+  const library = path === 'library' || path.startsWith('library/');
+  const web = path.startsWith('web/');
   const review = path.startsWith('review/');
-  const detail = path.startsWith('font/');
+  const hint = path.startsWith('pick/') ? parseHint(path.slice(5)) : undefined;
+  const detail = path.startsWith('font/') || !!hint;
   const links = [
     ['', 'Find a font'],
     ['library', 'License library'],
     ['agents', 'Agent setup'],
   ];
-  let query = path.slice(5);
+  let query = path.slice(library ? 8 : 5);
   try {
     query = decodeURIComponent(query);
   } catch {
@@ -90,7 +95,11 @@ function App() {
                   href={'#' + dest}
                   key={dest}
                   onClick={() => toggle(false)}
-                  aria-current={dest === path || (detail && dest === '') ? 'page' : undefined}
+                  aria-current={
+                    dest === path || (detail && dest === '') || (library && dest === 'library')
+                      ? 'page'
+                      : undefined
+                  }
                 >
                   {title}
                 </a>
@@ -101,7 +110,7 @@ function App() {
             </nav>
           </>
         ) : reviewOnly ? (
-          <span class="hint">Private order review</span>
+          <span class="hint">{web ? 'Open web kit' : 'Private order review'}</span>
         ) : (
           <a class="back" href="/">
             Back to search
@@ -109,18 +118,20 @@ function App() {
         )}
       </header>
       <main class="frame" tabIndex={-1}>
-        {review ? (
+        {web ? (
+          <Website id={path.slice(4)} key={path} />
+        ) : review ? (
           <ReviewPage id={path.slice(7)} key={path} />
         ) : path === 'identify' ? (
           <Identify />
-        ) : path === 'library' ? (
-          <Library />
+        ) : library ? (
+          <Library key={path} initial={query} />
         ) : path === 'agents' ? (
           <Agents />
         ) : path === 'demo' ? (
           <Demo />
         ) : detail ? (
-          <FontPage key={path} go={go} id={query} />
+          <FontPage key={path} go={go} id={hint?.family ?? query} hint={hint} />
         ) : (
           <Home go={go} />
         )}

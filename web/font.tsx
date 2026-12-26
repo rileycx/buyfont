@@ -22,6 +22,7 @@ import { Preview, type Specimen } from './preview.js';
 import { ProjectPicker } from './projects.js';
 import { Search } from './home.js';
 import { OpenStyles, SellerStyles } from './styles.js';
+import type { TypeHint } from '../src/hints.js';
 import type { Font, Request, Details as Project } from '../src/types.js';
 
 function matchesLabel(f: Font) {
@@ -94,10 +95,77 @@ function fromForm(data: FormData, original: Request): Request {
   if (data.has('domain')) params.domain = text('domain') || undefined;
   if (data.has('employees')) params.employees = Number(text('employees'));
   if (data.has('monthlyVisitors')) params.monthlyVisitors = Number(text('monthlyVisitors'));
+  if (data.has('monthlyViews')) params.monthlyViews = Number(text('monthlyViews'));
+  if (data.has('desktopComputers')) params.desktopComputers = Number(text('desktopComputers'));
+  if (data.has('licenseTerm')) params.licenseTerm = text('licenseTerm');
   if (data.has('monthlyPageviews')) params.monthlyPageviews = Number(text('monthlyPageviews'));
   if (data.has('enterprise')) params.enterprise = text('enterprise') === 'yes';
   if (data.has('role')) params.role = text('role') === 'client' ? 'client' : 'self';
   return params;
+}
+
+function LicenseOwner({ font, values }: { font: Font; values: Project }) {
+  const [licensee, owner] = useState(values.licensee ?? '');
+  const [domain, site] = useState(values.domain ?? '');
+  const [records, setRecords] = useState<Result['previous']>();
+  useEffect(() => {
+    setRecords(undefined);
+    if (!licensee.trim() || !domain.includes('.')) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      void api<Result['previous']>('previous', { family: font.family, licensee, domain })
+        .then((r) => {
+          if (active) setRecords(r);
+        })
+        .catch(() => {});
+    }, 350);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [font.family, licensee, domain]);
+  return (
+    <>
+      <div class="pair">
+        <Field
+          name="licensee"
+          prompt="License owner"
+          value={values.licensee}
+          onValue={owner}
+          placeholder="Company or legal name"
+        />
+        <Field
+          name="domain"
+          prompt="Website"
+          value={values.domain}
+          onValue={site}
+          placeholder="example.com"
+        />
+      </div>
+      {records?.length ? (
+        <div class="notice" role="status">
+          <strong>Check your existing license first</strong>
+          <p>
+            This owner and website have saved records for {font.family}. Check each original license
+            before buying again.
+          </p>
+          {records.map((record, i) => (
+            <p key={i}>
+              {record.orderId} · {record.styles.join(', ')}
+            </p>
+          ))}
+          <a
+            class="inline-link"
+            href={'#library/' + encodeURIComponent(font.family)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View in library <Icon name="arrow-up-right" />
+          </a>
+        </div>
+      ) : null}
+    </>
+  );
 }
 
 function Details({
@@ -116,7 +184,7 @@ function Details({
     r = project ?? plan.request;
   const open = font.source === 'open';
   const dinamo = font.source === 'dinamo';
-  const fontdue = font.id.startsWith('fontdue:');
+  const fontdue = cartProvider(font) === 'fontdue';
   const cart = !!cartProvider(font);
   const direct = font.source === 'direct';
   const shop = font.source === 'shop';
@@ -146,17 +214,7 @@ function Details({
       ) : null}
       {!open ? <ProjectPicker onChange={pick} /> : null}
       <div class="project-values" key={JSON.stringify(project ?? {})}>
-        {!open ? (
-          <div class="pair">
-            <Field
-              name="licensee"
-              prompt="License owner"
-              value={r.licensee}
-              placeholder="Company or legal name"
-            />
-            <Field name="domain" prompt="Website" value={r.domain} placeholder="example.com" />
-          </div>
-        ) : null}
+        {!open ? <LicenseOwner font={font} values={r} /> : null}
         {dinamo || fontdue ? (
           <fieldset>
             <legend>Who are you buying for?</legend>
@@ -248,6 +306,48 @@ function Details({
           />
         ) : null}
       </div>
+      {font.metric === 'monthlyViews' ? (
+        <Field
+          name="monthlyViews"
+          type="number"
+          prompt="Monthly views"
+          value={plan.request.monthlyViews?.toString()}
+          help="Use the seller’s definition of monthly views for the site."
+        />
+      ) : null}
+      {font.hasDesktopTier ? (
+        <Field
+          name="desktopComputers"
+          type="number"
+          min={0}
+          prompt="Desktop computers"
+          value={plan.request.desktopComputers?.toString()}
+          help="This license bundles desktop and web. Enter 0 if you won’t install desktop fonts."
+        />
+      ) : null}
+      {font.durationChoices ? (
+        <Field name="licenseTerm" prompt="License duration">
+          <select
+            id="licenseTerm"
+            name="licenseTerm"
+            required
+            defaultValue={plan.request.licenseTerm ?? ''}
+          >
+            <option value="">Choose a term</option>
+            {font.durationChoices.map((d) => (
+              <option value={d} key={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
+      {fontdue ? (
+        <p class="hint">
+          Anyone with the cart link can see the selected fonts and license options. Confirm the owner
+          and final total at checkout.
+        </p>
+      ) : null}
       {dinamo ? (
         <p class="hint">
           Dinamo receives the company tier and the client name for client orders. Anyone with the bag
@@ -340,7 +440,7 @@ function Handoff({ plan, task }: { plan: Result; task: string }) {
     </div>
   );
 }
-function Install({ family }: { family: string }) {
+export function Install({ family }: { family: string }) {
   const snippet = `<link rel="stylesheet" href="/fonts/fonts.css">`;
   const css = 'font-family: ' + JSON.stringify(family) + ', sans-serif;';
   return (
@@ -361,7 +461,7 @@ function Install({ family }: { family: string }) {
     </div>
   );
 }
-export function FontPage({ id, go }: { id: string; go: Go }) {
+export function FontPage({ id, go, hint }: { id: string; go: Go; hint?: TypeHint }) {
   const [plan, setPlan] = useState<Result>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -375,6 +475,10 @@ export function FontPage({ id, go }: { id: string; go: Go }) {
       if (value.reviewId) {
         go('review/' + value.reviewId);
         return;
+      }
+      if (!buy && hint && value.status === 'open_license') {
+        const exact = String(hint.weight) + (hint.style === 'normal' ? '' : ' ' + hint.style);
+        value.request.styles = value.options?.styles.includes(exact) ? [exact] : [];
       }
       setPlan(value);
       setEdit(false);
@@ -416,6 +520,12 @@ export function FontPage({ id, go }: { id: string; go: Go }) {
             {font.seller} · {open ? font.license : 'Web license'}
           </p>
           <h1>{font.family}</h1>
+          {hint && !kit ? (
+            <p class="notice">
+              The page specifies {hint.family}, weight {hint.weight}, {hint.style}. Confirm the exact
+              family and style. CSS can name a fallback.
+            </p>
+          ) : null}
           <p class="sub" role="status">
             {busy ? 'Checking the seller’s current options…' : plan.message}
           </p>

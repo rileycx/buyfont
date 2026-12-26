@@ -1797,3 +1797,51 @@ fieldset {
   accent-color: var(--ink);
   flex-shrink: 0;
 }
+
+.website .sub {
+  margin-block: 0.85rem 1.5rem;
+}
+.website > .actions {
+  margin-bottom: 2rem;
+}
+.website .try-type {
+  border: 0;
+  padding: 0;
+  margin-top: 0;
+}
+
+.picker-help {
+  margin: 1.2rem 0;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--fine);
+  border-radius: 14px;
+}
+.picker-help summary {
+  font-weight: 530;
+}
+.picker-help ol {
+  padding-left: 1.3rem;
+  list-style: decimal;
+}
+.picker-help p,
+.picker-help li {
+  margin-top: 0.85rem;
+  font-size: 0.91rem;
+  line-height: 1.55;
+  color: var(--quiet);
+}
+.picker-help a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.library-search {
+  margin-block: 1.75rem;
+}
+.notice > p {
+  margin-top: 0.42rem;
+}
+.notice > .inline-link {
+  margin-top: 0.68rem;
+}

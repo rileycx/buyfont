@@ -30,10 +30,12 @@ export function Preview({
   id,
   specimen,
   range,
+  storedIndex,
 }: {
   id: string;
   specimen: Specimen;
   range?: [number, number];
+  storedIndex?: number;
 }) {
   const { style, subset } = specimen;
   const field = useRef<HTMLTextAreaElement>(null);
@@ -47,7 +49,11 @@ export function Preview({
     let face: FontFace | undefined;
     setStatus('pending');
     const change = async () => {
-      const data = await (await post('preview', { id, style, subset }, abort.signal)).arrayBuffer();
+      const response =
+        storedIndex === undefined
+          ? await post('preview', { id, style, subset }, abort.signal)
+          : await post('face', { id, index: storedIndex }, abort.signal);
+      const data = await response.arrayBuffer();
       const name = 'BuyfontPreview' + ++index;
       // A static face already contains its slant and weight. Do not synthesize either in the browser.
       face = await new FontFace(name, data, variable ? { weight: range!.join(' ') } : {}).load();
@@ -66,7 +72,7 @@ export function Preview({
       abort.abort();
       if (face) document.fonts.delete(face);
     };
-  }, [id, style, subset]);
+  }, [id, style, subset, storedIndex]);
   return (
     <section class="try-type" aria-label="Type preview">
       <div class="line">

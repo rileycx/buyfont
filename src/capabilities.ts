@@ -4,7 +4,7 @@ import type { Font } from './types.js';
 export function cartProvider(font: Font) {
   if (font.source === 'dinamo') return 'dinamo';
   if (font.source !== 'foundry') return;
-  if (font.id.startsWith('fontdue:')) return 'fontdue';
+  if (font.id.startsWith('fontdue:') || font.id.startsWith('foundry:jtd:')) return 'fontdue';
   if (font.id.startsWith('foundry:grilli:')) return 'grilli';
   if (font.id.startsWith('foundry:klim:')) return 'klim';
   if (font.id.startsWith('foundry:commercial:')) return 'commercial';

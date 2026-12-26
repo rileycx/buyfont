@@ -35,6 +35,8 @@ export const scopeSchema = z.strictObject({
   use: z.literal('web'),
   monthlyPageviews: z.number().int().positive().max(1e12).optional(),
   monthlyVisitors: z.number().int().positive().max(1e12).optional(),
+  monthlyViews: z.number().int().positive().max(1e12).optional(),
+  desktopComputers: z.number().int().min(0).max(1e12).optional(),
   employees: z.number().int().positive().max(1e12).optional(),
 });
 export type Scope = z.output<typeof scopeSchema>;

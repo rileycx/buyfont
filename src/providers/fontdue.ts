@@ -7,6 +7,30 @@ export function storeTier(key: string, labels: string[], need: number) {
   return labels
     .flatMap((label) => {
       let count: number | undefined;
+      if (key === 'jockey') {
+        const cap = label.match(/^Company Size: up to ([1-9]\d*) people$/);
+        if (cap) count = Number(cap[1]);
+      }
+      if (key === 'latin' || key === 'identity') {
+        const match = label.match(
+          key === 'latin'
+            ? /^([1-9]\d{0,2}(?:\.\d{3})+) page views per month$/
+            : /^([1-9]\d{0,2}(?:\.\d{3})+) pageviews \/ month$/,
+        );
+        if (match) count = Number(match[1]!.replaceAll('.', ''));
+      }
+      if (key === 'nord') {
+        const cap = label.match(/^([1-9]\d*)(k|M) pageviews per month$/);
+        if (cap) count = Number(cap[1]) * (cap[2] === 'k' ? 1000 : 1_000_000);
+      }
+      if (key === 'jtd') {
+        const cap = label.match(/^Up To ([1-9]\d{0,2}(?:,\d{3})+) Monthly Views$/);
+        if (cap) count = Number(cap[1]!.replaceAll(',', ''));
+      }
+      if (key === 'jtd-computers') {
+        const cap = label.match(/^Up To ([1-9]\d*) Computers$/);
+        if (cap) count = Number(cap[1]);
+      }
       if (key === 'mass') {
         const range = label.match(/^(\d+)[–-](\d+) people$/);
         if (range && Number(range[1]) <= need) count = Number(range[2]);
@@ -46,7 +70,7 @@ async function openPage(page: Page, font: Font) {
     'Check the redirected product page.',
   );
   const reject = page
-    .getByRole('button', { name: 'Reject All', exact: true })
+    .getByRole('button', { name: /^(Reject All|Necessary only)$/i })
     .filter({ visible: true })
     .first();
   await page.addLocatorHandler(reject, () => reject.click(), { noWaitAfter: true, times: 1 });
@@ -90,7 +114,10 @@ async function choicesOf(dialog: Locator, font: Font) {
     }),
   );
   const valid = names.map((name) =>
-    normalize(name).startsWith(normalize(font.family) + ' ') ? name : '',
+    normalize(name).startsWith(normalize(font.family) + ' ') &&
+    !/\b(?:demo|trial|sample|free test)\b/i.test(name)
+      ? name
+      : '',
   );
   ensure(valid.some(Boolean), 'Confirm the exact family at the seller.');
   return { buttons, names: valid };
@@ -121,14 +148,38 @@ export async function planFontdue(request: Purchase, font: Font): Promise<Plan> 
     employees: 'Total company size',
     monthlyPageviews: 'Monthly pageviews',
     monthlyVisitors: 'Monthly visitors',
+    monthlyViews: 'Monthly views as defined by the seller',
   };
-  const questions = (['styles', 'licensee', 'domain', 'role', config.metric] as const)
+  if (config.key === 'jockey' && Number(request.employees) > 250)
+    return { ...base, message: 'Ask Typejockeys for a quote above 250 staff.' };
+  const duration = config.durationChoices?.find((d) => same(d, request.licenseTerm ?? ''));
+  if (request.licenseTerm && !duration)
+    return {
+      ...base,
+      message:
+        'This term is not available through the cart. Confirm the requested duration directly with the foundry.',
+    };
+  const questions: NonNullable<Plan['questions']> = (
+    ['styles', 'licensee', 'domain', 'role', config.metric] as const
+  )
     .filter((k) => !request[k])
     .map((field) => ({
       field,
       prompt: fields[field],
       ...(field === 'role' ? { choices: ['self', 'client'] } : {}),
     }));
+  if (config.durationChoices && !duration)
+    questions.push({
+      field: 'licenseTerm',
+      prompt: 'License duration',
+      choices: config.durationChoices,
+    });
+  if (config.hasDesktopTier && request.desktopComputers === undefined)
+    questions.push({
+      field: 'desktopComputers',
+      prompt:
+        'Number of desktop computers in the bundle. Enter zero if no desktop installation is planned.',
+    });
   if (questions.length)
     return {
       ...base,
@@ -157,24 +208,46 @@ export async function planFontdue(request: Purchase, font: Font): Promise<Plan> 
     const selected = licenses.filter({ has: page.getByText(config.license, { exact: true }) });
     if ((await selected.getAttribute('aria-pressed')) !== 'true')
       await selected.getByText(config.license, { exact: true }).click();
-    const volume = selected.locator('select');
+    // Bind each pricing dimension independently and verify every one again in the cart.
+    const dimensions = new Map<string, string>();
+    async function select(label: string, target: string | { key: string; amount: number }) {
+      const field = selected.locator(`select[aria-label="${label}"]`);
+      ensure((await field.count()) === 1, 'The store changed its pricing metric.');
+      const options = await field.locator('option').allTextContents();
+      const choice =
+        typeof target === 'string' ? target : storeTier(target.key, options, target.amount)?.label;
+      ensure(
+        choice && options.filter((o) => o === choice).length === 1,
+        'No confirmed tier covers this usage. Ask the foundry for a quote.',
+      );
+      await field.selectOption({ label: choice });
+      dimensions.set(label, choice);
+    }
+    await select(config.variable, { key: config.key, amount: request[config.metric]! });
+    if (config.key === 'latin') {
+      const shown = selected.locator('..').locator('.store-modal__license-selection__description');
+      ensure(
+        duration === 'Annual' && (await shown.innerText()).trim() === 'License: Annual',
+        'The web term changed. Confirm renewal at the seller.',
+      );
+    }
+    if (config.key === 'identity') {
+      await select('License Duration', duration!);
+      await select('Domain', '1 Domain');
+    }
+    if (config.key === 'nord') await select('Domain', '1 domain');
+    if (config.hasDesktopTier)
+      await select('Desktop License', { key: 'jtd-computers', amount: request.desktopComputers! });
     ensure(
-      (await volume.getAttribute('aria-label')) === config.variable,
-      'The store changed its pricing metric.',
+      (await selected.locator('select').count()) === dimensions.size,
+      'Extra license options require manual review.',
     );
-    const tier = storeTier(
-      config.key,
-      await volume.locator('option').allTextContents(),
-      request[config.metric]!,
-    );
-    ensure(tier, 'No confirmed tier covers this usage. Ask the foundry for a quote.');
-    await volume.selectOption({ label: tier.label });
     for (const other of await licenses.all()) {
       if ((await other.getAttribute('aria-pressed')) !== 'true') continue;
       const label = (await other.innerText()).split('\n')[0]!;
       if (label === config.license) continue;
       ensure(
-        ['Desktop', 'Standard'].includes(label),
+        ['Desktop', 'Desktop License', 'Standard'].includes(label),
         'An unrecognized license is preselected. Check with the seller.',
       );
       await other.getByText(label, { exact: true }).click();
@@ -243,13 +316,17 @@ export async function planFontdue(request: Purchase, font: Font): Promise<Plan> 
             'Remove ' + config.license + ' license',
         'An additional or different license appeared in the cart.',
       );
-      const field = license.locator('select');
       ensure(
-        (await field.getAttribute('aria-label')) === config.variable &&
-          (await field.evaluate((n) => (n as HTMLSelectElement).selectedOptions[0]?.text)) ===
-            tier.label,
-        'The cart tier no longer matches the request.',
+        (await license.locator('select').count()) === dimensions.size,
+        'Cart options changed. Check the seller’s terms.',
       );
+      for (const [label, choice] of dimensions) {
+        const field = license.locator(`select[aria-label="${label}"]`);
+        ensure(
+          (await field.evaluate((n) => (n as HTMLSelectElement).selectedOptions[0]?.text)) === choice,
+          'The cart tier no longer matches the request.',
+        );
+      }
     }
     const subtotal = (
       await dialog.locator('[data-line="subtotal"] .price[data-loading="false"]').innerText()
@@ -276,7 +353,11 @@ export async function planFontdue(request: Purchase, font: Font): Promise<Plan> 
       message: 'Shareable cart prepared. Recheck currency, license owner and final tax at the seller.',
       offer: {
         lines,
-        coverage: config.license + ' · ' + tier.label,
+        coverage: [
+          config.license,
+          ...dimensions.values(),
+          ...(config.key === 'latin' ? ['Annual'] : []),
+        ].join(' · '),
         checkedAt: today(),
         tax: 'at_checkout',
         displaySubtotal: subtotal,

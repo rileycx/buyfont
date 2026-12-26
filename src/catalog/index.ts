@@ -309,7 +309,7 @@ export async function fromUrl(value: string, expected?: string, extra: Font[] = 
 const weight =
   /^(?:(?:extra |ultra |semi |demi )?(?:thin|hairline|extra ?light|light|regular|normal|medium|semi ?bold|demi ?bold|bold|extra ?bold|black|heavy|[1-9]\d{0,2}|1000)(?: italic)?|variable(?: italic)?|italic|[1-9]00i)$/i;
 const sellerStyle =
-  /^(?:(?:standard|condensed|compressed|expanded|extended|mono|display|text|headline|narrow|fine|wide) )?(?:hairline|thin|ultra light|extra light|light|book|regular|roman|medium|semibold|semi bold|bold|extra bold|ultra bold|black|heavy|super|ultra|variable|collection|complete family|full family|family)(?: italic| oblique)?$|^(?:(?:extraleicht|leicht|buch|kräftig|halbfett|dreiviertelfett|fett|extrafett)(?: kursiv)?|italic|oblique)$/i;
+  /^(?:(?:standard|basic|alt|condensed|compressed|expanded|extended|mono|display|text|headline|narrow|fine|wide) )?(?:hairline|thin|ultra light|extra light|light|book|regular|roman|medium|semibold|semi bold|bold|extra bold|ultra bold|black|heavy|super|ultra|variable|collection|complete family|full family|family)(?: italic| oblique)?$|^(?:(?:extraleicht|leicht|buch|kräftig|halbfett|dreiviertelfett|fett|extrafett)(?: kursiv)?|italic|oblique)$/i;
 export function splitStyle(value: string, catalog: Font[]) {
   if (catalog.some((f) => exact(f, value))) return;
   const words = value.trim().split(/\s+/);

@@ -16,6 +16,11 @@ npm run test:ui
 
 `npm ci` builds the distribution. Rebuild with `npm run build` after changing source. To run one browser, use `npm run test:ui -- --project chromium`. The default test suites use fixtures, temporary libraries and simulated orders. CI has no seller credentials.
 
+## Test the downloads
+
+- `npm run build` creates the [Chrome extension](docs/picker.md) in `dist/extension/` and `dist/buyfont-chrome.zip`. The browser tests inspect the shipped permissions. For popup interaction only, a temporary copy can access the local fixture page because a scripted click doesn’t grant Chrome’s `activeTab` access.
+- `npm run bundle:mcpb` builds an unsigned [desktop bundle](docs/agents.md#desktop-bundle) in `artifacts/`. The build installs production dependencies in a temporary directory, unpacks the result, checks the tool list and opens a simulated review through an MCP client. No seller account is involved.
+
 ## Add a listing
 
 1. Confirm the official public product URL, seller name, exact family, subfamilies and aliases. Find the seller’s licensing guidance. Never include a private link or copied commercial font file.

@@ -47,11 +47,13 @@ const help = `Buyfont · web font licensing
   buyfont status ID                 Check approval or reconcile an order
   buyfont claim ID CURRENT.json     Consume approval for matching terms once
   buyfont record ID ORDER.json      Record a confirmed external order
+  buyfont import INFO.json --bundle DELIVERY.zip [--receipt FILE] [--license FILE]
   buyfont import INFO.json --receipt FILE --license FILE [--file FONT.woff2]
 
 Pass a name, result ID or public product URL. Use "buyfont buy NAME" for reserved command names.
 Options include --licensee, --domain, --styles, --subsets, --pageviews, --visitors, --employees,
 --role self|client, --standard or --enterprise, --seller URL, --profile, --use,
+--term (when a shop offers duration choices), --views and --computers (JTD bundle),
 --port, --open, --prepare, --json and --help. Preparing a seller cart may share client details.
 A paid transaction always requires buyer review. External shops can require a handoff.`;
 
@@ -116,6 +118,9 @@ async function run() {
       role: str,
       use: str,
       profile: str,
+      term: str,
+      views: str,
+      computers: str,
       pageviews: str,
       visitors: str,
       employees: str,
@@ -125,6 +130,7 @@ async function run() {
       out: str,
       port: str,
       seller: str,
+      bundle: str,
       receipt: str,
       license: str,
       file: { type: 'string', multiple: true },
@@ -135,7 +141,7 @@ async function run() {
     return;
   }
   if (v.version) {
-    console.log('0.1.0');
+    console.log('0.2.0');
     return;
   }
   const [cmd, arg, third] = pos;
@@ -257,9 +263,18 @@ async function run() {
     return;
   }
   if (cmd === 'import') {
-    ensure(v.receipt && v.license, 'Pass --receipt and --license with your documents.');
+    ensure(
+      v.bundle || (v.receipt && v.license),
+      'Pass --bundle or both --receipt and --license with your documents.',
+    );
     const files: Files = {};
+    if (v.bundle) {
+      ensure(/\.zip$/i.test(v.bundle), 'Use a .zip file with --bundle.');
+      files['delivery.zip'] = await readAttachment(v.bundle);
+    }
     for (const [key, file] of Object.entries({ receipt: v.receipt, license: v.license })) {
+      if (!file) continue;
+      ensure(/\.(?:pdf|txt)$/i.test(file), 'Use a PDF or text file for each document.');
       files[key + extname(file).toLowerCase()] = await readAttachment(file);
     }
     for (const file of v.file ?? []) {
@@ -318,6 +333,9 @@ async function run() {
           subsets: split(v.subsets),
           profile: v.profile,
           use: v.use,
+          licenseTerm: v.term,
+          monthlyViews: n(v.views),
+          desktopComputers: n(v.computers),
           sellerUrl: v.seller,
           prepareCart: v.prepare,
           ...props,

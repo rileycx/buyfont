@@ -38,16 +38,19 @@ buyfont check "ABC Diatype" --profile studio
 
 The first command creates or replaces the entire named profile. The next two list names and read one project. Override individual facts on a purchase command. Use the actual end client’s legal name when purchasing on behalf of a client. Never infer usage from a different metric.
 
-| Flag                             | Meaning                                                    |
-| -------------------------------- | ---------------------------------------------------------- |
-| `--licensee`                     | Legal entity or person that should hold the license        |
-| `--domain`                       | One website hostname, without a path                       |
-| `--role self` or `--role client` | Whether the buyer is the owner or acts for a client        |
-| `--employees`                    | Staff count under this seller’s definition                 |
-| `--pageviews`                    | Monthly page loads                                         |
-| `--visitors`                     | Monthly visitors under the seller’s counting method        |
-| `--standard` or `--enterprise`   | Confirmed Dinamo eligibility. See [coverage](coverage.md). |
-| `--use`                          | Defaults to `web`. Other uses can require manual review.   |
+| Flag                             | Meaning                                                                                                                                        |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--licensee`                     | Legal entity or person that should hold the license                                                                                            |
+| `--domain`                       | One website hostname, without a path                                                                                                           |
+| `--role self` or `--role client` | Whether the buyer is the owner or acts for a client                                                                                            |
+| `--employees`                    | Staff count under this seller’s definition                                                                                                     |
+| `--pageviews`                    | Monthly page loads                                                                                                                             |
+| `--visitors`                     | Monthly visitors under the seller’s counting method                                                                                            |
+| `--standard` or `--enterprise`   | Confirmed Dinamo eligibility. See [coverage](coverage.md).                                                                                     |
+| `--term`                         | Seller’s license duration. Use `Annual` for the tested Latinotype cart. Identity Letters offers `1 year`, `3 years`, `5 years` or `Perpetual`. |
+| `--views`                        | Monthly views under JTD’s definition. Confirm these separately from visitors or pageviews.                                                     |
+| `--computers`                    | Computers in JTD’s bundled offer. Enter 0 for confirmed web-only use. The smallest available desktop tier is still included.                   |
+| `--use`                          | Defaults to `web`. Other uses can require manual review.                                                                                       |
 
 ## Prepare a commercial checkout
 
@@ -57,6 +60,9 @@ buyfont "ABC Diatype Regular" --profile studio --prepare --json
 buyfont "Söhne" --styles "Buch,Fett" --profile studio --prepare
 buyfont "Druk Wide Super" --profile studio --prepare
 buyfont "Neue Helvetica Pro 55 Roman" --profile studio
+buyfont "Recoleta Basic Regular" --term Annual --profile studio --prepare
+buyfont "Allrounder Grotesk Regular" --term "3 years" --profile studio --prepare
+buyfont "Oculi Display Regular" --views 72000 --computers 7 --profile studio --prepare
 ```
 
 Run `buyfont install-browser` before reading styles or preparing a cart at a browser-based shop. The first command can tell you what is missing. `--prepare` authorizes an anonymous cart or a quote from your connected seller. This may send the client’s name, pricing tier or requested license details to that seller. The MyFonts lookup selects a variant directly. Follow the [seller-specific notes](coverage.md) before opening a checkout.
@@ -76,11 +82,19 @@ buyfont export KIT_ID --out ./private-copy
 
 The local app, demo, direct order and review commands keep the server alive while the buyer reviews the order. Use Ctrl+C to stop. A later `review REVIEW_ID` can reopen an existing decision. An expired or consumed approval cannot be reused. For an agent-assisted order, follow the [claim, record and collect procedure](../skills/buy-font/references/cli.md).
 
+## Import a purchase
+
 To file an earlier order, keep the private details in a JSON file matching [this example](../examples/import.json) and use the original documents.
 
 ```sh
+buyfont import ./details.json --bundle ./seller.zip
+buyfont import ./details.json --bundle ./webfonts.zip --receipt ./invoice.pdf
 buyfont import ./details.json --receipt ./invoice.pdf --license ./license.txt \
   --file ./Regular.woff2 --file ./Bold.woff2
 ```
+
+A single ZIP can include webfonts and the original proof. Buyfont looks for a clearly named receipt or invoice and a license, licence or EULA in PDF or plain text. Attach any missing or ambiguous document separately. Explicit documents take precedence. The app keeps the selected files, the original archive’s SHA-256 checksum and an index of their paths in `delivery.json`. Keep the original archive.
+
+Use one ZIP and up to 32 attachments, each under 16 MB. The app accepts 28 MB of uploads at once. The CLI and inbox allow 58 MB total. A ZIP may have up to 512 entries. Selected files must fit within 58 MB after expansion. Duplicate filenames, protected archives and unsupported files may require individual uploads. Installer scripts, nested archives, OTF and TTF files stay out of the library.
 
 Imports are unverified records. Keep the vendor’s untouched originals. Use `BUYFONT_HOME` to select a different private library directory. Ensure your terminal, agent and app use the same location. Avoid shared or publicly synced directories.

@@ -78,6 +78,24 @@
         "other"
       ]
     },
+    "licenseTerm": {
+      "description": "Exact seller duration from the offered choices. Never assume annual or perpetual rights.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "monthlyViews": {
+      "description": "Seller-defined monthly views for a bundled license. Do not infer from visitors or pageviews.",
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 1000000000000
+    },
+    "desktopComputers": {
+      "description": "Computers on which the buyer will install desktop fonts, for a required bundle. Use zero only if confirmed.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
     "profile": {
       "description": "Optional saved project name on this computer. Explicit facts override saved ones.",
       "type": "string",

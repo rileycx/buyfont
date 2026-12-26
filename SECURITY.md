@@ -4,7 +4,7 @@ Buyfont is designed for a single buyer on a trusted computer. Use a dedicated pr
 
 ## Who authorizes payment
 
-The buyer decides on the local review page. The MCP server has no approval tool. With URL elicitation, opening the URL and granting purchase approval are separate actions. Reviews expire within 15 minutes, and the decision applies to the exact quoted terms.
+The buyer decides on the local review page. For an order using a separate checkout tool, the buyer can withdraw approval up to the moment the agent claims it. After that point, check with the seller before taking any new action. The MCP server has no approval tool. With URL elicitation, opening the URL and granting purchase approval are separate actions. Reviews expire within 15 minutes, and the decision applies to the exact quoted terms.
 
 The loopback app checks the request host and browser origin, accepts same-origin JSON actions and scopes agent review links to registered reviews. **It is not an isolation boundary against other software on your computer.** A process or agent with control of your browser, filesystem or account can act with your privileges. Keep approval outside the agent’s control. Do not expose the server via port forwarding, run it as a public web service or give payment access to an untrusted client.
 
@@ -15,10 +15,12 @@ For direct orders, only add origins you have verified independently. Keep scoped
 ## Data handling
 
 - **Local storage.** The default library is `~/.buyfont`. Set `BUYFONT_HOME` to use another private location. It contains saved project profiles, `purchases.sqlite`, original documents, seller configuration and license kits. Files are stored locally without application-level encryption. Use normal OS access controls, disk encryption and private backups.
+- **Optional downloads.** The [Chrome picker](docs/picker.md) reads computed styles only when you click its icon. It copies or forwards a family, weight and slant at your request. It has no permanent site access. The [desktop MCP bundle](docs/agents.md#desktop-bundle) runs local code and is unsigned. Check its source and release checksum before installing it.
 - **Identification.** Local CSS and font inspection do not contact sellers. Choosing a result starts a search. MCP clients can keep tool inputs, outputs and chat history. Never include payment credentials, session links, private download URLs or full documents in prompts.
 - **Catalogs.** The public Fontsource index and exact open package metadata and files are obtained from Fontsource and jsDelivr. Unresolved searches can send the font name to Shop. Enter only the product name or a public product URL in search. Text typed into the specimen stays in the browser.
 - **Seller requests.** An anonymous browser visits a known seller for options or cart preparation. Its storefront can load normal third-party services. Cart preparation shares the relevant selection and usage tier. Dinamo can receive a client name. A connected seller receives the SKU, licensee, domain, exact styles and configured metric. Check the recipient before proceeding.
 - **Cart links.** Treat shared cart and checkout links as private. The person who opens one can see its contents. Agent responses and terminal output can include these links. Keep logs and screenshots private. Use only public product and agreement URLs in records.
+- **Seller ZIPs.** Import only from a seller you trust. Buyfont reads recognized files from the archive, copies the selected proof and web fonts into the private library and records original names and hashes. Keep the source ZIP, check the documents and confirm the rights yourself. Uploaded files do not go to a remote service.
 - **Files.** A SHA-256 check detects changed kit files relative to the stored manifest. It does not certify seller identity, validate a legal grant or protect against modification of both files and manifest. Never publish the full commercial kit. Keep seller originals and verify imported documents yourself.
 
 ## Recover an order

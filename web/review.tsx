@@ -18,7 +18,7 @@ const state: Record<Phase, [string, string]> = {
   pending: ['Review your order', 'Check the rights and total before approving.'],
   approved: [
     'Approved for your agent',
-    'Your agent will check the terms again before paying. Return to the conversation to finish.',
+    'Your agent will check the terms again before paying. You can withdraw approval until the agent claims it.',
   ],
   claimed: [
     'Approval used',
@@ -42,7 +42,7 @@ const state: Record<Phase, [string, string]> = {
   ],
   filed: [
     'Documents saved',
-    'Your agent filed the original documents. Review them to confirm the seller granted the intended rights.',
+    'The original documents are in your library. Review them to confirm the seller granted the intended rights.',
   ],
   reported: [
     'Order recorded',
@@ -111,6 +111,41 @@ export function ReviewPage({ id }: { id: string }) {
     const timer = setTimeout(() => void refresh('review'), Math.max(1, remaining + 100));
     return () => clearTimeout(timer);
   }, [review, busy]);
+  useEffect(() => {
+    if (
+      !review ||
+      busy ||
+      review.channel === 'demo' ||
+      !['pending', 'approved', 'claimed', 'reported', 'processing', 'unknown'].includes(review.phase)
+    )
+      return;
+    // Follow local changes only. An automatic status update must never submit an order
+    // or trigger a network call to the seller. Skip hidden tabs and pending form edits.
+    let current = true;
+    let running = false;
+    const follow = async () => {
+      if (document.hidden || running) return;
+      running = true;
+      try {
+        const next = await api<ReviewView>('review', { id });
+        if (current && next.phase !== review.phase) {
+          set(next);
+          setError('');
+        }
+      } catch {
+        // The buyer can still request an explicit status check if the process stops.
+      } finally {
+        running = false;
+      }
+    };
+    const interval = setInterval(follow, ['pending', 'unknown'].includes(review.phase) ? 5000 : 2000);
+    document.addEventListener('visibilitychange', follow);
+    return () => {
+      current = false;
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', follow);
+    };
+  }, [id, review, busy]);
   if (!review)
     return error ? (
       <div class="narrow">
@@ -166,6 +201,8 @@ export function ReviewPage({ id }: { id: string }) {
               ['Styles', s.styles.join(', ')],
               ['Monthly visitors', s.monthlyVisitors?.toLocaleString()],
               ['Monthly pageviews', s.monthlyPageviews?.toLocaleString()],
+              ['Monthly views', s.monthlyViews?.toLocaleString()],
+              ['Desktop computers', s.desktopComputers?.toLocaleString()],
               ['Company size', s.employees?.toLocaleString()],
               ['Web license', t.coverage],
               ['Term', t.duration],
@@ -227,10 +264,17 @@ export function ReviewPage({ id }: { id: string }) {
             </>
           ) : null}
           {['approved', 'claimed', 'processing', 'unknown'].includes(phase) ? (
-            <Button loading={busy} onClick={() => void refresh('status')}>
-              <Icon name="arrow-path" />
-              Check status
-            </Button>
+            <div class="actions">
+              <Button loading={busy} onClick={() => void refresh('status')}>
+                <Icon name="arrow-path" />
+                Check status
+              </Button>
+              {phase === 'approved' && channel === 'agent' ? (
+                <Button disabled={busy} onClick={() => void refresh('decision', false)}>
+                  Withdraw approval
+                </Button>
+              ) : null}
+            </div>
           ) : null}
           {phase === 'reported' ? (
             <form

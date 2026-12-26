@@ -33,7 +33,11 @@ async function importKit(data: FormData) {
   const attachments = await readDocuments(data);
   return api<Kit>('import', { info, attachments });
 }
-export function Library() {
+function searchable(value: string) {
+  return value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+}
+export function Library({ initial = '' }: { initial?: string }) {
+  const [query, filter] = useState(initial);
   const [kits, set] = useState<Kit[]>();
   const [reviews, orders] = useState<RecentReview[]>([]);
   const [error, setError] = useState('');
@@ -47,6 +51,36 @@ export function Library() {
       })
       .catch((e) => setError(errorMessage(e)));
   }, []);
+  const tokens = searchable(query).split(/\s+/).filter(Boolean);
+  const matches = (...values: (string | undefined)[]) => {
+    const text = searchable(values.join(' '));
+    return tokens.every((t) => text.includes(t));
+  };
+  const visibleKits = kits?.filter((k) =>
+    matches(
+      k.family,
+      ...k.styles,
+      k.licensee,
+      k.domain,
+      k.orderId,
+      k.licenseId,
+      k.license,
+      k.kind,
+      k.source,
+    ),
+  );
+  const visibleOrders = reviews.filter((r) =>
+    matches(
+      r.scope.family,
+      ...r.scope.styles,
+      r.scope.licensee,
+      r.scope.domain,
+      r.order?.orderId,
+      r.order?.licenseId,
+      r.seller,
+      r.phase,
+    ),
+  );
   return (
     <div class="narrow library">
       <Back />
@@ -76,6 +110,7 @@ export function Library() {
             try {
               const kit = await importKit(data);
               set([kit, ...(kits ?? [])]);
+              filter('');
               setAdd(false);
             } catch (e) {
               setError(errorMessage(e));
@@ -112,16 +147,40 @@ export function Library() {
       <ErrorBox message={error} />
       {!kits && !error ? <Wait text="Opening the library…" /> : null}
       {!add ? <Projects /> : null}
-      {reviews.length ? (
+      {kits && (kits.length || reviews.length) ? (
+        <div class="field library-search">
+          <label for="filter">Search your library</label>
+          <input
+            id="filter"
+            type="search"
+            value={query}
+            onInput={(e) => filter(e.currentTarget.value)}
+            placeholder="Family, client, domain or order"
+            spellcheck={false}
+            autoComplete="off"
+          />
+          {tokens.length ? (
+            <p role="status" class="hint">
+              {!visibleKits?.length && !visibleOrders.length
+                ? 'No matching records.'
+                : `${visibleKits?.length ?? 0} kits · ${visibleOrders.length} orders or approvals`}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {visibleOrders.length ? (
         <details
           class="orders"
-          open={reviews.some((r) =>
-            ['pending', 'approved', 'claimed', 'unknown', 'processing', 'reported'].includes(r.phase),
-          )}
+          open={
+            !!tokens.length ||
+            visibleOrders.some((r) =>
+              ['pending', 'approved', 'claimed', 'unknown', 'processing', 'reported'].includes(r.phase),
+            )
+          }
         >
-          <summary>Orders and approvals ({reviews.length})</summary>
+          <summary>Orders and approvals ({visibleOrders.length})</summary>
           <ul role="list" class="choices">
-            {reviews.map((r) => (
+            {visibleOrders.map((r) => (
               <li key={r.id}>
                 <a href={'#review/' + r.id}>
                   <div>
@@ -151,7 +210,7 @@ export function Library() {
           </a>
         </div>
       ) : null}
-      {kits?.map((k) => (
+      {visibleKits?.map((k) => (
         <details class="record" key={k.id}>
           <summary>
             <div>
@@ -178,12 +237,20 @@ export function Library() {
               ['Owner', k.licensee],
               ['Website', k.domain],
               ['Order', k.orderId],
+              ['License ID', k.licenseId],
               ['Files', k.files.map((f) => f.name).join(', ')],
               ['Local folder', <code>{k.location}</code>],
             ]}
           />
           <div class="actions">
-            {k.kind === 'open' ? <Download id={k.id} webOnly /> : null}
+            {k.kind === 'open' ? (
+              <>
+                <Download id={k.id} webOnly />
+                <a class="inline-link" href={'#web/' + k.id}>
+                  Try saved files
+                </a>
+              </>
+            ) : null}
             <Download id={k.id} />
             {k.kind !== 'demo' ? <External url={k.source}>Seller</External> : null}
           </div>

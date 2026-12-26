@@ -29,6 +29,8 @@ jobs:
       - run: npm run check
       - run: npm run schema && git diff --exit-code -- schemas
       - run: npm pack --dry-run
+      - if: matrix.node == '24'
+        run: npm run bundle:mcpb
 
   browsers:
     name: ${{ matrix.browser }}

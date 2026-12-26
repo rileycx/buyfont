@@ -3,7 +3,7 @@
 Buyfont is an ESM package for Node.js 22.18+. Install the release in a project, then import the functions you need.
 
 ```sh
-npm install https://github.com/rileycx/buyfont/releases/download/v0.1.0/buyfont-0.1.0.tgz
+npm install https://github.com/rileycx/buyfont/releases/download/v0.2.0/buyfont-0.2.0.tgz
 ```
 
 ## Fetch website files
@@ -51,20 +51,34 @@ console.log(review.reviewLink(reviewId));
 // Fetch the result with await view(await reconcile(reviewId)), then call review.close().
 ```
 
+An open web kit can also have a scoped, local download page. A buyer can inspect the saved files, switch among the selected weights and scripts, and copy CSS without a new network request to the seller.
+
+```js
+import { requestFont, serve } from 'buyfont';
+
+const result = await requestFont({ font: 'Inter Bold' });
+if (result.kit?.kind === 'open') {
+  const app = await serve({ reviewOnly: true });
+  console.log(await app.websiteLink(result.kit.id));
+  // Call app.close() when the buyer finishes.
+}
+```
+
 ## Entry points
 
-| Function                                                      | Behavior                                                                                     |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `findFonts(query)`, `fontOptions(name)`                       | Search or inspect current selections.                                                        |
-| `inspectCSS(text)`, `inspectFile(filename, buffer)`           | Identify local family hints.                                                                 |
-| `requestFont(input, buy?)`                                    | Validate a [purchase request](../schemas/purchase.json) and return a discriminated status.   |
-| `existingLicense(query)`                                      | Match family, owner and website against local records.                                       |
-| `agentTask(plan)`                                             | Build a handoff with a public product URL. Keeps the private cart link separate.             |
-| `listKits()`, `readKit(id)`                                   | Read private library metadata.                                                               |
-| `zipKit(id, options?)`, `exportKit(id, target, options?)`     | Verify hashes and copy the named files. Pass `{ webOnly: true }` for an open website export. |
-| `askAgentReview(terms)`, `claimReview(id, currentTerms)`      | Request a buyer decision and consume one matching assisted approval.                         |
-| `reportOrder(id, order)`, `inbox(review)`, `collectOrder(id)` | Record the order, obtain the inbox and file the original proof.                              |
-| `reconcile(id)`, `view(review)`, `recentReviews()`            | Recover or read order status without submitting another payment.                             |
-| `serve(options?)`, `mcpConfig()`                              | Start the local interface or get an MCP configuration.                                       |
+| Function                                                      | Behavior                                                                                                                       |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `findFonts(query)`, `fontOptions(name)`                       | Search or inspect current selections.                                                                                          |
+| `inspectCSS(text)`, `inspectFile(filename, buffer)`           | Identify local family hints.                                                                                                   |
+| `requestFont(input, buy?)`                                    | Validate a [purchase request](../schemas/purchase.json) and return a discriminated status.                                     |
+| `existingLicense(query)`                                      | Match family, owner and website against local records.                                                                         |
+| `agentTask(plan)`                                             | Build a handoff with a public product URL. Keeps the private cart link separate.                                               |
+| `importProof(info, files)`                                    | File [purchase details](../schemas/import.json) with a map of named buffers. Use a seller ZIP or separate license and receipt. |
+| `listKits()`, `readKit(id)`                                   | Read private library metadata.                                                                                                 |
+| `zipKit(id, options?)`, `exportKit(id, target, options?)`     | Verify hashes and copy the named files. Pass `{ webOnly: true }` for an open website export.                                   |
+| `askAgentReview(terms)`, `claimReview(id, currentTerms)`      | Request a buyer decision and consume one matching assisted approval.                                                           |
+| `reportOrder(id, order)`, `inbox(review)`, `collectOrder(id)` | Record the order, obtain the inbox and file the original proof.                                                                |
+| `reconcile(id)`, `view(review)`, `recentReviews()`            | Recover or read order status without submitting another payment.                                                               |
+| `serve(options?)`, `mcpConfig()`                              | Start the local interface or get an MCP configuration.                                                                         |
 
 The type declarations ship in `dist`. For a real merchant connection, see [buyfont/merchant](sellers.md). Review the [privacy and trust model](../SECURITY.md) before passing results to another process.

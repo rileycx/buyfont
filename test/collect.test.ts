@@ -70,3 +70,16 @@ test('agent can file original proof without sending file contents through the mo
   await writeFile(join(kit.location, 'receipt.txt'), 'modified');
   await assert.rejects(zipKit(id), /changed/);
 });
+
+test('a buyer may withdraw unused approval but a claimed payment remains locked', async (t) => {
+  await isolated(t);
+  const first = await askAgentReview(sample());
+  await decide(first.id, true);
+  assert.equal((await decide(first.id, false)).phase, 'declined');
+  await assert.rejects(claimReview(first.id, sample()));
+  const again = await askAgentReview(sample());
+  await decide(again.id, true);
+  await claimReview(again.id, sample());
+  await assert.rejects(decide(again.id, false));
+  assert.equal((await readReview(again.id)).phase, 'claimed');
+});

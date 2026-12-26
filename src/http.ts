@@ -8,8 +8,18 @@ import { agentTask, fontOptions, demoRequest, findFonts, requestFont } from './e
 import { collectOrder } from './checkout/collect.js';
 import { confirmUnpaid, recentReviews, readReview } from './checkout/ledger.js';
 import { view, decide, reconcile } from './checkout/seller.js';
-import { ensure, friendly, purchaseSchema, projectName, details } from './types.js';
-import { isId, listKits, profile, profiles, forgetProfile, zipKit } from './vault.js';
+import { ensure, friendly, purchaseSchema, projectName, label, domain, details } from './types.js';
+import {
+  priorOrders,
+  websiteKit,
+  websiteFace,
+  isId,
+  listKits,
+  profile,
+  profiles,
+  forgetProfile,
+  zipKit,
+} from './vault.js';
 import { previewOpen } from './providers/open.js';
 import { inspectFile } from './identify.js';
 import { importProof, importDetails } from './import.js';
@@ -49,7 +59,7 @@ const idOnly = z.strictObject({ id: idSchema });
 const decideSchema = idOnly.extend({ approved: z.boolean() });
 const attachments = z
   .array(z.strictObject({ name: z.string().max(200), data: z.base64() }))
-  .min(2)
+  .min(1)
   .max(32);
 const uploadSchema = z.strictObject({ info: importDetails, attachments });
 function parseFiles(input: z.output<typeof attachments>) {
@@ -71,6 +81,7 @@ export interface Options {
 export async function serve(options: Options = {}) {
   let origin = '';
   const reviews = new Set<string>();
+  const websites = new Set<string>();
   const allowed = (id: string) =>
     ensure(!options.reviewOnly || reviews.has(id), 'This review is not available here.');
   async function route(path: string, data: unknown, res: ServerResponse): Promise<unknown> {
@@ -101,9 +112,21 @@ export async function serve(options: Options = {}) {
       allowed(id);
       return view(await reconcile(id));
     }
+    if (path === '/api/website' || path === '/api/face') {
+      const { id, index } = idOnly
+        .extend({ index: z.number().int().min(0).max(39).optional() })
+        .parse(data);
+      ensure(!options.reviewOnly || websites.has(id), 'This kit is not available here.');
+      if (path === '/api/website') return websiteKit(id);
+      ensure(index !== undefined, 'Choose a file from this kit.');
+      const bytes = await websiteFace(id, index);
+      res.setHeader('Content-Type', 'font/woff2');
+      res.end(bytes);
+      return;
+    }
     if (path === '/api/download') {
       const { id, webOnly } = idOnly.extend({ webOnly: z.boolean().optional() }).parse(data);
-      allowed(id);
+      if (!webOnly || !websites.has(id)) allowed(id);
       const zip = await zipKit(id, { webOnly });
       res.setHeader('Content-Type', 'application/zip');
       res.setHeader('Content-Disposition', `attachment; filename="buyfont-${id.slice(0, 8)}.zip"`);
@@ -136,6 +159,8 @@ export async function serve(options: Options = {}) {
       }
       case '/api/demo':
         return requestFont(demoRequest());
+      case '/api/previous':
+        return priorOrders(z.strictObject({ family: label, licensee: label, domain }).parse(data));
       case '/api/kits':
         return { kits: await listKits(), reviews: await recentReviews() };
       case '/api/profiles':
@@ -173,6 +198,13 @@ export async function serve(options: Options = {}) {
         return;
       }
       if (req.method === 'GET') {
+        if (!options.reviewOnly && path === '/buyfont-chrome.zip') {
+          const data = await readFile(join(root, 'buyfont-chrome.zip'));
+          res.setHeader('Content-Type', 'application/zip');
+          res.setHeader('Content-Disposition', 'attachment; filename="buyfont-chrome.zip"');
+          res.end(data);
+          return;
+        }
         const page = path === '/' || path === '/index.html';
         const asset = page ? 'index.html' : path.slice(1);
         if (!page && !/^(?:app\.(?:js|css)|assets\/[a-zA-Z0-9.-]+\.(?:svg|woff2|txt))$/.test(asset)) {
@@ -225,6 +257,11 @@ export async function serve(options: Options = {}) {
   origin = 'http://127.0.0.1:' + addr.port;
   return {
     origin,
+    async websiteLink(id: string) {
+      await websiteKit(id);
+      websites.add(id);
+      return origin + '/#web/' + id;
+    },
     reviewLink(id: string) {
       ensure(isId(id), 'Invalid review ID.');
       reviews.add(id);

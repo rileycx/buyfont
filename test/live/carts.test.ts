@@ -53,6 +53,51 @@ const cases: [string, Request, string, RegExp][] = [
     'store.fortfoundry.com',
     /50K Pageviews per Month/,
   ],
+  [
+    'Latinotype',
+    {
+      font: 'fontdue:latin:recoleta',
+      styles: ['Basic Regular'],
+      licenseTerm: 'Annual',
+      monthlyPageviews: 24000,
+    },
+    'store.latinotype.com',
+    /Web · 25\.000 page views per month · Annual/,
+  ],
+  [
+    'Identity Letters',
+    {
+      font: 'fontdue:identity:allrounder-grotesk',
+      styles: ['Regular'],
+      licenseTerm: '3 years',
+      monthlyPageviews: 32000,
+    },
+    'store.identity-letters.com',
+    /Webfont License · 50\.000 pageviews \/ month · 3 years · 1 Domain/,
+  ],
+  [
+    'Type Du Nord',
+    { font: 'fontdue:nord:stockinette', styles: ['Regular'], monthlyPageviews: 38000 },
+    'www.typedunord.com',
+    /Web · 50k pageviews per month · 1 domain/,
+  ],
+  [
+    'Typejockeys',
+    { font: 'fontdue:jockey:marie', styles: ['Regular'], employees: 19 },
+    'fontdue.typejockeys.com',
+    /Commercial · Company Size: up to 25 people/,
+  ],
+  [
+    'JTD Type Foundry',
+    {
+      font: 'foundry:jtd:oculi',
+      styles: ['Display Regular'],
+      monthlyViews: 72000,
+      desktopComputers: 7,
+    },
+    'store.jtdtype.com',
+    /Desktop, Web, & Social License · Up To 150,000 Monthly Views · Up To 10 Computers/,
+  ],
 ];
 // Explicitly opt in. These tests use the normal public storefronts and create anonymous share links.
 for (const [seller, options, host, tier] of cases) {
