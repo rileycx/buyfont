@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "buyfont",
-  "version": "0.6.0",
-  "description": "Buy web font licenses by name through your agent. Check existing rights, prepare seller carts and review one exact order over MCP.",
+  "version": "0.7.0",
+  "description": "An open web font registry and agent tools to check rights, buy licenses and install verified web fonts.",
   "author": { "name": "Buyfont contributors", "url": "https://github.com/rileycx/buyfont" },
   "homepage": "https://github.com/rileycx/buyfont#readme",
   "repository": "https://github.com/rileycx/buyfont",

@@ -3,10 +3,46 @@
 Use Node.js 22.18 or later with npm.
 
 ```sh
-npm install --global https://github.com/rileycx/buyfont/releases/download/v0.6.0/buyfont-0.6.0.tgz
+npm install --global https://github.com/rileycx/buyfont/releases/download/v0.7.0/buyfont-0.7.0.tgz
 ```
 
 Run `buyfont --help` for a summary or `buyfont --version` for the installed version. In a built checkout, `node dist/cli.js` is equivalent to `buyfont`.
+
+## Research a list
+
+```sh
+buyfont plan "Söhne Buch" "GT America" "Inter Bold" --offline
+buyfont plan "Berkeley Mono" --license-class commercial --company-employees 12 --offline
+buyfont plan "Suisse Intl" "ABC Diatype" --profile studio
+buyfont search "Klavika" --offline --json
+```
+
+`plan` takes 1–25 separately quoted requests and returns JSON. It checks the first-party or public listing, seller questions and in-scope local records. Each item has its own result and `missing` groups outstanding fields. It cannot start a checkout. `--offline` disables network lookups. Without that flag, unfamiliar names can go to public search providers.
+
+## Install a project
+
+```sh
+buyfont add "Inter Bold"
+buyfont add --kit KIT_ID --profile studio
+buyfont install
+buyfont install --offline
+buyfont audit
+```
+
+These commands use the current directory unless you pass `--project PATH`. `add` can acquire open web fonts or reuse eligible purchased files. `install` restores `fonts.lock`. Both return the path to the generated stylesheet. Inspect the JSON result for any missing information or blocked cases. `audit` checks file integrity, private proof, usage and dates. Failures exit nonzero. See [project setup](projects.md) for deployment and privacy.
+
+## Use an independent seller
+
+```sh
+buyfont manifest
+buyfont manifest ./buyfont.json
+buyfont seller https://example.org
+buyfont follow https://example.org
+buyfont follow https://example.org --refresh
+buyfont unfollow https://example.org
+```
+
+Substitute the seller’s verified origin. `manifest` prints an example or validates a local file. `seller` reads one [public manifest](../registry/README.md). `follow` keeps the listings on this device for future offline searches. Neither enables checkout. For an opt-in account connection see the [seller guide](sellers.md#configure-the-buyer). Only the buyer or a trusted administrator should configure a merchant.
 
 ## Find and inspect
 
@@ -57,6 +93,16 @@ With no selection, Buyfont prefers an available regular weight at the provider�
 
 The private copy is always saved first. `--out` creates a new directory whose parent already exists. It will never overwrite a folder. `--web-only` is restricted to open kits and writes only CSS, font files and the license. Keep the filenames together. `fonts.css` uses relative URLs.
 
+## Link a directory
+
+```sh
+buyfont project studio
+buyfont project
+buyfont project --unlink
+```
+
+First create the named profile with the verified owner and domain. Linking, inspecting or unlinking a directory affects only this buyer’s local library. Use `--project PATH` to select another folder explicitly. Recheck saved counts when traffic, staffing or the seller’s definitions change.
+
 ## Save license details
 
 ```sh
@@ -69,22 +115,24 @@ buyfont check "ABC Diatype" --profile studio
 
 The first command creates or replaces the entire named profile. The next two list names and read one project. Override individual facts on a purchase command. Use the actual end client’s legal name when purchasing on behalf of a client. Never infer usage from a different metric.
 
-| Flag                             | Meaning                                                                                                                                        |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--licensee`                     | Legal entity or person that should hold the license                                                                                            |
-| `--domain`                       | One website hostname, without a path                                                                                                           |
-| `--role self` or `--role client` | Whether the buyer is the owner or acts for a client                                                                                            |
-| `--employees`                    | Staff count under this seller’s definition                                                                                                     |
-| `--pageviews`                    | Monthly page loads                                                                                                                             |
-| `--visitors`                     | Monthly visitors under the seller’s counting method                                                                                            |
-| `--standard` or `--enterprise`   | Confirmed Dinamo eligibility. See [coverage](coverage.md).                                                                                     |
-| `--term`                         | Seller’s license duration. Use `Annual` for the tested Latinotype cart. Identity Letters offers `1 year`, `3 years`, `5 years` or `Perpetual`. |
-| `--views`                        | Monthly views under JTD’s definition. Confirm these separately from visitors or pageviews.                                                     |
-| `--computers`                    | Computers for JTD or DJR. Enter 0 for confirmed web-only use. The smallest available desktop tier is still included.                           |
-| `--swiss-plan`                   | Choose `personal`, `company` or `group` for Swiss Typefaces. Groups need a quote.                                                              |
-| `--company-employees`            | Total staff of the single company licensed by Swiss Typefaces. Saved group headcounts are ignored here.                                        |
-| `--sharing` or `--no-sharing`    | Include or exclude the Sharing Extension on that company’s license.                                                                            |
-| `--use`                          | Defaults to `web`. Other uses can require manual review.                                                                                       |
+| Flag                             | Meaning                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--licensee`                     | Legal entity or person that should hold the license                                                                                                                 |
+| `--domain`                       | One website hostname, without a path                                                                                                                                |
+| `--role self` or `--role client` | Whether the buyer is the owner or acts for a client                                                                                                                 |
+| `--employees`                    | Staff count under this seller’s definition                                                                                                                          |
+| `--pageviews`                    | Monthly page loads                                                                                                                                                  |
+| `--visitors`                     | Monthly visitors under the seller’s counting method                                                                                                                 |
+| `--standard` or `--enterprise`   | Confirmed Dinamo eligibility. See [coverage](coverage.md).                                                                                                          |
+| `--term`                         | Seller’s license duration. Use `Annual` for the tested Latinotype cart. Identity Letters offers `1 year`, `3 years`, `5 years` or `Perpetual`.                      |
+| `--views`                        | Monthly views under JTD’s definition. Confirm these separately from visitors or pageviews.                                                                          |
+| `--computers`                    | Computers for JTD or DJR. Enter 0 for confirmed web-only use. The smallest available desktop tier is still included.                                                |
+| `--license-class`                | `personal` or `commercial` only if the seller makes that distinction, such as Berkeley Mono. Confirm the company’s actual `--company-employees` for commercial use. |
+| `--new-license`                  | Ask for new rights only after explicitly reviewing prior orders. An unresolved purchase still blocks another overlapping attempt.                                   |
+| `--swiss-plan`                   | Choose `personal`, `company` or `group` for Swiss Typefaces. Groups need a quote.                                                                                   |
+| `--company-employees`            | Total staff of the single company licensed by Swiss Typefaces. Saved group headcounts are ignored here.                                                             |
+| `--sharing` or `--no-sharing`    | Include or exclude the Sharing Extension on that company’s license.                                                                                                 |
+| `--use`                          | Defaults to `web`. Other uses can require manual review.                                                                                                            |
 
 ## Prepare a commercial checkout
 

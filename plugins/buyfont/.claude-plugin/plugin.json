@@ -1,7 +1,7 @@
 {
   "name": "buyfont",
-  "version": "0.6.0",
-  "description": "Buy web font licenses by name through your agent. Check existing rights, prepare seller carts and review one exact order over MCP.",
+  "version": "0.7.0",
+  "description": "An open web font registry and agent tools to check rights, buy licenses and install verified web fonts.",
   "author": { "name": "Buyfont contributors", "url": "https://github.com/rileycx/buyfont" },
   "homepage": "https://github.com/rileycx/buyfont#readme",
   "repository": "https://github.com/rileycx/buyfont",
@@ -53,7 +53,7 @@
       "args": [
         "--yes",
         "--prefer-offline",
-        "https://github.com/rileycx/buyfont/releases/download/v0.6.0/buyfont-0.6.0.tgz",
+        "https://github.com/rileycx/buyfont/releases/download/v0.7.0/buyfont-0.7.0.tgz",
         "mcp"
       ]
     }

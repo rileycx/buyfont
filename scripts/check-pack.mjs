@@ -17,6 +17,7 @@ for (const path of [
   'dist/agent.js',
   'dist/project/index.js',
   'dist/project/profile.js',
+  'docs/projects.md',
   'dist/discovery.js',
   'dist/merchant.js',
   'dist/book.js',

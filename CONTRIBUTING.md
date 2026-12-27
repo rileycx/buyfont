@@ -6,6 +6,19 @@ The most useful contributions help someone identify the exact font, select the r
 
 [Request a missing family or seller](https://github.com/rileycx/buyfont/issues/new?template=foundry.yml) with a public product page. If an existing listing or cart no longer matches the shop, [report the change](https://github.com/rileycx/buyfont/issues/new?template=storefront.yml). Describe what you saw using fictional buyer details. Leave out credentials, orders, private links and font files. For an uncertain charge, start with [order recovery](SECURITY.md#recover-an-order).
 
+## Add public data
+
+You can contribute a family without writing an adapter. Edit [registry/community.json](registry/community.json) in link mode or [publish a manifest on your own site](registry/README.md#publish-from-a-foundry-website). A public entry gives no permission to transact. Cite the seller’s live product page and license guidance. Use exact family names and keep different editions distinct. Leave unconfirmed metrics out. If the seller advertises tier boundaries, preserve any conflicting ranges and cite them.
+
+```sh
+npm ci
+node dist/cli.js manifest examples/buyfont.json
+npm run registry
+npm run check
+```
+
+Commit the source change and regenerated `registry/v1` files together. The checks rebuild the portable archive, compare generated files and test the current resolver on [100 public requests](benchmark/README.md). The saved benchmark is historical. Keep it independent of later catalog changes.
+
 ## Run locally
 
 Use Node.js 22.18 or later and npm.
@@ -48,13 +61,17 @@ For a seller-operated direct connection, see [the merchant contract](docs/seller
 
 ## Optional live checks
 
-`npm run test:live` contacts public catalog providers and downloads open files. It checks Shop arguments against the published tool schema without opening a checkout. Set `BUYFONT_TEST_SELECTIONS=1` to include DJR, Lineto, Pangram Pangram and Swiss Typefaces product pages in a signed-out browser. Foundry cart tests are skipped by default. Run a specific cart check only when authorized to create an anonymous share link on that store.
+`npm run test:live` contacts public catalog providers and downloads open files. It checks Shop arguments against the published tool schema without opening a checkout. Set `BUYFONT_TEST_SELECTIONS=1` to include DJR, Lineto, Pangram Pangram, OH no, General Type Studio and Swiss Typefaces product pages in a signed-out browser. Foundry cart tests are skipped by default. Run a specific cart check only when authorized to create an anonymous share link on that store.
 
 ```sh
 BUYFONT_TEST_CARTS=1 npx tsx --test --test-name-pattern="Commercial Type" test/live/carts.test.ts
 ```
 
 The live checks never pay. Do not point them at signed-in accounts. Keep traces, generated links, authentication details, receipts and client data out of issues and commits.
+
+## Check seller settlement
+
+`npm run test:checkout` uses a local fictional seller and open sample font. It exercises a real stdio buyer client and agent approval flow without a payment service. The optional [processor sandbox test](docs/sellers.md#test-with-a-dedicated-sandbox) is separate. Never use live credentials or production customers in these tests.
 
 ## Submit your change
 

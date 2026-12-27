@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check [current coverage](https://github.com/rileycx/buyfont/blob/main/docs/coverage.md) and [open requests](https://github.com/rileycx/buyfont/issues) first.
+        A foundry can [publish a static manifest](https://github.com/rileycx/buyfont/blob/main/registry/README.md) independently or contribute public metadata. Check [current coverage](https://github.com/rileycx/buyfont/blob/main/docs/coverage.md) and [open requests](https://github.com/rileycx/buyfont/issues) first.
 
         This report will be public. Share only public links. Leave out client details, account information, cart or download links, screenshots of orders, receipts and font files.
   - type: input

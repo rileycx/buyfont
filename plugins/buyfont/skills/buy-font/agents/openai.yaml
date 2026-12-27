@@ -1,4 +1,4 @@
 interface:
   display_name: "Buyfont"
-  short_description: "Find a web license and collect the font files"
+  short_description: "License, install and verify website fonts"
   default_prompt: "Use $buy-font to obtain the web license for this typeface and show me the exact total and licensee before any payment."

@@ -3,8 +3,37 @@
 Buyfont is an ESM package for Node.js 22.18+. Install the release in a project, then import the functions you need.
 
 ```sh
-npm install https://github.com/rileycx/buyfont/releases/download/v0.6.0/buyfont-0.6.0.tgz
+npm install https://github.com/rileycx/buyfont/releases/download/v0.7.0/buyfont-0.7.0.tgz
 ```
+
+## Plan without credentials
+
+```js
+import { planFonts, publicCatalog } from 'buyfont';
+
+const plan = await planFonts({ fonts: ['Söhne Buch', 'Inter Bold'], offline: true }, true);
+console.log(plan.items, plan.missing);
+console.log(publicCatalog().listings.length);
+```
+
+The second argument `true` selects the public catalog only. Use `offline:true` as well to disable external search. `publicCatalog()` returns a fresh v1 seller listing export. See the [portable registry](../registry/README.md) for the separate open index and checksums. Validate public manifests locally with `manifestSchema.parse(data)` or inspect a trusted HTTPS origin with `inspectFoundry(origin)`. `followFoundry(origin, refresh?)` and `unfollowFoundry(origin)` manage public local snapshots. `connectFoundry(origin, tokenEnv)` is a separate, privileged local action.
+
+## Install or restore
+
+```js
+import { addFont, installProject, auditProject } from 'buyfont';
+
+const root = process.cwd();
+const result = await addFont(root, { font: 'Inter Bold' });
+if ('ok' in result && result.ok) {
+  console.log(result.html);
+  await installProject(root, { offline: true });
+  const audit = await auditProject(root);
+  if (!audit.ok) throw new Error(audit.issues.join(', '));
+}
+```
+
+Use `addKit(root, kitId, { profile })` for a delivered commercial kit. `localProfile(root)`, `linkProfile(root, profile)` and `unlinkProfile(root)` manage an association outside the checkout. `lockSchema` describes the file format. Install and audit additionally check identity, rights, files and hashes. [Project details](projects.md)
 
 ## Fetch website files
 

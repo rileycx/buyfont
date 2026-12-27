@@ -7,7 +7,7 @@
       "args": [
         "--yes",
         "--prefer-offline",
-        "https://github.com/rileycx/buyfont/releases/download/v0.6.0/buyfont-0.6.0.tgz",
+        "https://github.com/rileycx/buyfont/releases/download/v0.7.0/buyfont-0.7.0.tgz",
         "mcp"
       ]
     }

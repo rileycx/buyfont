@@ -17,7 +17,7 @@ const result = async (...args: string[]) => JSON.parse((await cli(...args)).stdo
 test('command line uses a saved project without a live seller or credential', async (t) => {
   await isolated(t);
   assert.match((await cli('--help')).stdout, /buyfont mcp/);
-  assert.equal((await cli('--version')).stdout.trim(), '0.6.0');
+  assert.equal((await cli('--version')).stdout.trim(), '0.7.0');
   assert.equal((await result('config')).mcpServers.buyfont.args.at(-1), 'mcp');
   await result(
     'profile',

@@ -6,13 +6,13 @@ Start with any family name or public HTTPS product page. A name can identify sev
 
 ## Open files
 
-[Fontsource](https://fontsource.org/docs/api/introduction) returned 2,870 to 2,871 distinct family names across the release checks on December 26, 2026. The live catalog changes. Buyfont looks up exact family metadata, checks the selected weights, slants and subsets, and fetches a versioned package from [jsDelivr](https://www.jsdelivr.com/). It checks for the expected license text before returning the WOFF2 files. [Variable weights](https://fontsource.org/docs/api/variable) require a confirmed weight axis. Choose static or variable files for a given kit.
+[Fontsource](https://fontsource.org/docs/api/introduction) provided 2,899 families for the [December 27, 2026 snapshot](../registry/v1/index.json). The live catalog changes. An open catalog entry is a lead until Buyfont verifies a supported package and its license. Buyfont looks up exact family metadata, checks the selected weights, slants and subsets, and fetches a versioned package from [jsDelivr](https://www.jsdelivr.com/). It checks for the expected license text before returning the WOFF2 files. [Variable weights](https://fontsource.org/docs/api/variable) require a confirmed weight axis. Choose static or variable files for a given kit.
 
 The release checks exercised real static, italic, variable and multi-subset files, including Noto Sans JP. A Latin subset alone cannot cover Japanese text. Specify the scripts you use. Keep all license and attribution notices with the files. A new or unrecognized license goes to manual review.
 
 ## Commercial carts
 
-The local directory contains **1,620 listings across 34 sellers**, including related families, collections and individual cuts. It overlaps the live catalogs. Of these, 1,049 entries use one of the 14 foundry adapters. Listings are starting points. They do not guarantee stock, availability or a valid cart.
+The local directory contains **1,648 listings across 35 sellers**, including related families, collections and individual cuts. It overlaps the live catalogs. Of these, 1,049 entries have a cart adapter at 14 foundries, 204 support live selection at five other foundries and 395 provide links. Nine of the cart integrations use Fontdue. The other integrations work independently. Listings are starting points. They do not guarantee stock, availability or a valid cart.
 
 The following examples were checked against signed-out storefronts. No payment, login, acceptance of a commercial EULA or paid download took place. Each test covers a specific selection. Other products, scripts, regions and seller changes can require manual review.
 
@@ -45,12 +45,15 @@ On the [Suisse page](https://www.swisstypefaces.com/fonts/suisse/), a style name
 
 ## Check the selection before checkout
 
-Buyfont reads current product pages for 20 DJR families, 83 Lineto families and 67 Pangram Pangram listings using the same optional browser. It reports a checked selection separately from a cart. The links reopen the seller’s page, where you or your agent can select the confirmed items.
+Buyfont reads current product pages for 20 DJR, 83 Lineto, 67 Pangram Pangram, 26 OH no and eight General Type Studio listings using the same optional browser. It reports a checked selection separately from a cart. The links reopen the seller’s page, where you or your agent can select the confirmed items.
 
 - [DJR](https://djr.com/license) uses monthly unique visitors and desktop workstations for the standard website selection. We checked [Forma DJR](https://djr.com/forma#buy) at Mini and Small, including an individual cut with multiple optical sizes, plus [Forma DJR Mono](https://djr.com/forma-mono#buy). Prices are displayed as shown by the seller. Confirm the final currency, discounts, taxes and rights. Custom usage, separate script editions and special eligibility need a seller check. [Fit Devanagari](https://www.motaitalic.com/product/fit-devanagari/) has its own store.
 - [Lineto](https://lineto.com/information/help/licence-user-rights/basic-licencing) asks for average monthly pageviews per domain. We checked [Circular Regular and Bold](https://lineto.com/typefaces/circular/pricing). The listed starting prices do not establish the final price of web rights. A search for Circular Std offers a possible family for verification. Buyfont keeps script-specific links separate.
 
 - [Pangram Pangram](https://pangrampangram.com/pages/faq) uses combined monthly pageviews across covered domains, microsites and subdomains. We checked [Neue Montreal](https://pangrampangram.com/products/neue-montreal) and [Editorial New](https://pangrampangram.com/products/editorial-new). Buyfont selects Web License, clears the default Print License and verifies each chosen item’s displayed USD subtotal. A changed selection or unrecognized tier needs a seller check. Verify all rights for any additional use.
+
+- [OH no Type Company](https://ohnotype.co/info/licenses/web) uses monthly pageviews. The test selected [Degular](https://ohnotype.co/fonts/degular) Regular and Bold for 60,000 pageviews and confirmed Web at 500,000. A package total sometimes persisted after switching styles, so Buyfont omits the displayed subtotal. Recheck the cart.
+- [General Type Studio](https://www.generaltypestudio.com/licenses/web) uses average pageviews over six consecutive months for the covered site. Pilat Extended Black at 720,000 matched the one-domain 1,000,000 tier. Buyfont reports a displayed subtotal without guessing the final currency or tax.
 
 Use `buyfont styles "Forma DJR"` or the `font_options` tool for the current names. Check any conflicting or missing edition before continuing.
 
@@ -64,7 +67,10 @@ Buyfont searches the [Shop catalog](https://shopify.dev/docs/agents/shop-mcp) in
 
 The local directory contains public names, aliases and product links. It includes entries for Fontshare, CoType, Schick Toikka, Displaay, Optimo, OH no Type Co, Blaze Type, Faire Type, HAL Typefaces, ArrowType, General Type Studio, Mark Simonson Studio, [Samuelstype](https://www.samuelstype.se/licences) and [Studio René Bieder](https://www.renebieder.com/info#licenses). These entries guide the agent to the seller. Verify the page, edition, style and current terms before purchase.
 
-- [Berkeley Mono](https://usgraphics.com/products/berkeley-mono) has a separate Web Fonts module on its [developer order](https://usgraphics.com/catalog/FX-102). Confirm the licensee, master or variable options, and eligibility for your organization and any client work with U.S. Graphics.
+- For [Berkeley Mono](https://usgraphics.com/products/berkeley-mono), the [Developer order](https://usgraphics.com/catalog/FX-102) is personal. The [commercial table](https://usgraphics.com/catalog) uses company size. [Indie](https://usgraphics.com/catalog/FX-202), [Startup](https://usgraphics.com/catalog/FX-400) and [Standard Business](https://usgraphics.com/catalog/FX-600) have distinct web modules. Standard lists monthly billing. [Enterprise](https://usgraphics.com/catalog/FX-700) requires a quote. At 7 or 50 employees published ranges overlap. Ask the seller. Review [commercial restrictions](https://usgraphics.com/static/legal/licenses/commercial-license.90c5ad9f125a.pdf) for editable text, software and client use. These are public links and published guidance. Buyfont has no live cart for this store.
+- [CoType](https://cotypefoundry.com/licensing) and [Process Type Foundry](https://processtypefoundry.com/licensing/web/) use monthly pageviews for applicable web licenses. Confirm the exact edition, including any free offer. Check [Optimo](https://optimo.ch/eula) and [Schick Toikka](https://www.schick-toikka.com/licenses) with monthly visitor figures.
+- [ArrowType](https://www.arrowtype.com/licensing), [Blaze Type](https://blazetype.eu/eula), [Displaay](https://displaay.net/help/licenses) and [Faire Type](https://www.fairetype.com/licensing) use organization size. Use `companyEmployees` according to the specific seller’s definition. At Blaze Type, verify all participating organizations with the seller. Avoid reusing a wider group count by default.
+- [Studio René Bieder](https://www.renebieder.com/info#licenses) refers to unique visitors and a three-month pageview average in different sections. Supply both separately and confirm the controlling tier with the seller.
 - [Fontshare](https://www.fontshare.com/about) offers different agreements. Check the individual family before assuming a free download has an open license.
 - A hosted subscription such as [Adobe Fonts](https://helpx.adobe.com/fonts/web/font-licensing/webfont-licensing.html) can have its own delivery requirements. Check whether the seller offers the self-hosting rights you need.
 
