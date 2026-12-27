@@ -21,6 +21,7 @@ const usageText = {
 type Facts = Pick<
   Purchase,
   | 'use'
+  | 'licenseClass'
   | 'styles'
   | 'licensee'
   | 'domain'
@@ -49,7 +50,9 @@ export function composeInquiry(
   const family = font.source === 'web' && font.family === font.seller ? undefined : font.family;
   const usage = usageText[facts.use];
   const computer = font.hasDesktopTier ? facts.desktopComputers : undefined;
-  const metric = font.metric;
+  const metric =
+    font.metric ??
+    font.webTiers?.options.find((o) => o.licenseClass === facts.licenseClass)?.range?.metric;
   const swiss = font.id.startsWith('foundry:swiss:');
   const amount = swiss ? undefined : metric && facts[metric];
   const enterprise = font.source === 'dinamo' && (facts.enterprise || Number(facts.employees) > 2000);
@@ -81,6 +84,7 @@ export function composeInquiry(
       ? 'Sharing Extension — ' + (facts.sharingExtension ? 'include' : 'exclude')
       : undefined,
     computer !== undefined ? 'Desktop computers — ' + computer.toLocaleString('en-US') : undefined,
+    facts.licenseClass && font.webTiers ? 'Requested license class — ' + facts.licenseClass : undefined,
     facts.licenseTerm ? 'Requested term — ' + facts.licenseTerm : undefined,
     '',
     facts.role === 'client'

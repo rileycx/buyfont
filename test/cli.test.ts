@@ -232,3 +232,21 @@ test('CLI profile links stay out of the site and apply only to that site', async
   assert.deepEqual(await result('project', '--unlink', ...root), { profile: 'studio', linked: false });
   assert((await result('plan', 'Söhne Buch', '--offline', ...root)).missing.includes('licensee'));
 });
+
+test('a foundry can validate a static listing locally without a checkout, network or account', async (t) => {
+  const dir = await isolated(t);
+  const sample = await result('manifest');
+  const path = join(dir, 'buyfont.json');
+  await writeFile(path, JSON.stringify(sample));
+  const { valid, products, checkout, publishAt } = await result('manifest', path);
+  assert.equal(valid, true);
+  assert.equal(products, 1);
+  assert.equal(checkout, 'link');
+  assert.equal(publishAt, 'https://example.org/.well-known/buyfont.json');
+  sample.products[0].url = 'https://another.example/web';
+  await writeFile(path, JSON.stringify(sample));
+  await assert.rejects(cli('manifest', path, '--json'), (err) =>
+    JSON.parse((err as { stdout: string }).stdout).error.includes('same origin'),
+  );
+  assert.deepEqual(await readdir(dir), ['buyfont.json']);
+});

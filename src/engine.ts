@@ -7,6 +7,7 @@ import {
   webQuery,
   lookupDirectory,
 } from './catalog/index.js';
+import { tierMetric, planWebTiers } from './catalog/tiers.js';
 import { followedListings } from './catalog/follow.js';
 import { offlineFamilies } from './catalog/public.js';
 import { planSelection, selectionOptions } from './providers/selection.js';
@@ -124,6 +125,7 @@ export async function applyProject(request: Purchase, font: Font) {
     'licensee',
     'domain',
     differentSite && font.metric !== 'employees' ? undefined : font.metric,
+    !differentSite ? tierMetric(font, request) : undefined,
     font.id.startsWith('foundry:rene:') && !differentSite ? 'monthlyPageviews' : undefined,
     provider === 'swiss' && request.swissPlan === 'company' ? 'companyEmployees' : undefined,
     font.hasDesktopTier && !differentSite ? 'desktopComputers' : undefined,
@@ -236,13 +238,18 @@ export async function planFor(request: Purchase, font: Font, buy: boolean): Prom
         'This tool handles website embedding. Check the seller’s terms for this other use before purchasing.',
     };
   if (
+    (request.licenseClass !== undefined && !font.webTiers) ||
     (adapter !== 'swiss' &&
       (request.swissPlan !== undefined ||
         request.sharingExtension !== undefined ||
-        (request.companyEmployees !== undefined && font.metric !== 'companyEmployees'))) ||
+        (request.companyEmployees !== undefined &&
+          font.metric !== 'companyEmployees' &&
+          !font.webTiers))) ||
     (request.licenseTerm && !font.durationChoices) ||
     (request.desktopComputers !== undefined && !font.hasDesktopTier) ||
-    (request.monthlyViews !== undefined && font.metric !== 'monthlyViews')
+    (request.monthlyViews !== undefined &&
+      font.metric !== 'monthlyViews' &&
+      tierMetric(font, request) !== 'monthlyViews')
   ) {
     return {
       ...base,
@@ -280,6 +287,7 @@ export async function planFor(request: Purchase, font: Font, buy: boolean): Prom
       return { ...base, message: friendly(e), fallback: webQuery(font.family) };
     }
   }
+  if (font.webTiers) return planWebTiers(font, request);
   if (font.publishedStyles) base.options = { styles: font.publishedStyles };
   if (font.metric || font.publishedStyles) {
     const sizing = {
@@ -362,6 +370,9 @@ export function agentTask(plan: Plan) {
     Website: request.domain,
     Use: request.use,
     'Buying for': request.role,
+    'License class': request.licenseClass,
+    'Published option to verify': plan.webTier?.name,
+    'Web module': plan.webTier?.webModule,
     'Enterprise pricing':
       request.enterprise === undefined ? undefined : request.enterprise ? 'yes' : 'no',
     'Monthly pageviews': request.monthlyPageviews,

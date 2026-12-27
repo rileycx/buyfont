@@ -1,8 +1,9 @@
 import { z } from 'zod';
+import { planWebTiers, tierMetric } from './catalog/tiers.js';
 import { cartProvider, selectionProvider } from './capabilities.js';
 import { resolveFont, applyProject, planFor } from './engine.js';
 import { projectKits, profile } from './vault.js';
-import { projectName, purchaseSchema, same, friendly, type Font, type Kit } from './types.js';
+import { details, projectName, purchaseSchema, same, friendly, type Font, type Kit } from './types.js';
 
 export const planningSchema = z.strictObject({
   fonts: z
@@ -15,7 +16,21 @@ export const planningSchema = z.strictObject({
     .optional()
     .describe('Use the bundled public index, without making any network requests.'),
   profile: projectName.optional(),
+  usage: details
+    .pick({
+      monthlyPageviews: true,
+      monthlyVisitors: true,
+      monthlyViews: true,
+      employees: true,
+      companyEmployees: true,
+      desktopComputers: true,
+    })
+    .optional()
+    .describe(
+      'Known figures for this project. Keep the seller’s units distinct. Used only for local planning.',
+    ),
   swissPlan: purchaseSchema.shape.swissPlan,
+  licenseClass: purchaseSchema.shape.licenseClass,
 });
 
 const listing = ({ id, family, seller, url }: Font) => ({ id, family, seller, url });
@@ -62,15 +77,20 @@ async function one(
   if (swiss) request.swissPlan = project.swissPlan;
   // Leave the owner and site unset while asking the adapter for its questions. Only
   // merge project facts after that call. No shop receives a project value.
-  const plan = await planFor(request, match, false);
+  if (match.webTiers) request.licenseClass = project.licenseClass;
+  const draft = await planFor(request, match, false);
   const filled = { ...request, profile: project.profile };
   await applyProject(filled, match);
-  const questions = plan.questions?.filter(({ field }) => filled[field] === undefined) ?? [];
+  const sizes = { ...filled, ...project.usage };
+  const key = tierMetric(match, request);
+  if (key && project.usage?.[key] !== undefined) filled[key] = project.usage[key];
+  const plan = match.webTiers ? planWebTiers(match, filled) : draft;
+  const questions = plan.questions?.filter(({ field }) => sizes[field] === undefined) ?? [];
   const metric = swiss
     ? request.swissPlan === 'company'
       ? 'companyEmployees'
       : undefined
-    : match.metric;
+    : (match.metric ?? tierMetric(match, request));
   const route =
     match.source === 'direct'
       ? 'connected_seller'
@@ -84,8 +104,11 @@ async function one(
     status: plan.status === 'manual_review' ? 'verify_seller' : 'commercial',
     route,
     metric,
+    ...(match.webTiers
+      ? { webTiers: match.webTiers, webTier: plan.webTier, actionUrl: plan.actionUrl }
+      : {}),
     ...(swiss && !request.swissPlan ? { companyMetric: 'companyEmployees' } : {}),
-    ...(plan.status === 'manual_review' ? { message: plan.message } : {}),
+    ...(plan.status === 'manual_review' || match.webTiers ? { message: plan.message } : {}),
     questions,
     records: prior,
   };

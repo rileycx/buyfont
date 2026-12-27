@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "example",
+  "name": "Example Type",
+  "origin": "https://example.org",
+  "termsUrl": "https://example.org/terms/web",
+  "checkout": "link",
+  "products": [
+    {
+      "sku": "example-sans",
+      "family": "Example Sans",
+      "url": "https://example.org/fonts/example-sans",
+      "metric": "monthlyPageviews",
+      "styles": ["Regular", "Bold"]
+    }
+  ]
+}

@@ -112,7 +112,65 @@ export const projectName = z
     /^[a-zA-Z0-9_-]{1,40}$/,
     'Use up to 40 letters, digits, dashes or underscores for this project.',
   );
+const licenseClass = z.enum(['personal', 'commercial']);
+const quantity = z.number().int().min(0).max(1e12);
+const tier = z.strictObject({
+  name: label,
+  url: productLink,
+  licenseClass: licenseClass.optional(),
+  webModule: label.optional(),
+  termsUrl: productLink.optional(),
+  billing: z.enum(['recurring', 'quote']).optional(),
+  note: label.optional(),
+  range: z
+    .strictObject({
+      metric: z.enum([
+        'monthlyPageviews',
+        'monthlyViews',
+        'monthlyVisitors',
+        'employees',
+        'companyEmployees',
+      ]),
+      min: quantity,
+      max: quantity.optional(),
+    })
+    .optional(),
+});
+export const webTiersSchema = z
+  .strictObject({
+    checkedOn: z.iso.date(),
+    source: productLink,
+    options: z.array(tier).min(1).max(100),
+  })
+  .superRefine(({ options }, ctx) => {
+    const metrics = new Map<string, string>();
+    const classified = options[0]?.licenseClass !== undefined;
+    for (const [index, option] of options.entries()) {
+      const key = option.licenseClass ?? '';
+      const m = option.range?.metric ?? '';
+      const range = option.range;
+      if (
+        classified !== (option.licenseClass !== undefined) ||
+        (metrics.has(key) && metrics.get(key) !== m) ||
+        (range && range.max !== undefined && range.min > range.max)
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['options', index],
+          message:
+            'List consistent usage classes, one metric per class and inclusive ascending ranges.',
+        });
+      }
+      metrics.set(key, m);
+    }
+  });
+export type WebTiers = z.output<typeof webTiersSchema>;
 export const purchaseSchema = details.extend({
+  licenseClass: licenseClass
+    .optional()
+    .describe(
+      'Only for a seller that distinguishes personal from commercial web licenses. Never infer personal eligibility.',
+    ),
   font: z
     .string()
     .trim()
@@ -177,6 +235,7 @@ export interface Font {
   license?: string;
   metric?: 'employees' | 'companyEmployees' | 'monthlyPageviews' | 'monthlyVisitors' | 'monthlyViews';
   durationChoices?: string[];
+  webTiers?: WebTiers;
   hasDesktopTier?: boolean;
   publishedStyles?: string[];
   aliases?: string[];
@@ -200,6 +259,7 @@ export type FieldName =
   | 'licenseTerm'
   | 'monthlyViews'
   | 'desktopComputers'
+  | 'licenseClass'
   | 'swissPlan'
   | 'companyEmployees'
   | 'sharingExtension';
@@ -268,6 +328,8 @@ export interface Plan {
   };
   notes?: string[];
   offer?: Offer;
+  /** Published, provisional web terms. Never a verified quote. */
+  webTier?: WebTiers['options'][number];
   /** Checked on the product page. This is neither a prepared cart nor a final quote. */
   selection?: {
     lines: string[];

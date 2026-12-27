@@ -99,6 +99,15 @@ try {
   }
   await server(dest, async (client, tools) => {
     assert.deepEqual(tools, manifest.tools);
+    assert(tools.some((t) => t.name === 'project_fonts'));
+    const plan = await client.callTool({
+      name: 'plan_fonts',
+      arguments: { fonts: ['Inter Bold', 'Klavika'], offline: true },
+    });
+    assert.deepEqual(
+      plan.structuredContent.items.map((f) => f.status),
+      ['open_catalog', 'verify_seller'],
+    );
     const query = await client.callTool({ name: 'buy_font', arguments: { font: 'foundry:jtd:oculi' } });
     assert.equal(query.structuredContent?.status, 'needs_info');
     const demo = await client.callTool({ name: 'demo_purchase', arguments: {} });

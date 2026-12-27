@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ensure, label, productLink, publicLink, type Font } from './types.js';
+import { ensure, label, productLink, publicLink, webTiersSchema, type Font } from './types.js';
 import { fetchJson } from './net.js';
 
 export const discoveryPath = '/.well-known/buyfont.json';
@@ -22,6 +22,7 @@ const entry = z.strictObject({
   styles: z.array(label).min(1).max(500).optional(),
   aliases: z.array(label).max(40).optional(),
   metric: metricSchema.optional(),
+  webTiers: webTiersSchema.optional(),
   hasDesktopTier: z.boolean().optional(),
 });
 export const manifestSchema = z
@@ -42,6 +43,18 @@ export const manifestSchema = z
           code: 'custom',
           message: 'The product must be on the same origin.',
           path: ['products', i, 'url'],
+        });
+      if (
+        p.webTiers &&
+        (s.checkout !== 'link' ||
+          p.hasDesktopTier ||
+          p.metric ||
+          p.webTiers.options.some((t) => new URL(t.url).origin !== s.origin))
+      )
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Public tiers need link mode, their own metrics and same-origin product links.',
+          path: ['products', i, 'webTiers'],
         });
       if (seen.has(p.sku))
         ctx.addIssue({
@@ -76,6 +89,7 @@ export function publishedListings(raw: unknown): Font[] {
     ...(p.styles ? { publishedStyles: p.styles } : {}),
     ...(s.termsUrl ? { termsUrl: s.termsUrl } : {}),
     ...(p.metric ? { metric: p.metric } : {}),
+    ...(p.webTiers ? { webTiers: p.webTiers } : {}),
     ...(p.hasDesktopTier ? { hasDesktopTier: true } : {}),
     notes: [
       'Check this listing and the current license with the seller. No payment connection is implied.',

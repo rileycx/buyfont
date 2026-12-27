@@ -2,7 +2,7 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { lockSchema } from '../dist/project/index.js';
 import { z } from 'zod';
 import { manifestSchema } from '../dist/discovery.js';
-import { registrySchema } from '../dist/registry.js';
+import { registrySchema, indexSchema } from '../dist/registry.js';
 import { openSnapshotSchema } from '../dist/catalog/public.js';
 import { reviewTermsSchema } from '../dist/checkout/terms.js';
 import { storeSchema } from '../dist/checkout/seller.js';
@@ -22,6 +22,7 @@ const inputs = {
   purchase: purchaseSchema,
   'fonts-lock': lockSchema,
   buyfont: manifestSchema,
+  'registry-index': indexSchema,
   catalog: registrySchema,
   'open-catalog': openSnapshotSchema,
   terms: termsSchema,
@@ -37,6 +38,11 @@ const inputs = {
 await mkdir('schemas', { recursive: true });
 for (const [name, input] of Object.entries(inputs)) {
   const schema = z.toJSONSchema(input, { io: 'input', target: 'draft-2020-12' });
+  if (name === 'buyfont') {
+    schema.if = { properties: { checkout: { const: 'buyfont-v1' } }, required: ['checkout'] };
+    schema.then = { properties: { products: { items: { required: ['styles'] } } } };
+    schema.properties.products.items.properties.styles.uniqueItems = true;
+  }
   if (name === 'review-terms')
     schema.oneOf = [{ required: ['paymentLabel'] }, { required: ['paymentChoices'] }];
   await writeFile(

@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
 import { openIndex } from '../dist/providers/open.js';
 import { openSnapshotSchema } from '../dist/catalog/public.js';
-import { publicCatalog } from '../dist/registry.js';
+import { publicCatalog, indexSchema } from '../dist/registry.js';
 const check = process.argv.includes('--check');
 const refresh = process.argv.includes('--refresh-open');
 assert(!check || !refresh);
@@ -57,7 +57,7 @@ const index = {
     retrievedAt: open.retrievedAt,
   },
 };
-await emit('index.json', JSON.stringify(index, null, 2) + '\n');
+await emit('index.json', JSON.stringify(indexSchema.parse(index), null, 2) + '\n');
 console.log(
   catalog.listings.length +
     ' listings, ' +

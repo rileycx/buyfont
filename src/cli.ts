@@ -34,7 +34,7 @@ import {
 import { followFoundry, unfollowFoundry } from './catalog/follow.js';
 import { connectFoundry, decide, reconcile, view } from './checkout/seller.js';
 import { verifiedTerms, orderSchema } from './checkout/terms.js';
-import { inspectFoundry } from './discovery.js';
+import { inspectFoundry, manifestSchema, discoveryPath } from './discovery.js';
 import { addFont, addKit, auditProject, installProject } from './project/index.js';
 import { localProfile, linkProfile, unlinkProfile } from './project/profile.js';
 import { planFonts } from './plan.js';
@@ -64,6 +64,7 @@ const help = `Buyfont · web font licensing
   buyfont plan "Inter" --offline   Use the bundled index without network access
   buyfont follow ORIGIN [--refresh]  Save a public catalog without connecting payment
   buyfont unfollow ORIGIN           Remove just this local catalog
+  buyfont manifest [FILE]           Print an example or check a local seller manifest
   buyfont seller ORIGIN             Inspect a seller’s public manifest without connecting
   buyfont connect ORIGIN --token-env BUYFONT_TOKEN_NAME    Connect a trusted seller
   buyfont config                    MCP configuration JSON
@@ -89,7 +90,7 @@ const help = `Buyfont · web font licensing
 Pass a name, result ID or public product URL. Use "buyfont buy NAME" for reserved command names.
 Options include --licensee, --domain, --styles, --subsets, --pageviews, --visitors, --employees,
 --role self|client, --standard or --enterprise, --seller URL, --profile, --use,
---term (when a shop offers duration choices), --views (JTD), --computers (JTD or DJR),
+--license-class personal|commercial, --term (when a shop offers duration choices), --views (JTD), --computers (JTD or DJR),
 --swiss-plan personal|company|group, --company-employees N, --sharing or --no-sharing,
 --prepare, --json and --help. Preparing a seller cart may share client details.
 Use --new-license only after checking the existing license and confirming a new one is needed.
@@ -171,6 +172,7 @@ async function run() {
       profile: str,
       term: str,
       'swiss-plan': str,
+      'license-class': str,
       'company-employees': str,
       sharing: flag,
       'no-sharing': flag,
@@ -289,6 +291,24 @@ async function run() {
     json(await connectFoundry(arg, v['token-env']));
     return;
   }
+  if (cmd === 'manifest') {
+    ensure(!third, 'Supply one local manifest file or omit it for an example.');
+    const path = arg ?? fileURLToPath(new URL('../examples/buyfont.json', import.meta.url));
+    const raw = await readJSON(path);
+    const listing = manifestSchema.parse(raw);
+    if (!arg) return json(listing);
+    const data = await readFile(path);
+    ensure(data.length <= 2_000_000, 'Publish a manifest of 2 MB or less.');
+    json({
+      valid: true,
+      id: listing.id,
+      products: listing.products.length,
+      checkout: listing.checkout,
+      publishAt: listing.origin + discoveryPath,
+      bytes: data.length,
+    });
+    return;
+  }
   if (cmd === 'seller') {
     ensure(arg, 'Provide the seller HTTPS origin.');
     json(await inspectFoundry(arg));
@@ -304,8 +324,19 @@ async function run() {
     json(
       await planFonts({
         fonts: pos.slice(1),
+        usage: Object.fromEntries(
+          Object.entries({
+            monthlyPageviews: n(v.pageviews),
+            monthlyVisitors: n(v.visitors),
+            monthlyViews: n(v.views),
+            employees: n(v.employees),
+            companyEmployees: n(v['company-employees']),
+            desktopComputers: n(v.computers),
+          }).filter(([, amount]) => amount !== undefined),
+        ),
         offline: v.offline,
         profile: await savedProfile(),
+        licenseClass: purchaseSchema.shape.licenseClass.parse(v['license-class']),
         swissPlan: purchaseSchema.shape.swissPlan.parse(v['swiss-plan']),
       }),
     );
@@ -574,6 +605,7 @@ async function run() {
           use: v.use,
           licenseTerm: v.term,
           swissPlan: v['swiss-plan'],
+          licenseClass: v['license-class'],
           sharingExtension: v.sharing ? true : v['no-sharing'] ? false : undefined,
           sellerUrl: v.seller,
           prepareCart: v.prepare,

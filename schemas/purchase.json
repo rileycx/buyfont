@@ -58,6 +58,14 @@
         "self"
       ]
     },
+    "licenseClass": {
+      "description": "Only for a seller that distinguishes personal from commercial web licenses. Never infer personal eligibility.",
+      "type": "string",
+      "enum": [
+        "personal",
+        "commercial"
+      ]
+    },
     "font": {
       "type": "string",
       "minLength": 1,

@@ -65,9 +65,11 @@
     "prepare": "npm run build",
     "schema": "node scripts/schema.mjs",
     "registry": "node scripts/registry.mjs",
+    "bundle:registry": "node scripts/registry.mjs --check && node scripts/bundle-registry.mjs",
+    "benchmark:check": "node benchmark/verify.mjs && node benchmark/score.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run build && npm run typecheck && npm run format:check && node scripts/plugin.mjs --check && node scripts/registry.mjs --check && npm test && npm run example:seller && node scripts/check-pack.mjs",
+    "check": "npm run build && npm run typecheck && npm run format:check && node scripts/plugin.mjs --check && npm run bundle:registry && npm run benchmark:check && npm test && npm run example:seller && node scripts/check-pack.mjs",
     "serve": "node dist/cli.js serve",
     "test:checkout": "npm run build && tsx --test test/seller-flow.test.ts",
     "test:stripe": "npm run build && tsx --test test/stripe-sandbox.ts"
