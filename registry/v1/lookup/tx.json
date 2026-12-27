@@ -1,0 +1,5 @@
+{"version":1,"prefix":"tx",
+"entries":[
+{"name":"TX-02","match":"alias","id":"foundry:usgraphics:berkeley-mono","family":"Berkeley Mono","seller":"U.S. Graphics Company","url":"https://usgraphics.com/products/berkeley-mono","termsUrl":"https://usgraphics.com/catalog","capability":"link"},
+{"name":"TX-02 Berkeley Mono","match":"alias","id":"foundry:usgraphics:berkeley-mono","family":"Berkeley Mono","seller":"U.S. Graphics Company","url":"https://usgraphics.com/products/berkeley-mono","termsUrl":"https://usgraphics.com/catalog","capability":"link"}
+]}

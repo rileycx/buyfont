@@ -1,0 +1,10 @@
+{"version":1,"prefix":"ex",
+"entries":[
+{"name":"Excellent","match":"family","id":"foundry:lineto:excellent","family":"Excellent","seller":"Lineto","url":"https://lineto.com/typefaces/excellent","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Executive","match":"family","id":"foundry:optimo:executive","family":"Executive","seller":"Optimo","url":"https://optimo.ch/typefaces/executive","termsUrl":"https://optimo.ch/eula","capability":"link","metric":"monthlyVisitors"},
+{"name":"Exile","match":"family","id":"open:exile","family":"Exile","seller":"Fontsource","url":"https://fontsource.org/fonts/exile","termsUrl":"https://fontsource.org/fonts/exile/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Exo","match":"family","id":"open:exo","family":"Exo","seller":"Fontsource","url":"https://fontsource.org/fonts/exo","termsUrl":"https://fontsource.org/fonts/exo/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Exo 2","match":"family","id":"open:exo-2","family":"Exo 2","seller":"Fontsource","url":"https://fontsource.org/fonts/exo-2","termsUrl":"https://fontsource.org/fonts/exo-2/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Expletus Sans","match":"family","id":"open:expletus-sans","family":"Expletus Sans","seller":"Fontsource","url":"https://fontsource.org/fonts/expletus-sans","termsUrl":"https://fontsource.org/fonts/expletus-sans/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Explora","match":"family","id":"open:explora","family":"Explora","seller":"Fontsource","url":"https://fontsource.org/fonts/explora","termsUrl":"https://fontsource.org/fonts/explora/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

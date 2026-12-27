@@ -1,0 +1,9 @@
+{"version":1,"prefix":"ce",
+"entries":[
+{"name":"CEO","match":"family","id":"foundry:optimo:ceo","family":"CEO","seller":"Optimo","url":"https://optimo.ch/typefaces/ceo","termsUrl":"https://optimo.ch/eula","capability":"link","metric":"monthlyVisitors"},
+{"name":"Cedarville Cursive","match":"family","id":"open:cedarville-cursive","family":"Cedarville Cursive","seller":"Fontsource","url":"https://fontsource.org/fonts/cedarville-cursive","termsUrl":"https://fontsource.org/fonts/cedarville-cursive/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Century Gothic","match":"family","id":"myfonts:century-gothic-font-monotype-imaging","family":"Century Gothic","seller":"MyFonts","publisher":"Monotype","url":"https://www.myfonts.com/collections/century-gothic-font-monotype-imaging","termsUrl":"https://www.myfonts.com/pages/faq","capability":"link","metric":"monthlyPageviews"},
+{"name":"Ceremony","match":"family","id":"foundry:optimo:ceremony","family":"Ceremony","seller":"Optimo","url":"https://optimo.ch/typefaces/ceremony","termsUrl":"https://optimo.ch/eula","capability":"link","metric":"monthlyVisitors"},
+{"name":"Cerne","match":"family","id":"open:cerne","family":"Cerne","seller":"Fontsource","url":"https://fontsource.org/fonts/cerne","termsUrl":"https://fontsource.org/fonts/cerne/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Ceviche One","match":"family","id":"open:ceviche-one","family":"Ceviche One","seller":"Fontsource","url":"https://fontsource.org/fonts/ceviche-one","termsUrl":"https://fontsource.org/fonts/ceviche-one/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

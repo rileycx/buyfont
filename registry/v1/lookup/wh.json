@@ -1,0 +1,7 @@
+{"version":1,"prefix":"wh",
+"entries":[
+{"name":"Whisper","match":"family","id":"open:whisper","family":"Whisper","seller":"Fontsource","url":"https://fontsource.org/fonts/whisper","termsUrl":"https://fontsource.org/fonts/whisper/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Whyte","match":"alias","id":"dinamo:whyte","family":"ABC Whyte","seller":"Dinamo","url":"https://abcdinamo.com/buy/whyte","termsUrl":"https://abcdinamo.com/licenses","capability":"cart","metric":"employees"},
+{"name":"Whyte Inktrap","match":"alias","id":"dinamo:whyte:whyte-inktrap","family":"ABC Whyte Inktrap","seller":"Dinamo","url":"https://abcdinamo.com/buy/whyte","termsUrl":"https://abcdinamo.com/licenses","capability":"cart","metric":"employees"},
+{"name":"Whyte Mono","match":"alias","id":"dinamo:whyte:whyte-mono","family":"ABC Whyte Mono","seller":"Dinamo","url":"https://abcdinamo.com/buy/whyte","termsUrl":"https://abcdinamo.com/licenses","capability":"cart","metric":"employees"}
+]}

@@ -1,0 +1,5 @@
+{"version":1,"prefix":"vu",
+"entries":[
+{"name":"Vujahday Script","match":"family","id":"open:vujahday-script","family":"Vujahday Script","seller":"Fontsource","url":"https://fontsource.org/fonts/vujahday-script","termsUrl":"https://fontsource.org/fonts/vujahday-script/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Vulf","match":"family","id":"foundry:ohno:vulf","family":"Vulf","seller":"OH no Type Co","url":"https://ohnotype.co/fonts/vulf","termsUrl":"https://ohnotype.co/info/licenses/web","capability":"selection","metric":"monthlyPageviews"}
+]}

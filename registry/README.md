@@ -2,14 +2,45 @@
 
 This is a set of JSON files that anyone can read, mirror or use in another tool. You do not need a Buyfont account, a commerce platform or a running server. The registry identifies products and licensing questions. Only the seller can offer current terms and issue a commercial license.
 
+## Look up one family
+
+A single HTTPS GET retrieves a small JSON file. The URL contains just a name prefix. The buyer’s name, domain, project details and payment information stay out of this request.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/rileycx/buyfont/main/registry/v1/lookup/go.json |
+  jq '.entries[] | select(.name == "Gotham")'
+```
+
+Use the public family name alone. Normalize to Unicode NFKD, lowercase and retain ASCII letters and digits. Use the first two characters, one if there is only one, or `other` if none remain. The path is `registry/v1/lookup/<prefix>.json`. For example, [Söhne](https://raw.githubusercontent.com/rileycx/buyfont/main/registry/v1/lookup/so.json) uses `so`. [Inter](https://raw.githubusercontent.com/rileycx/buyfont/main/registry/v1/lookup/in.json) uses `in`.
+
+```js
+const family = 'Söhne';
+const prefix =
+  family
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .slice(0, 2) || 'other';
+const base = 'https://raw.githubusercontent.com/rileycx/buyfont/main/registry/v1/lookup/';
+const response = await fetch(base + prefix + '.json');
+if (!response.ok) throw new Error('No lookup page available. Check the public index.');
+const { entries } = await response.json();
+const key = (s) => s.normalize('NFC').trim().toLowerCase();
+const candidates = entries.filter((item) => key(item.name) === key(family));
+```
+
+A prefix selects a file. Match the **full** `name` and examine every candidate. `match` is `family`, `alias` or `related`. A related result is only a suggestion. Confirm ambiguous editions with the buyer. A missing page or name leaves the answer unresolved. `open_catalog` points to a package that needs verification. `reference_only` provides information and cannot authorize an order or web use. Name counts include aliases and related suggestions. They exceed the number of products.
+
+The [lookup index](v1/lookup/index.json) lists each page and its checksum. See the [page schema](../schemas/lookup.json) and [index schema](../schemas/lookup-index.json). The two original v1 catalog files below keep their existing format. The [MyFonts collection data](myfonts.json) includes publisher and collection handle. Join to the seller catalog using `myfonts:` followed by the handle. A family page has `link` capability even when a live variant can be found for a particular cut.
+
 ## Read the public data
 
-- [Download the complete data archive](https://github.com/rileycx/buyfont/releases/download/v0.7.0/buyfont-registry-v1.zip) including all three schemas and an [example manifest](../examples/buyfont.json). The archive contains no executable code.
+- [Download the complete data archive](https://github.com/rileycx/buyfont/releases/download/v0.8.0/buyfont-registry-v1.zip) including the schemas and an [example manifest](../examples/buyfont.json). The archive contains no executable code.
 - [Index schema](../schemas/registry-index.json) and [index with SHA-256 checksums](https://raw.githubusercontent.com/rileycx/buyfont/main/registry/v1/index.json)
 - [Foundry listings](https://raw.githubusercontent.com/rileycx/buyfont/main/registry/v1/catalog.json) and [schema](../schemas/catalog.json)
 - [Fontsource names and license identifiers](https://raw.githubusercontent.com/rileycx/buyfont/main/registry/v1/open.json) and [schema](../schemas/open-catalog.json)
 
-Replace `main` in all links with the same release tag or commit for repeatable builds. Resolve each file path relative to the index. The paths in the v1 index are fixed to `catalog.json` and `open.json`. Verify their exact bytes before parsing. The digest verifies agreement with that index. Use the [release checksums](https://github.com/rileycx/buyfont/releases/download/v0.7.0/SHA256SUMS) from a trusted release, or pin the commit independently. The files contain public metadata only. They include no font binaries, carts, buyer records, payment details or price guarantees.
+Replace `main` in all links with the same release tag or commit for repeatable builds. Resolve each file path relative to the index. The paths in the v1 index are fixed to `catalog.json` and `open.json`. Verify their exact bytes before parsing. The digest verifies agreement with that index. Use the [release checksums](https://github.com/rileycx/buyfont/releases/download/v0.8.0/SHA256SUMS) from a trusted release, or pin the commit independently. The files contain public metadata only. They include no font binaries, carts, buyer records, payment details or price guarantees.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/rileycx/buyfont/main/registry/v1/catalog.json |
@@ -21,6 +52,7 @@ From the extracted archive, verify both files without an account, npm or Buyfont
 ```sh
 cd registry/v1
 jq -r '.catalog, .open | [.sha256, .path] | join("  ")' index.json | shasum -a 256 -c -
+(cd lookup && jq -r '.files[] | [.sha256, .path] | join("  ")' index.json | shasum -a 256 -c -)
 ```
 
 For a local lookup, run `buyfont plan "Söhne Buch" "Inter Bold" --offline`. For read-only MCP, use `buyfont mcp --catalog-only`. Add `--offline` to disable all remote lookups. Both server modes expose only `plan_fonts` and exclude private records and connected accounts.

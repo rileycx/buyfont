@@ -1,0 +1,7 @@
+{"version":1,"prefix":"bp",
+"entries":[
+{"name":"Bpmf Huninn","match":"family","id":"open:bpmf-huninn","family":"Bpmf Huninn","seller":"Fontsource","url":"https://fontsource.org/fonts/bpmf-huninn","termsUrl":"https://fontsource.org/fonts/bpmf-huninn/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Bpmf Iansui","match":"family","id":"open:bpmf-iansui","family":"Bpmf Iansui","seller":"Fontsource","url":"https://fontsource.org/fonts/bpmf-iansui","termsUrl":"https://fontsource.org/fonts/bpmf-iansui/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Bpmf Zihi Kai Std","match":"family","id":"open:bpmf-zihi-kai-std","family":"Bpmf Zihi Kai Std","seller":"Fontsource","url":"https://fontsource.org/fonts/bpmf-zihi-kai-std","termsUrl":"https://fontsource.org/fonts/bpmf-zihi-kai-std/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"bpmn","match":"family","id":"open:bpmn","family":"bpmn","seller":"Fontsource","url":"https://fontsource.org/fonts/bpmn","termsUrl":"https://fontsource.org/fonts/bpmn/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

@@ -1,0 +1,8 @@
+{"version":1,"prefix":"od",
+"entries":[
+{"name":"Ode Sans","match":"family","id":"open:ode-sans","family":"Ode Sans","seller":"Fontsource","url":"https://fontsource.org/fonts/ode-sans","termsUrl":"https://fontsource.org/fonts/ode-sans/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Odibee Sans","match":"family","id":"open:odibee-sans","family":"Odibee Sans","seller":"Fontsource","url":"https://fontsource.org/fonts/odibee-sans","termsUrl":"https://fontsource.org/fonts/odibee-sans/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Odie V1","match":"family","id":"fontdue:nord:odie-v1","family":"Odie V1","seller":"Type Du Nord","url":"https://www.typedunord.com/fonts/odie-v1","termsUrl":"https://www.typedunord.com/license","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Odor Mean Chey","match":"family","id":"open:odor-mean-chey","family":"Odor Mean Chey","seller":"Fontsource","url":"https://fontsource.org/fonts/odor-mean-chey","termsUrl":"https://fontsource.org/fonts/odor-mean-chey/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Odra Sans","match":"family","id":"open:odra-sans","family":"Odra Sans","seller":"Fontsource","url":"https://fontsource.org/fonts/odra-sans","termsUrl":"https://fontsource.org/fonts/odra-sans/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

@@ -1,0 +1,6 @@
+{"version":1,"prefix":"az",
+"entries":[
+{"name":"Azeret","match":"family","id":"foundry:displaay:azeret","family":"Azeret","seller":"Displaay","url":"https://displaay.net/typeface/azeret","termsUrl":"https://displaay.net/help/licenses","capability":"link","metric":"companyEmployees"},
+{"name":"Azeret Mono","match":"family","id":"open:azeret-mono","family":"Azeret Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/azeret-mono","termsUrl":"https://fontsource.org/fonts/azeret-mono/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Azzurri","match":"family","id":"foundry:commercial:azzurri","family":"Azzurri","seller":"Commercial Type","url":"https://commercialtype.com/catalog/azzurri","termsUrl":"https://commercialtype.com/eula","capability":"cart","metric":"monthlyVisitors"}
+]}

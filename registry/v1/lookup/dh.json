@@ -1,0 +1,6 @@
+{"version":1,"prefix":"dh",
+"entries":[
+{"name":"Dhivehi Muraka","match":"family","id":"open:dhivehi-muraka","family":"Dhivehi Muraka","seller":"Fontsource","url":"https://fontsource.org/fonts/dhivehi-muraka","termsUrl":"https://fontsource.org/fonts/dhivehi-muraka/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Dhurjati","match":"family","id":"open:dhurjati","family":"Dhurjati","seller":"Fontsource","url":"https://fontsource.org/fonts/dhurjati","termsUrl":"https://fontsource.org/fonts/dhurjati/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Dhyana","match":"family","id":"open:dhyana","family":"Dhyana","seller":"Fontsource","url":"https://fontsource.org/fonts/dhyana","termsUrl":"https://fontsource.org/fonts/dhyana/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

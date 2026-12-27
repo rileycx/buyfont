@@ -1,0 +1,5 @@
+{"version":1,"prefix":"ot",
+"entries":[
+{"name":"Otomanopee One","match":"family","id":"open:otomanopee-one","family":"Otomanopee One","seller":"Fontsource","url":"https://fontsource.org/fonts/otomanopee-one","termsUrl":"https://fontsource.org/fonts/otomanopee-one/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Otto","match":"alias","id":"dinamo:otto","family":"ABC Otto","seller":"Dinamo","url":"https://abcdinamo.com/buy/otto","termsUrl":"https://abcdinamo.com/licenses","capability":"cart","metric":"employees"}
+]}

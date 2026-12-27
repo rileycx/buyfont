@@ -1,0 +1,7 @@
+{"version":1,"prefix":"on",
+"entries":[
+{"name":"On Top","match":"family","id":"open:on-top","family":"On Top","seller":"Fontsource","url":"https://fontsource.org/fonts/on-top","termsUrl":"https://fontsource.org/fonts/on-top/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Onest","match":"family","id":"open:onest","family":"Onest","seller":"Fontsource","url":"https://fontsource.org/fonts/onest","termsUrl":"https://fontsource.org/fonts/onest/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Only","match":"family","id":"foundry:swiss:only-extended:collection","family":"Only","seller":"Swiss Typefaces","url":"https://www.swisstypefaces.com/fonts/only-extended/","termsUrl":"https://www.swisstypefaces.com/licensing/","capability":"cart"},
+{"name":"Only Extended","match":"family","id":"foundry:swiss:only-extended","family":"Only Extended","seller":"Swiss Typefaces","url":"https://www.swisstypefaces.com/fonts/only-extended/","termsUrl":"https://www.swisstypefaces.com/licensing/","capability":"cart"}
+]}

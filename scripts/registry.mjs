@@ -1,9 +1,9 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
 import { openIndex } from '../dist/providers/open.js';
 import { openSnapshotSchema } from '../dist/catalog/public.js';
-import { publicCatalog, indexSchema } from '../dist/registry.js';
+import { publicCatalog, indexSchema, publicLookups, lookupIndexSchema } from '../dist/registry.js';
 const check = process.argv.includes('--check');
 const refresh = process.argv.includes('--refresh-open');
 assert(!check || !refresh);
@@ -58,6 +58,26 @@ const index = {
   },
 };
 await emit('index.json', JSON.stringify(indexSchema.parse(index), null, 2) + '\n');
+// Keep the v1 index stable for strict clients. The smaller name files have their own index.
+const pages = publicLookups(catalog, open);
+const files = [];
+if (!check) await mkdir(base + 'lookup/', { recursive: true });
+for (const page of pages) {
+  const path = page.prefix + '.json';
+  const { sha256 } = await emit('lookup/' + path, stringify(page, 'entries'));
+  files.push({ path, sha256, entries: page.entries.length });
+}
+const lookup = lookupIndexSchema.parse({
+  version: 1,
+  entries: files.reduce((total, f) => total + f.entries, 0),
+  files,
+});
+await emit('lookup/index.json', stringify(lookup, 'files'));
+const expected = new Set([...files.map((f) => f.path), 'index.json']);
+for (const name of await readdir(base + 'lookup/'))
+  if (name.endsWith('.json'))
+    assert(expected.has(name), 'Remove obsolete generated file ' + base + 'lookup/' + name);
+console.log(lookup.entries + ' name records across ' + files.length + ' public lookup files.');
 console.log(
   catalog.listings.length +
     ' listings, ' +

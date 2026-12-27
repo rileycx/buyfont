@@ -1,0 +1,8 @@
+{"version":1,"prefix":"sw",
+"entries":[
+{"name":"Swanky and Moo Moo","match":"family","id":"open:swanky-and-moo-moo","family":"Swanky and Moo Moo","seller":"Fontsource","url":"https://fontsource.org/fonts/swanky-and-moo-moo","termsUrl":"https://fontsource.org/fonts/swanky-and-moo-moo/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Swear","match":"family","id":"foundry:ohno:swear","family":"Swear","seller":"OH no Type Co","url":"https://ohnotype.co/fonts/swear","termsUrl":"https://ohnotype.co/info/licenses/web","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Sweynheim & Pannartz","match":"family","id":"open:sweynheim-and-pannartz","family":"Sweynheim & Pannartz","seller":"Fontsource","url":"https://fontsource.org/fonts/sweynheim-and-pannartz","termsUrl":"https://fontsource.org/fonts/sweynheim-and-pannartz/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Swirl","match":"family","id":"foundry:blaze:swirl","family":"Swirl","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/swirl","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Switzer","match":"family","id":"foundry:fontshare:switzer","family":"Switzer","seller":"Fontshare","url":"https://www.fontshare.com/fonts/switzer","termsUrl":"https://www.fontshare.com/about","capability":"link"}
+]}

@@ -1,0 +1,10 @@
+{"version":1,"prefix":"za",
+"entries":[
+{"name":"Zain","match":"family","id":"open:zain","family":"Zain","seller":"Fontsource","url":"https://fontsource.org/fonts/zain","termsUrl":"https://fontsource.org/fonts/zain/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Zainer","match":"family","id":"open:zainer","family":"Zainer","seller":"Fontsource","url":"https://fontsource.org/fonts/zainer","termsUrl":"https://fontsource.org/fonts/zainer/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Zak Playful","match":"family","id":"open:zak-playful","family":"Zak Playful","seller":"Fontsource","url":"https://fontsource.org/fonts/zak-playful","termsUrl":"https://fontsource.org/fonts/zak-playful/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Zak Sans","match":"family","id":"open:zak-sans","family":"Zak Sans","seller":"Fontsource","url":"https://fontsource.org/fonts/zak-sans","termsUrl":"https://fontsource.org/fonts/zak-sans/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Zalando Sans","match":"family","id":"open:zalando-sans","family":"Zalando Sans","seller":"Fontsource","url":"https://fontsource.org/fonts/zalando-sans","termsUrl":"https://fontsource.org/fonts/zalando-sans/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Zalando Sans Expanded","match":"family","id":"open:zalando-sans-expanded","family":"Zalando Sans Expanded","seller":"Fontsource","url":"https://fontsource.org/fonts/zalando-sans-expanded","termsUrl":"https://fontsource.org/fonts/zalando-sans-expanded/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Zalando Sans SemiExpanded","match":"family","id":"open:zalando-sans-semiexpanded","family":"Zalando Sans SemiExpanded","seller":"Fontsource","url":"https://fontsource.org/fonts/zalando-sans-semiexpanded","termsUrl":"https://fontsource.org/fonts/zalando-sans-semiexpanded/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

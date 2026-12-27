@@ -1,0 +1,11 @@
+{"version":1,"prefix":"ph",
+"entries":[
+{"name":"Pharma","match":"family","id":"foundry:optimo:pharma","family":"Pharma","seller":"Optimo","url":"https://optimo.ch/typefaces/pharma","termsUrl":"https://optimo.ch/eula","capability":"link","metric":"monthlyVisitors"},
+{"name":"Phase Grotesk","match":"family","id":"fontdue:latin:phase-grotesk","family":"Phase Grotesk","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/phase-grotesk","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Phetsarath","match":"family","id":"open:phetsarath","family":"Phetsarath","seller":"Fontsource","url":"https://fontsource.org/fonts/phetsarath","termsUrl":"https://fontsource.org/fonts/phetsarath/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Phill","match":"family","id":"foundry:blaze:phill","family":"Phill","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/phill","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Phill Soft","match":"family","id":"foundry:blaze:phill-soft","family":"Phill Soft","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/phill-soft","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Philosopher","match":"family","id":"open:philosopher","family":"Philosopher","seller":"Fontsource","url":"https://fontsource.org/fonts/philosopher","termsUrl":"https://fontsource.org/fonts/philosopher/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Phonic","match":"family","id":"foundry:schick:phonic","family":"Phonic","seller":"Schick Toikka","url":"https://www.schick-toikka.com/phonic","termsUrl":"https://www.schick-toikka.com/licenses","capability":"link","metric":"monthlyVisitors"},
+{"name":"Phudu","match":"family","id":"open:phudu","family":"Phudu","seller":"Fontsource","url":"https://fontsource.org/fonts/phudu","termsUrl":"https://fontsource.org/fonts/phudu/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

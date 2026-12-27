@@ -17,7 +17,9 @@ npm run registry
 npm run check
 ```
 
-Commit the source change and regenerated `registry/v1` files together. The checks rebuild the portable archive, compare generated files and test the current resolver on [100 public requests](benchmark/README.md). The saved benchmark is historical. Keep it independent of later catalog changes.
+For a MyFonts collection, check the family heading, named publisher, Webfonts option and public collection URL. Add the publisher and handle to [myfonts.json](registry/myfonts.json). Keep publisher editions separate. `aliases` are exact names. `relatedNames` only suggest a choice. Include the source URL and date checked in the pull request.
+
+Commit the source change and regenerated `registry/v1` files together. `npm run registry` also rebuilds the static name files. If removing the last name in a file, remove the obsolete generated JSON identified by the check. The checks rebuild the portable archive, compare generated files and test the current resolver on [100 public requests](benchmark/README.md). The saved benchmark is historical. Keep it independent of later catalog changes.
 
 ## Run locally
 

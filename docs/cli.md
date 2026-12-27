@@ -3,7 +3,7 @@
 Use Node.js 22.18 or later with npm.
 
 ```sh
-npm install --global https://github.com/rileycx/buyfont/releases/download/v0.7.0/buyfont-0.7.0.tgz
+npm install --global https://github.com/rileycx/buyfont/releases/download/v0.8.0/buyfont-0.8.0.tgz
 ```
 
 Run `buyfont --help` for a summary or `buyfont --version` for the installed version. In a built checkout, `node dist/cli.js` is equivalent to `buyfont`.
@@ -14,6 +14,7 @@ Run `buyfont --help` for a summary or `buyfont --version` for the installed vers
 buyfont plan "Söhne Buch" "GT America" "Inter Bold" --offline
 buyfont plan "Berkeley Mono" --license-class commercial --company-employees 12 --offline
 buyfont plan "Suisse Intl" "ABC Diatype" --profile studio
+buyfont plan "Gotham Book" "Futura" "SF Pro" --offline
 buyfont search "Klavika" --offline --json
 ```
 

@@ -1,0 +1,9 @@
+{"version":1,"prefix":"sn",
+"entries":[
+{"name":"SN Pro","match":"family","id":"open:sn-pro","family":"SN Pro","seller":"Fontsource","url":"https://fontsource.org/fonts/sn-pro","termsUrl":"https://fontsource.org/fonts/sn-pro/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Snark","match":"family","id":"open:snark","family":"Snark","seller":"Fontsource","url":"https://fontsource.org/fonts/snark","termsUrl":"https://fontsource.org/fonts/snark/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Snatch","match":"family","id":"fontdue:latin:snatch","family":"Snatch","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/snatch","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Sniglet","match":"family","id":"open:sniglet","family":"Sniglet","seller":"Fontsource","url":"https://fontsource.org/fonts/sniglet","termsUrl":"https://fontsource.org/fonts/sniglet/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Snippet","match":"family","id":"open:snippet","family":"Snippet","seller":"Fontsource","url":"https://fontsource.org/fonts/snippet","termsUrl":"https://fontsource.org/fonts/snippet/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Snowburst One","match":"family","id":"open:snowburst-one","family":"Snowburst One","seller":"Fontsource","url":"https://fontsource.org/fonts/snowburst-one","termsUrl":"https://fontsource.org/fonts/snowburst-one/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

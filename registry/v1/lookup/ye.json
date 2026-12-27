@@ -1,0 +1,8 @@
+{"version":1,"prefix":"ye",
+"entries":[
+{"name":"Yellix","match":"family","id":"foundry:displaay:yellix","family":"Yellix","seller":"Displaay","url":"https://displaay.net/typeface/yellix","termsUrl":"https://displaay.net/help/licenses","capability":"link","metric":"companyEmployees"},
+{"name":"Yellowtail","match":"family","id":"open:yellowtail","family":"Yellowtail","seller":"Fontsource","url":"https://fontsource.org/fonts/yellowtail","termsUrl":"https://fontsource.org/fonts/yellowtail/about#license","capability":"open_catalog","license":"Apache-2.0"},
+{"name":"Yeon Sung","match":"family","id":"open:yeon-sung","family":"Yeon Sung","seller":"Fontsource","url":"https://fontsource.org/fonts/yeon-sung","termsUrl":"https://fontsource.org/fonts/yeon-sung/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Yeseva One","match":"family","id":"open:yeseva-one","family":"Yeseva One","seller":"Fontsource","url":"https://fontsource.org/fonts/yeseva-one","termsUrl":"https://fontsource.org/fonts/yeseva-one/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Yesteryear","match":"family","id":"open:yesteryear","family":"Yesteryear","seller":"Fontsource","url":"https://fontsource.org/fonts/yesteryear","termsUrl":"https://fontsource.org/fonts/yesteryear/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

@@ -1,0 +1,5 @@
+{"version":1,"prefix":"qw",
+"entries":[
+{"name":"Qwigley","match":"family","id":"open:qwigley","family":"Qwigley","seller":"Fontsource","url":"https://fontsource.org/fonts/qwigley","termsUrl":"https://fontsource.org/fonts/qwigley/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Qwitcher Grypen","match":"family","id":"open:qwitcher-grypen","family":"Qwitcher Grypen","seller":"Fontsource","url":"https://fontsource.org/fonts/qwitcher-grypen","termsUrl":"https://fontsource.org/fonts/qwitcher-grypen/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

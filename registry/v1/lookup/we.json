@@ -1,0 +1,12 @@
+{"version":1,"prefix":"we",
+"entries":[
+{"name":"Weekly","match":"family","id":"fontdue:latin:weekly","family":"Weekly","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/weekly","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Weightless V1","match":"family","id":"fontdue:nord:weightless-v1","family":"Weightless V1","seller":"Type Du Nord","url":"https://www.typedunord.com/fonts/weightless-v1","termsUrl":"https://www.typedunord.com/license","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Wellfleet","match":"family","id":"open:wellfleet","family":"Wellfleet","seller":"Fontsource","url":"https://fontsource.org/fonts/wellfleet","termsUrl":"https://fontsource.org/fonts/wellfleet/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Welt","match":"family","id":"foundry:blaze:welt","family":"Welt","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/welt","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Wend","match":"family","id":"open:wend","family":"Wend","seller":"Fontsource","url":"https://fontsource.org/fonts/wend","termsUrl":"https://fontsource.org/fonts/wend/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Wend Tail","match":"family","id":"open:wend-tail","family":"Wend Tail","seller":"Fontsource","url":"https://fontsource.org/fonts/wend-tail","termsUrl":"https://fontsource.org/fonts/wend-tail/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Wendy One","match":"family","id":"open:wendy-one","family":"Wendy One","seller":"Fontsource","url":"https://fontsource.org/fonts/wendy-one","termsUrl":"https://fontsource.org/fonts/wendy-one/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Werkdruck","match":"family","id":"fontdue:identity:werkdruck","family":"Werkdruck","seller":"Identity Letters","url":"https://www.identity-letters.com/font-catalog/werkdruck","termsUrl":"https://www.identity-letters.com/eula","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Werksatz","match":"family","id":"fontdue:identity:werksatz","family":"Werksatz","seller":"Identity Letters","url":"https://www.identity-letters.com/font-catalog/werksatz","termsUrl":"https://www.identity-letters.com/eula","capability":"cart","metric":"monthlyPageviews"}
+]}

@@ -1,0 +1,9 @@
+{"version":1,"prefix":"bb",
+"entries":[
+{"name":"BBH Bartle","match":"family","id":"open:bbh-bartle","family":"BBH Bartle","seller":"Fontsource","url":"https://fontsource.org/fonts/bbh-bartle","termsUrl":"https://fontsource.org/fonts/bbh-bartle/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"BBH Bogle","match":"family","id":"open:bbh-bogle","family":"BBH Bogle","seller":"Fontsource","url":"https://fontsource.org/fonts/bbh-bogle","termsUrl":"https://fontsource.org/fonts/bbh-bogle/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"BBH Hegarty","match":"family","id":"open:bbh-hegarty","family":"BBH Hegarty","seller":"Fontsource","url":"https://fontsource.org/fonts/bbh-hegarty","termsUrl":"https://fontsource.org/fonts/bbh-hegarty/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"BBH Sans Bartle","match":"family","id":"open:bbh-sans-bartle","family":"BBH Sans Bartle","seller":"Fontsource","url":"https://fontsource.org/fonts/bbh-sans-bartle","termsUrl":"https://fontsource.org/fonts/bbh-sans-bartle/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"BBH Sans Bogle","match":"family","id":"open:bbh-sans-bogle","family":"BBH Sans Bogle","seller":"Fontsource","url":"https://fontsource.org/fonts/bbh-sans-bogle","termsUrl":"https://fontsource.org/fonts/bbh-sans-bogle/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"BBH Sans Hegarty","match":"family","id":"open:bbh-sans-hegarty","family":"BBH Sans Hegarty","seller":"Fontsource","url":"https://fontsource.org/fonts/bbh-sans-hegarty","termsUrl":"https://fontsource.org/fonts/bbh-sans-hegarty/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

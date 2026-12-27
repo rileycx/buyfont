@@ -1,0 +1,6 @@
+{"version":1,"prefix":"fj",
+"entries":[
+{"name":"Fjalla One","match":"family","id":"open:fjalla-one","family":"Fjalla One","seller":"Fontsource","url":"https://fontsource.org/fonts/fjalla-one","termsUrl":"https://fontsource.org/fonts/fjalla-one/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Fjellrune","match":"family","id":"open:fjellrune","family":"Fjellrune","seller":"Fontsource","url":"https://fontsource.org/fonts/fjellrune","termsUrl":"https://fontsource.org/fonts/fjellrune/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Fjord One","match":"family","id":"open:fjord-one","family":"Fjord One","seller":"Fontsource","url":"https://fontsource.org/fonts/fjord-one","termsUrl":"https://fontsource.org/fonts/fjord-one/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

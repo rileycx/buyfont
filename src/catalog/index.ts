@@ -1,3 +1,5 @@
+import { systemFonts, referenceOnly } from './references.js';
+import { marketFamilies, marketFamily, marketStyle } from './marketplace.js';
 import { communityListings, offlineFamilies } from './public.js';
 import { type Font, normalize, same, productLink, ensure, label } from '../types.js';
 import { commercialFamilies } from './commercial.js';
@@ -391,19 +393,32 @@ export const directory = [
   ...moreListings(),
   ...selectionListings(),
   ...communityListings(),
+  ...marketFamilies,
+  ...systemFonts,
 ];
 export const exact = (f: Font, s: string) =>
   same(f.family, s) || f.aliases?.some((a) => same(a, s)) === true;
-export const nameMatches = (f: Font, s: string) =>
-  [f.family, ...(f.aliases ?? [])].some((a) => normalize(a).includes(normalize(s))) ||
+const relatedMatch = (f: Font, s: string) =>
   !!f.relatedNames?.some(
     (related) =>
       same(related, s) ||
       (normalize(s).startsWith(normalize(related) + ' ') &&
-        sellerStyle.test(normalize(s).slice(normalize(related).length + 1))),
+        (sellerStyle.test(normalize(s).slice(normalize(related).length + 1)) ||
+          (marketFamily(f) && marketStyle(normalize(s).slice(normalize(related).length + 1))))),
   );
+export const nameMatches = (f: Font, s: string) =>
+  [f.family, ...(f.aliases ?? [])].some((a) => normalize(a).includes(normalize(s))) ||
+  relatedMatch(f, s);
 const rank = (f: Font, q: string) =>
-  exact(f, q) ? 0 : normalize(f.family).startsWith(normalize(q)) ? 1 : nameMatches(f, q) ? 2 : 3;
+  exact(f, q)
+    ? 0
+    : relatedMatch(f, q)
+      ? 1
+      : normalize(f.family).startsWith(normalize(q))
+        ? 2
+        : nameMatches(f, q)
+          ? 3
+          : 4;
 export function webQuery(q: string) {
   const query = `"${q}" typeface official foundry webfont license buy`;
   return { query, url: 'https://www.google.com/search?q=' + encodeURIComponent(query) };
@@ -419,6 +434,7 @@ export async function fromUrl(value: string, expected?: string, extra: Font[] = 
     u.pathname = path === '/typefaces/areal' ? '/free/areal' : path.replace('/typefaces/', '/buy/');
   if (u.hostname === 'www.grillitype.com' && path.endsWith('/buy')) u.pathname = path.slice(0, -4);
   const match = [...directory, ...extra.filter((f) => f.id.startsWith('followed:'))].find((f) => {
+    if (!expected && referenceOnly(f)) return false;
     if (expected && !exact(f, expected)) return false;
     // A script-specific page can have different cuts from the default edition.
     if (u.hostname === 'lineto.com' && u.searchParams.has('set')) return false;
@@ -460,21 +476,31 @@ const weight =
   /^(?:(?:extra |ultra |semi |demi )?(?:thin|hairline|extra ?light|light|regular|normal|medium|semi ?bold|demi ?bold|bold|extra ?bold|black|heavy|[1-9]\d{0,2}|1000)(?: italic)?|variable(?: italic)?|italic|[1-9]00i)$/i;
 const sellerStyle =
   /^(?:(?:standard|basic|alt|condensed|compressed|expanded|extended|mono|display|text|headline|narrow|fine|wide) )?(?:hairline|thin|ultra light|extra light|light|book|regular|roman|medium|semibold|semi bold|bold|extra bold|ultra bold|black|heavy|super|ultra|variable|collection|complete family|full family|family)(?: italic| oblique)?$|^(?:(?:extraleicht|leicht|buch|kräftig|halbfett|dreiviertelfett|fett|extrafett)(?: kursiv)?|italic|oblique)$/i;
-export function splitStyle(value: string, catalog: Font[]) {
+function interpretStyle(value: string, catalog: Font[]) {
   if (catalog.some((f) => exact(f, value))) return;
   const words = value.trim().split(/\s+/);
   for (let n = words.length - 1; n > 0 && n >= words.length - 5; n--) {
     const family = words.slice(0, n).join(' ');
     const style = words.slice(n).join(' ');
     const hits = catalog.filter((f) => exact(f, family));
+    if (
+      hits.length > 1 &&
+      (sellerStyle.test(normalize(style)) || marketStyle(style) || weight.test(normalize(style)))
+    )
+      return { choices: hits };
     if (hits.length !== 1) continue;
     const match = hits[0]!;
     if (!['open', 'direct', 'foundry', 'dinamo'].includes(match.source)) continue;
     const allowed = match.source === 'open' ? weight : sellerStyle;
+    if (marketFamily(match) && marketStyle(style)) return { font: match, style };
     const published = match.publishedStyles?.filter((s) => same(s, style));
     if (published?.length === 1) return { font: match, style: published[0]! };
     if (allowed.test(normalize(style))) return { font: match, style };
   }
+}
+export function splitStyle(value: string, catalog: Font[]) {
+  const result = interpretStyle(value, catalog);
+  return result?.font ? { font: result.font, style: result.style } : undefined;
 }
 export function cleanPrompt(value: string) {
   return value
@@ -517,18 +543,22 @@ export async function searchFonts(
   // Known requests resolve locally even when the provider is down. Open
   // downloads still verify the current package, identity and license.
   let index = [...local, ...offlineFamilies()];
-  let parsed = splitStyle(q, index);
-  if (!options.offline && !parsed && !index.some((f) => exact(f, q))) {
+  let parsed = interpretStyle(q, index);
+  // An exact name collision or a known alternate title needs a buyer choice.
+  // A higher-ranked remote suggestion must never silently resolve it.
+  const related = index.some((f) => relatedMatch(f, q));
+  if (!options.offline && !parsed && !related && !index.some((f) => exact(f, q))) {
     const fresh = await openIndex().catch(() => {
       warnings.push('Fontsource is unavailable. Using the bundled directory.');
       return undefined;
     });
     if (fresh) {
       index = [...local, ...fresh];
-      parsed = splitStyle(q, index);
+      parsed = interpretStyle(q, index);
     }
   }
-  if (parsed)
+  if (parsed?.choices) return { results: parsed.choices, warnings, fallback: webQuery(q) };
+  if (parsed?.font)
     return {
       results: [parsed.font],
       warnings,
@@ -540,6 +570,7 @@ export async function searchFonts(
   if (
     !options.offline &&
     options.includeShop !== false &&
+    !related &&
     !matched.some((f) => exact(f, q)) &&
     q.length >= 3
   ) {

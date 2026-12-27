@@ -1,0 +1,12 @@
+{"version":1,"prefix":"em",
+"entries":[
+{"name":"Emblema One","match":"family","id":"open:emblema-one","family":"Emblema One","seller":"Fontsource","url":"https://fontsource.org/fonts/emblema-one","termsUrl":"https://fontsource.org/fonts/emblema-one/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Emeritus","match":"family","id":"foundry:blaze:emeritus","family":"Emeritus","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/emeritus","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Emilys Candy","match":"family","id":"open:emilys-candy","family":"Emilys Candy","seller":"Fontsource","url":"https://fontsource.org/fonts/emilys-candy","termsUrl":"https://fontsource.org/fonts/emilys-candy/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Emine","match":"family","id":"open:emine","family":"Emine","seller":"Fontsource","url":"https://fontsource.org/fonts/emine","termsUrl":"https://fontsource.org/fonts/emine/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Emperator","match":"family","id":"fontdue:latin:emperator","family":"Emperator","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/emperator","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Emperatriz","match":"family","id":"fontdue:latin:emperatriz","family":"Emperatriz","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/emperatriz","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Empo Sans 1","match":"family","id":"open:empo-sans-1","family":"Empo Sans 1","seller":"Fontsource","url":"https://fontsource.org/fonts/empo-sans-1","termsUrl":"https://fontsource.org/fonts/empo-sans-1/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Empo Sans 2","match":"family","id":"open:empo-sans-2","family":"Empo Sans 2","seller":"Fontsource","url":"https://fontsource.org/fonts/empo-sans-2","termsUrl":"https://fontsource.org/fonts/empo-sans-2/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Emy Slab","match":"family","id":"fontdue:latin:emy-slab","family":"Emy Slab","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/emy-slab","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"}
+]}

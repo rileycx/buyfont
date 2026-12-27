@@ -1,0 +1,5 @@
+{"version":1,"prefix":"b6",
+"entries":[
+{"name":"B612","match":"family","id":"open:b612","family":"B612","seller":"Fontsource","url":"https://fontsource.org/fonts/b612","termsUrl":"https://fontsource.org/fonts/b612/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"B612 Mono","match":"family","id":"open:b612-mono","family":"B612 Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/b612-mono","termsUrl":"https://fontsource.org/fonts/b612-mono/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

@@ -1,0 +1,5 @@
+{"version":1,"prefix":"aa",
+"entries":[
+{"name":"Aalto Sans","match":"family","id":"fontdue:latin:aalto-sans","family":"Aalto Sans","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/aalto-sans","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Aaram","match":"family","id":"open:aaram","family":"Aaram","seller":"Fontsource","url":"https://fontsource.org/fonts/aaram","termsUrl":"https://fontsource.org/fonts/aaram/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

@@ -1,0 +1,7 @@
+{"version":1,"prefix":"sq",
+"entries":[
+{"name":"Squada One","match":"family","id":"open:squada-one","family":"Squada One","seller":"Fontsource","url":"https://fontsource.org/fonts/squada-one","termsUrl":"https://fontsource.org/fonts/squada-one/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Square","match":"family","id":"foundry:blaze:square","family":"Square","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/square","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Square Bot Sans","match":"family","id":"open:square-bot-sans","family":"Square Bot Sans","seller":"Fontsource","url":"https://fontsource.org/fonts/square-bot-sans","termsUrl":"https://fontsource.org/fonts/square-bot-sans/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Square Peg","match":"family","id":"open:square-peg","family":"Square Peg","seller":"Fontsource","url":"https://fontsource.org/fonts/square-peg","termsUrl":"https://fontsource.org/fonts/square-peg/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

@@ -1,0 +1,16 @@
+{"version":1,"prefix":"sy",
+"entries":[
+{"name":"Syncopate","match":"family","id":"open:syncopate","family":"Syncopate","seller":"Fontsource","url":"https://fontsource.org/fonts/syncopate","termsUrl":"https://fontsource.org/fonts/syncopate/about#license","capability":"open_catalog","license":"Apache-2.0"},
+{"name":"Syne","match":"family","id":"open:syne","family":"Syne","seller":"Fontsource","url":"https://fontsource.org/fonts/syne","termsUrl":"https://fontsource.org/fonts/syne/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Syne Italic","match":"family","id":"open:syne-italic","family":"Syne Italic","seller":"Fontsource","url":"https://fontsource.org/fonts/syne-italic","termsUrl":"https://fontsource.org/fonts/syne-italic/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Syne Mono","match":"family","id":"open:syne-mono","family":"Syne Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/syne-mono","termsUrl":"https://fontsource.org/fonts/syne-mono/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Syne Tactile","match":"family","id":"open:syne-tactile","family":"Syne Tactile","seller":"Fontsource","url":"https://fontsource.org/fonts/syne-tactile","termsUrl":"https://fontsource.org/fonts/syne-tactile/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Synonym","match":"family","id":"foundry:fontshare:synonym","family":"Synonym","seller":"Fontshare","url":"https://www.fontshare.com/fonts/synonym","termsUrl":"https://www.fontshare.com/about","capability":"link"},
+{"name":"Synt","match":"alias","id":"dinamo:synt","family":"ABC Synt","seller":"Dinamo","url":"https://abcdinamo.com/buy/synt","termsUrl":"https://abcdinamo.com/licenses","capability":"cart","metric":"employees"},
+{"name":"Synt Italic","match":"alias","id":"dinamo:synt:synt-italic","family":"ABC Synt Italic","seller":"Dinamo","url":"https://abcdinamo.com/buy/synt","termsUrl":"https://abcdinamo.com/licenses","capability":"cart","metric":"employees"},
+{"name":"Synt Slant","match":"alias","id":"dinamo:synt:synt-slant","family":"ABC Synt Slant","seller":"Dinamo","url":"https://abcdinamo.com/buy/synt","termsUrl":"https://abcdinamo.com/licenses","capability":"cart","metric":"employees"},
+{"name":"Synt Turbo","match":"alias","id":"dinamo:synt:synt-turbo","family":"ABC Synt Turbo","seller":"Dinamo","url":"https://abcdinamo.com/buy/synt","termsUrl":"https://abcdinamo.com/licenses","capability":"cart","metric":"employees"},
+{"name":"Systm","match":"family","id":"foundry:blaze:systm","family":"Systm","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/systm","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Systm Binary Cryptic","match":"family","id":"foundry:blaze:systm-binary-cryptic","family":"Systm Binary Cryptic","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/systm-binary-cryptic","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Systm Hybrid Reverse","match":"family","id":"foundry:blaze:systm-hybrid-reverse","family":"Systm Hybrid Reverse","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/systm-hybrid-reverse","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"}
+]}

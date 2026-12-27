@@ -1,0 +1,6 @@
+{"version":1,"prefix":"ox",
+"entries":[
+{"name":"Oxanium","match":"family","id":"open:oxanium","family":"Oxanium","seller":"Fontsource","url":"https://fontsource.org/fonts/oxanium","termsUrl":"https://fontsource.org/fonts/oxanium/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Oxygen","match":"family","id":"open:oxygen","family":"Oxygen","seller":"Fontsource","url":"https://fontsource.org/fonts/oxygen","termsUrl":"https://fontsource.org/fonts/oxygen/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Oxygen Mono","match":"family","id":"open:oxygen-mono","family":"Oxygen Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/oxygen-mono","termsUrl":"https://fontsource.org/fonts/oxygen-mono/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

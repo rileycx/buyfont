@@ -3,7 +3,7 @@
 Buyfont is an ESM package for Node.js 22.18+. Install the release in a project, then import the functions you need.
 
 ```sh
-npm install https://github.com/rileycx/buyfont/releases/download/v0.7.0/buyfont-0.7.0.tgz
+npm install https://github.com/rileycx/buyfont/releases/download/v0.8.0/buyfont-0.8.0.tgz
 ```
 
 ## Plan without credentials
@@ -17,6 +17,8 @@ console.log(publicCatalog().listings.length);
 ```
 
 The second argument `true` selects the public catalog only. Use `offline:true` as well to disable external search. `publicCatalog()` returns a fresh v1 seller listing export. See the [portable registry](../registry/README.md) for the separate open index and checksums. Validate public manifests locally with `manifestSchema.parse(data)` or inspect a trusted HTTPS origin with `inspectFoundry(origin)`. `followFoundry(origin, refresh?)` and `unfollowFoundry(origin)` manage public local snapshots. `connectFoundry(origin, tokenEnv)` is a separate, privileged local action.
+
+To use the smaller static pages, `lookupPrefix(family)` returns the file prefix. Validate the response with `lookupSchema` and the list of checksums with `lookupIndexSchema`. Match on the complete name. Preserve all ambiguous candidates. [HTTP example](../registry/README.md#look-up-one-family)
 
 ## Install or restore
 

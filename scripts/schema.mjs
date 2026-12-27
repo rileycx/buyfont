@@ -2,7 +2,8 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { lockSchema } from '../dist/project/index.js';
 import { z } from 'zod';
 import { manifestSchema } from '../dist/discovery.js';
-import { registrySchema, indexSchema } from '../dist/registry.js';
+import { registrySchema, indexSchema, lookupSchema, lookupIndexSchema } from '../dist/registry.js';
+import { collectionsSchema } from '../dist/catalog/marketplace.js';
 import { openSnapshotSchema } from '../dist/catalog/public.js';
 import { reviewTermsSchema } from '../dist/checkout/terms.js';
 import { storeSchema } from '../dist/checkout/seller.js';
@@ -24,6 +25,9 @@ const inputs = {
   buyfont: manifestSchema,
   'registry-index': indexSchema,
   catalog: registrySchema,
+  lookup: lookupSchema,
+  'lookup-index': lookupIndexSchema,
+  myfonts: collectionsSchema,
   'open-catalog': openSnapshotSchema,
   terms: termsSchema,
   'review-terms': reviewTermsSchema,

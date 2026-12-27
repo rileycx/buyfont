@@ -1,0 +1,4 @@
+{"version":1,"prefix":"qe",
+"entries":[
+{"name":"Qesper Display","match":"family","id":"open:qesper-display","family":"Qesper Display","seller":"Fontsource","url":"https://fontsource.org/fonts/qesper-display","termsUrl":"https://fontsource.org/fonts/qesper-display/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

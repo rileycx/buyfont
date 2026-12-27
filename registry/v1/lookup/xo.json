@@ -1,0 +1,5 @@
+{"version":1,"prefix":"xo",
+"entries":[
+{"name":"Xoan","match":"family","id":"open:xoan","family":"Xoan","seller":"Fontsource","url":"https://fontsource.org/fonts/xoan","termsUrl":"https://fontsource.org/fonts/xoan/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Xoan Net Dut","match":"family","id":"open:xoan-net-dut","family":"Xoan Net Dut","seller":"Fontsource","url":"https://fontsource.org/fonts/xoan-net-dut","termsUrl":"https://fontsource.org/fonts/xoan-net-dut/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

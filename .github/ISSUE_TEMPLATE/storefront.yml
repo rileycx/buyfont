@@ -47,4 +47,4 @@ body:
     id: version
     attributes:
       label: Buyfont version and client
-      placeholder: 0.7.0 in Codex CLI
+      placeholder: 0.8.0 in Codex CLI

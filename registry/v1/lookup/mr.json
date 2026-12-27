@@ -1,0 +1,8 @@
+{"version":1,"prefix":"mr",
+"entries":[
+{"name":"Mr Bedfort","match":"family","id":"open:mr-bedfort","family":"Mr Bedfort","seller":"Fontsource","url":"https://fontsource.org/fonts/mr-bedfort","termsUrl":"https://fontsource.org/fonts/mr-bedfort/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Mr Dafoe","match":"family","id":"open:mr-dafoe","family":"Mr Dafoe","seller":"Fontsource","url":"https://fontsource.org/fonts/mr-dafoe","termsUrl":"https://fontsource.org/fonts/mr-dafoe/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Mr De Haviland","match":"family","id":"open:mr-de-haviland","family":"Mr De Haviland","seller":"Fontsource","url":"https://fontsource.org/fonts/mr-de-haviland","termsUrl":"https://fontsource.org/fonts/mr-de-haviland/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Mrs Saint Delafield","match":"family","id":"open:mrs-saint-delafield","family":"Mrs Saint Delafield","seller":"Fontsource","url":"https://fontsource.org/fonts/mrs-saint-delafield","termsUrl":"https://fontsource.org/fonts/mrs-saint-delafield/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Mrs Sheppards","match":"family","id":"open:mrs-sheppards","family":"Mrs Sheppards","seller":"Fontsource","url":"https://fontsource.org/fonts/mrs-sheppards","termsUrl":"https://fontsource.org/fonts/mrs-sheppards/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

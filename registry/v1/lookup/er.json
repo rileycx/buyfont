@@ -1,0 +1,5 @@
+{"version":1,"prefix":"er",
+"entries":[
+{"name":"Ergon","match":"family","id":"foundry:commercial:ergon","family":"Ergon","seller":"Commercial Type","url":"https://commercialtype.com/catalog/ergon","termsUrl":"https://commercialtype.com/eula","capability":"cart","metric":"monthlyVisitors"},
+{"name":"Erica One","match":"family","id":"open:erica-one","family":"Erica One","seller":"Fontsource","url":"https://fontsource.org/fonts/erica-one","termsUrl":"https://fontsource.org/fonts/erica-one/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

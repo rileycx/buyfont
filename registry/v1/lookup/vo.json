@@ -1,0 +1,11 @@
+{"version":1,"prefix":"vo",
+"entries":[
+{"name":"Voces","match":"family","id":"open:voces","family":"Voces","seller":"Fontsource","url":"https://fontsource.org/fonts/voces","termsUrl":"https://fontsource.org/fonts/voces/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Vogy Smog","match":"family","id":"foundry:swiss:vogy","family":"Vogy Smog","seller":"Swiss Typefaces","url":"https://www.swisstypefaces.com/fonts/vogy/","termsUrl":"https://www.swisstypefaces.com/licensing/","capability":"cart"},
+{"name":"Void","match":"family","id":"foundry:optimo:void","family":"Void","seller":"Optimo","url":"https://optimo.ch/typefaces/void","termsUrl":"https://optimo.ch/eula","capability":"link","metric":"monthlyVisitors"},
+{"name":"Volkhov","match":"family","id":"open:volkhov","family":"Volkhov","seller":"Fontsource","url":"https://fontsource.org/fonts/volkhov","termsUrl":"https://fontsource.org/fonts/volkhov/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Vollkorn","match":"family","id":"open:vollkorn","family":"Vollkorn","seller":"Fontsource","url":"https://fontsource.org/fonts/vollkorn","termsUrl":"https://fontsource.org/fonts/vollkorn/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Vollkorn SC","match":"family","id":"open:vollkorn-sc","family":"Vollkorn SC","seller":"Fontsource","url":"https://fontsource.org/fonts/vollkorn-sc","termsUrl":"https://fontsource.org/fonts/vollkorn-sc/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Voltaire","match":"family","id":"open:voltaire","family":"Voltaire","seller":"Fontsource","url":"https://fontsource.org/fonts/voltaire","termsUrl":"https://fontsource.org/fonts/voltaire/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Voskresensky","match":"family","id":"open:voskresensky","family":"Voskresensky","seller":"Fontsource","url":"https://fontsource.org/fonts/voskresensky","termsUrl":"https://fontsource.org/fonts/voskresensky/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

@@ -1,0 +1,5 @@
+{"version":1,"prefix":"gf",
+"entries":[
+{"name":"GFS Didot","match":"family","id":"open:gfs-didot","family":"GFS Didot","seller":"Fontsource","url":"https://fontsource.org/fonts/gfs-didot","termsUrl":"https://fontsource.org/fonts/gfs-didot/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"GFS Neohellenic","match":"family","id":"open:gfs-neohellenic","family":"GFS Neohellenic","seller":"Fontsource","url":"https://fontsource.org/fonts/gfs-neohellenic","termsUrl":"https://fontsource.org/fonts/gfs-neohellenic/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

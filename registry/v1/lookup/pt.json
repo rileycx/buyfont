@@ -1,0 +1,10 @@
+{"version":1,"prefix":"pt",
+"entries":[
+{"name":"PT Mono","match":"family","id":"open:pt-mono","family":"PT Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/pt-mono","termsUrl":"https://fontsource.org/fonts/pt-mono/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"PT Sans","match":"family","id":"open:pt-sans","family":"PT Sans","seller":"Fontsource","url":"https://fontsource.org/fonts/pt-sans","termsUrl":"https://fontsource.org/fonts/pt-sans/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"PT Sans Caption","match":"family","id":"open:pt-sans-caption","family":"PT Sans Caption","seller":"Fontsource","url":"https://fontsource.org/fonts/pt-sans-caption","termsUrl":"https://fontsource.org/fonts/pt-sans-caption/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"PT Sans Narrow","match":"family","id":"open:pt-sans-narrow","family":"PT Sans Narrow","seller":"Fontsource","url":"https://fontsource.org/fonts/pt-sans-narrow","termsUrl":"https://fontsource.org/fonts/pt-sans-narrow/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"PT Serif","match":"family","id":"open:pt-serif","family":"PT Serif","seller":"Fontsource","url":"https://fontsource.org/fonts/pt-serif","termsUrl":"https://fontsource.org/fonts/pt-serif/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"PT Serif Caption","match":"family","id":"open:pt-serif-caption","family":"PT Serif Caption","seller":"Fontsource","url":"https://fontsource.org/fonts/pt-serif-caption","termsUrl":"https://fontsource.org/fonts/pt-serif-caption/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Ptolemy","match":"family","id":"open:ptolemy","family":"Ptolemy","seller":"Fontsource","url":"https://fontsource.org/fonts/ptolemy","termsUrl":"https://fontsource.org/fonts/ptolemy/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

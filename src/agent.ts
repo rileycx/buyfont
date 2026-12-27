@@ -1,8 +1,15 @@
+import { referenceOnly } from './catalog/references.js';
 import { type Plan, type Purchase } from './types.js';
 
 // Stable next actions keep a host from mistaking a seller page, draft or subtotal for an order.
 export function agentPlan(plan: Plan) {
   const { font, request, status, kit, questions, previous } = plan;
+  if (font && referenceOnly(font))
+    return {
+      ...plan,
+      instruction:
+        'Stop here. Do not download, convert, embed or purchase a system font based on developer access. Confirm separate web rights with the rights holder.',
+    };
   if (status === 'delivered' && kit?.kind === 'open') {
     const files = kit.files
       .map((f) => f.name)

@@ -1,0 +1,4 @@
+registry/v1/*.json linguist-generated=true
+registry/v1/lookup/*.json linguist-generated=true
+schemas/*.json linguist-generated=true
+plugins/buyfont/skills/** linguist-generated=true

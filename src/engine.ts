@@ -1,3 +1,4 @@
+import { referenceOnly } from './catalog/references.js';
 import {
   directory,
   exact,
@@ -20,7 +21,15 @@ import { fontdueOptions, planFontdue } from './providers/fontdue.js';
 import { grilliOptions, planGrilli } from './providers/grilli.js';
 import { klimOptions, planKlim } from './providers/klim.js';
 import { planOpen, openById } from './providers/open.js';
-import { planShop, shopById, shopId } from './providers/shop.js';
+import { marketFamily } from './catalog/marketplace.js';
+import {
+  planCollection,
+  collectionChoices,
+  collectionOptions,
+  planShop,
+  shopById,
+  shopId,
+} from './providers/shop.js';
 import { composeInquiry } from './inquiry.js';
 import { profile, priorOrders, existingLicense } from './vault.js';
 import { checkOutstanding } from './checkout/ledger.js';
@@ -50,8 +59,29 @@ async function extraListings() {
   const direct = await sellerCatalog();
   return [...direct, ...(await followedListings([...directory, ...direct]))];
 }
-export const findFonts = async (query: string, offline = false) =>
-  searchFonts(query, { extra: await extraListings(), offline });
+export async function findFonts(query: string, offline = false) {
+  const found = await searchFonts(query, { extra: await extraListings(), offline });
+  if (offline) return found;
+  // Only explicit search enriches an exact collection with live public products.
+  // Ordinary resolution and planning stay local for known names.
+  const name = found.interpretation?.family ?? cleanPrompt(query);
+  const matched = found.results.filter((f) => exact(f, name));
+  if (matched.length === 1 && marketFamily(matched[0]!)) {
+    const collection = matched[0]!;
+    const style = found.interpretation?.style;
+    const cuts = await collectionChoices(collection, style).catch(() => {
+      found.warnings.push('Live products are unavailable. Check the exact collection.');
+      return [];
+    });
+    const products = cuts.filter((cut) => !style || same(style, cut.style)).map((cut) => cut.product);
+    found.results = [
+      collection,
+      ...products,
+      ...found.results.filter((f) => f.id !== collection.id),
+    ].slice(0, 16);
+  }
+  return found;
+}
 
 export async function resolveFont(
   r: Purchase,
@@ -155,12 +185,11 @@ export async function draftInquiry(input: Request): Promise<Plan> {
     actionUrl: font.url,
   };
 }
-export async function requestFont(input: Request, buy = true): Promise<Plan> {
-  const request = purchaseSchema.parse(input);
-  if (!buy) request.prepareCart = false;
-  const resolved = await resolveFont(request);
-  if ('status' in resolved) return resolved;
-  await applyProject(request, resolved);
+async function checkPriorOrder(
+  request: Purchase,
+  resolved: Font,
+  buy: boolean,
+): Promise<Plan | { previous: Awaited<ReturnType<typeof priorOrders>> }> {
   const { licensee, domain } = request;
   const previous =
     licensee && domain && !['open', 'demo'].includes(resolved.source)
@@ -209,7 +238,26 @@ export async function requestFont(input: Request, buy = true): Promise<Plan> {
       }
     }
   }
+  return { previous };
+}
+
+export async function requestFont(input: Request, buy = true): Promise<Plan> {
+  const request = purchaseSchema.parse(input);
+  if (!buy) request.prepareCart = false;
+  const resolved = await resolveFont(request);
+  if ('status' in resolved) return resolved;
+  await applyProject(request, resolved);
+  const earlier = await checkPriorOrder(request, resolved, buy);
+  if ('status' in earlier) return earlier;
+  const previous = earlier.previous;
   const plan = await planFor(request, resolved, buy);
+  // MyFonts may file a receipt under a specific product title (e.g. Gotham
+  // Book) instead of the collection. Check both before returning a handoff.
+  if (marketFamily(resolved) && plan.font?.source === 'shop') {
+    const product = await checkPriorOrder(plan.request, plan.font, buy);
+    if ('status' in product) return product;
+    previous.push(...product.previous);
+  }
   if (plan.status === 'manual_review') plan.inquiry = composeInquiry(resolved, request);
   if (previous.length) {
     plan.previous = previous;
@@ -230,6 +278,7 @@ export async function planFor(request: Purchase, font: Font, buy: boolean): Prom
     message:
       'Check the web rights and exact styles with this seller. Have your agent return a final checkout for approval.',
   };
+  if (referenceOnly(font)) return { ...base, message: font.notes![0]! };
   const adapter = cartProvider(font);
   if (request.use !== 'web' && !(adapter === 'grilli' && request.use === 'web-app'))
     return {
@@ -319,6 +368,16 @@ export async function planFor(request: Purchase, font: Font, buy: boolean): Prom
         : []),
     ];
   }
+  if (marketFamily(font)) {
+    try {
+      return await planCollection(base);
+    } catch {
+      return {
+        ...base,
+        message: 'The live product or tier could not be verified. Check the exact MyFonts listing.',
+      };
+    }
+  }
   return base;
 }
 export async function fontOptions(name: string): Promise<Plan> {
@@ -342,6 +401,7 @@ async function optionsFor(name: string): Promise<Plan> {
   const adapter = cartProvider(base.font);
   if (adapter) return adapters[adapter].options(base);
   if (selectionProvider(base.font)) return selectionOptions(base);
+  if (marketFamily(base.font)) return collectionOptions(base);
   if (base.font.source === 'direct') {
     const styles = base.questions?.find((q) => q.field === 'styles')?.choices ?? [];
     return { ...base, options: { styles } };
@@ -358,12 +418,14 @@ export const demoRequest = (): Request => ({
 export function agentTask(plan: Plan) {
   const { font, request, offer } = plan;
   ensure(font, 'Choose the exact listing first.');
+  if (referenceOnly(font)) return font.notes![0]!;
   const context = Object.entries({
     Font:
       font.source === 'web' && font.family === font.seller
         ? 'Identify the exact font from the product page'
         : font.family,
     Seller: font.seller,
+    Publisher: font.publisher,
     Product: font.url,
     Styles: request.styles?.join(', '),
     Licensee: request.licensee,

@@ -1,0 +1,4 @@
+{"version":1,"prefix":"0x",
+"entries":[
+{"name":"0xProto","match":"family","id":"open:0xproto","family":"0xProto","seller":"Fontsource","url":"https://fontsource.org/fonts/0xproto","termsUrl":"https://fontsource.org/fonts/0xproto/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

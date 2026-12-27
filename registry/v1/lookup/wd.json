@@ -1,0 +1,6 @@
+{"version":1,"prefix":"wd",
+"entries":[
+{"name":"WDXL Lubrifont JP N","match":"family","id":"open:wdxl-lubrifont-jp-n","family":"WDXL Lubrifont JP N","seller":"Fontsource","url":"https://fontsource.org/fonts/wdxl-lubrifont-jp-n","termsUrl":"https://fontsource.org/fonts/wdxl-lubrifont-jp-n/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"WDXL Lubrifont SC","match":"family","id":"open:wdxl-lubrifont-sc","family":"WDXL Lubrifont SC","seller":"Fontsource","url":"https://fontsource.org/fonts/wdxl-lubrifont-sc","termsUrl":"https://fontsource.org/fonts/wdxl-lubrifont-sc/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"WDXL Lubrifont TC","match":"family","id":"open:wdxl-lubrifont-tc","family":"WDXL Lubrifont TC","seller":"Fontsource","url":"https://fontsource.org/fonts/wdxl-lubrifont-tc","termsUrl":"https://fontsource.org/fonts/wdxl-lubrifont-tc/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

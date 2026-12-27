@@ -1,0 +1,5 @@
+{"version":1,"prefix":"af",
+"entries":[
+{"name":"Afacad","match":"family","id":"open:afacad","family":"Afacad","seller":"Fontsource","url":"https://fontsource.org/fonts/afacad","termsUrl":"https://fontsource.org/fonts/afacad/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Afacad Flux","match":"family","id":"open:afacad-flux","family":"Afacad Flux","seller":"Fontsource","url":"https://fontsource.org/fonts/afacad-flux","termsUrl":"https://fontsource.org/fonts/afacad-flux/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

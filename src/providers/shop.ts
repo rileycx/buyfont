@@ -1,3 +1,4 @@
+import { productHandle, marketStyle, collectionProductStyle } from '../catalog/marketplace.js';
 import { version } from '../version.js';
 import { z } from 'zod';
 import { fetchJson } from '../net.js';
@@ -128,7 +129,8 @@ function entry(p: Product, v: Variant, messages: string[]): Font | undefined {
   if (url.origin !== new URL(v.seller.url).origin || !url.pathname.includes('/products/')) return;
   const isMyFonts = official(v);
   const webOffer = p.options.some(
-    (o) => o.name === webTier.name && o.values.some((v) => v.label === webTier.label),
+    (o) =>
+      o.name === webTier.name && o.values.some((v) => v.label === webTier.label && v.exists !== false),
   );
   if (!isMyFonts && !webOffer && !/\b(typeface|font|webfont|webfonts|font family)\b/i.test(p.title))
     return;
@@ -201,6 +203,103 @@ export async function shopSearch(query: string) {
   }
   return [...results.values()].sort((a, b) => Number(!!b.webOffer) - Number(!!a.webOffer));
 }
+// A collection search can return neighboring releases, packs and unrelated
+// items. Only expose individual cuts with the same collection handle, official
+// product origin, exact family prefix and a real Webfonts option.
+export function collectionCut(family: Font, item: Font) {
+  if (!item.webOffer || item.source !== 'shop' || item.metric !== 'monthlyPageviews') return;
+  return collectionProductStyle(family, item.family, item.url);
+}
+export async function collectionChoices(font: Font, cut?: string) {
+  if (!productHandle(font)) return [];
+  const query = font.family + (cut && marketStyle(cut) ? ' ' + normalize(cut) : '');
+  // Never send a buyer field, arbitrary text or private link to the catalog.
+  if (!/^[\p{L}\p{M}\p{N} '\u2019.-]{1,150}$/u.test(query)) return [];
+  const { products, messages } = await catalog('search_catalog', {
+    query,
+    filters: { shops: ['myfonts-production.myshopify.com'] },
+    pagination: { limit: 20 },
+  });
+  const choices = new Map<string, { style: string; product: Font }>();
+  for (const p of products) {
+    for (const v of p.variants) {
+      if (!official(v)) continue;
+      const product = entry(p, v, messages);
+      if (!product) continue;
+      const style = collectionCut(font, product);
+      if (style) choices.set(product.id, { style, product: { ...product, publisher: font.publisher } });
+      break;
+    }
+  }
+  return [...choices.values()];
+}
+export async function collectionOptions(base: Plan): Promise<Plan> {
+  const font = base.font!;
+  if (!productHandle(font))
+    return {
+      ...base,
+      status: 'manual_review',
+      message:
+        'Verify the publisher and cuts on the exact MyFonts page. This family shares a name with another edition.',
+    };
+  const items = await collectionChoices(font).catch(() => []);
+  if (!items.length)
+    return {
+      ...base,
+      status: 'manual_review',
+      message: 'No matching individual web styles were confirmed. Check the exact MyFonts collection.',
+    };
+  return {
+    ...base,
+    options: { styles: [...new Set(items.map((x) => x.style))] },
+    message:
+      'Individual Webfonts candidates returned by the US catalog. Confirm spelling, edition and any additional cuts at the seller.',
+  };
+}
+export async function planCollection(base: Plan): Promise<Plan> {
+  const { font, request } = base;
+  if (!font || !productHandle(font))
+    return {
+      ...base,
+      message:
+        'Confirm the intended publisher on this MyFonts collection. Similar titles cannot establish the edition.',
+    };
+  if (base.questions?.length)
+    return {
+      ...base,
+      status: 'needs_info',
+      message: 'Confirm the exact MyFonts cut, legal owner, website and monthly pageviews.',
+    };
+  if (request.styles?.length !== 1)
+    return {
+      ...base,
+      message:
+        'Check this package or multi-style license directly with MyFonts. No individual item was prepared.',
+    };
+  const raw = request.styles[0]!;
+  const name = raw.toLowerCase().startsWith(font.family.toLowerCase() + ' ')
+    ? raw.slice(font.family.length + 1)
+    : raw;
+  const options = await collectionChoices(font, name);
+  const hits = options.filter((x) => same(x.style, name));
+  if (hits.length !== 1) {
+    const styles = [...new Set(options.map((x) => x.style))];
+    const message =
+      'The catalog did not identify one exact web cut. Verify the edition or provide the exact public product page. No substitution was selected.';
+    if (!styles.length || hits.length) return { ...base, message };
+    return {
+      ...base,
+      message,
+      options: { styles },
+      status: 'needs_info',
+      questions: [{ field: 'styles', prompt: 'Which exact product did you intend?', choices: styles }],
+    };
+  }
+  const { product, style } = hits[0]!;
+  const { sellerUrl: _sellerUrl, ...details } = request;
+  return planShop({ ...details, font: product.id, styles: [style] }, product);
+}
+
 export async function shopByUrl(url: URL) {
   if (url.hostname !== 'www.myfonts.com' || !/^\/products\/[a-zA-Z0-9-]+\/?$/.test(url.pathname))
     return;

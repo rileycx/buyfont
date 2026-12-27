@@ -1,0 +1,5 @@
+{"version":1,"prefix":"ic",
+"entries":[
+{"name":"Iceberg","match":"family","id":"open:iceberg","family":"Iceberg","seller":"Fontsource","url":"https://fontsource.org/fonts/iceberg","termsUrl":"https://fontsource.org/fonts/iceberg/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Iceland","match":"family","id":"open:iceland","family":"Iceland","seller":"Fontsource","url":"https://fontsource.org/fonts/iceland","termsUrl":"https://fontsource.org/fonts/iceland/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

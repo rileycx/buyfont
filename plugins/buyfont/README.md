@@ -7,13 +7,13 @@ Ask your agent to get a web font from its name or a public product page. Buyfont
 In Claude Code, run the following command.
 
 ```text
-/plugin install buyfont --marketplace rileycx/buyfont#v0.7.0
+/plugin install buyfont --marketplace rileycx/buyfont#v0.8.0
 ```
 
 For Codex CLI, run these commands in a terminal.
 
 ```sh
-codex plugin marketplace add rileycx/buyfont --ref v0.7.0
+codex plugin marketplace add rileycx/buyfont --ref v0.8.0
 codex plugin add buyfont@buyfont-tools
 ```
 

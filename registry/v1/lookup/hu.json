@@ -1,0 +1,7 @@
+{"version":1,"prefix":"hu",
+"entries":[
+{"name":"Hubballi","match":"family","id":"open:hubballi","family":"Hubballi","seller":"Fontsource","url":"https://fontsource.org/fonts/hubballi","termsUrl":"https://fontsource.org/fonts/hubballi/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Hubot Sans","match":"family","id":"open:hubot-sans","family":"Hubot Sans","seller":"Fontsource","url":"https://fontsource.org/fonts/hubot-sans","termsUrl":"https://fontsource.org/fonts/hubot-sans/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Huninn","match":"family","id":"open:huninn","family":"Huninn","seller":"Fontsource","url":"https://fontsource.org/fonts/huninn","termsUrl":"https://fontsource.org/fonts/huninn/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Hurricane","match":"family","id":"open:hurricane","family":"Hurricane","seller":"Fontsource","url":"https://fontsource.org/fonts/hurricane","termsUrl":"https://fontsource.org/fonts/hurricane/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

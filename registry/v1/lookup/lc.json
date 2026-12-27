@@ -1,0 +1,5 @@
+{"version":1,"prefix":"lc",
+"entries":[
+{"name":"LCD","match":"family","id":"open:lcd","family":"LCD","seller":"Fontsource","url":"https://fontsource.org/fonts/lcd","termsUrl":"https://fontsource.org/fonts/lcd/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"LCT-Ciburial","match":"family","id":"open:lct-ciburial","family":"LCT-Ciburial","seller":"Fontsource","url":"https://fontsource.org/fonts/lct-ciburial","termsUrl":"https://fontsource.org/fonts/lct-ciburial/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

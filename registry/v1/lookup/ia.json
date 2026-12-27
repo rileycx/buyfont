@@ -1,0 +1,7 @@
+{"version":1,"prefix":"ia",
+"entries":[
+{"name":"Iansui","match":"family","id":"open:iansui","family":"Iansui","seller":"Fontsource","url":"https://fontsource.org/fonts/iansui","termsUrl":"https://fontsource.org/fonts/iansui/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"iA Writer Duo","match":"family","id":"open:ia-writer-duo","family":"iA Writer Duo","seller":"Fontsource","url":"https://fontsource.org/fonts/ia-writer-duo","termsUrl":"https://fontsource.org/fonts/ia-writer-duo/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"iA Writer Mono","match":"family","id":"open:ia-writer-mono","family":"iA Writer Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/ia-writer-mono","termsUrl":"https://fontsource.org/fonts/ia-writer-mono/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"iA Writer Quattro","match":"family","id":"open:ia-writer-quattro","family":"iA Writer Quattro","seller":"Fontsource","url":"https://fontsource.org/fonts/ia-writer-quattro","termsUrl":"https://fontsource.org/fonts/ia-writer-quattro/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

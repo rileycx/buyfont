@@ -1,0 +1,5 @@
+{"version":1,"prefix":"nt",
+"entries":[
+{"name":"NT Somic","match":"family","id":"open:nt-somic","family":"NT Somic","seller":"Fontsource","url":"https://fontsource.org/fonts/nt-somic","termsUrl":"https://fontsource.org/fonts/nt-somic/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"NTR","match":"family","id":"open:ntr","family":"NTR","seller":"Fontsource","url":"https://fontsource.org/fonts/ntr","termsUrl":"https://fontsource.org/fonts/ntr/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

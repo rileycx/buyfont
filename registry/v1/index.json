@@ -2,9 +2,9 @@
   "version": 1,
   "catalog": {
     "path": "catalog.json",
-    "sha256": "6ca90cfb9bec4e608d1fb67152720e549de01b1e1aa55441cdf6e2cfcb1cb6ac",
-    "listings": 1648,
-    "sellers": 35
+    "sha256": "6ab1c6465b6333ff172667ce114fbea855c883fc0a3253c064f6dcc4bea626a0",
+    "listings": 1743,
+    "sellers": 36
   },
   "open": {
     "path": "open.json",

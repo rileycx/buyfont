@@ -1,0 +1,6 @@
+{"version":1,"prefix":"x1",
+"entries":[
+{"name":"x10y12pxDenkiChipHangul","match":"family","id":"open:x10y12px-denki-chip-hangul","family":"x10y12pxDenkiChipHangul","seller":"Fontsource","url":"https://fontsource.org/fonts/x10y12px-denki-chip-hangul","termsUrl":"https://fontsource.org/fonts/x10y12px-denki-chip-hangul/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"x12y12pxMaruMinya","match":"family","id":"open:x12y12px-maru-minya","family":"x12y12pxMaruMinya","seller":"Fontsource","url":"https://fontsource.org/fonts/x12y12px-maru-minya","termsUrl":"https://fontsource.org/fonts/x12y12px-maru-minya/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"x12y12pxMaruMinyaHangul","match":"family","id":"open:x12y12px-maru-minya-hangul","family":"x12y12pxMaruMinyaHangul","seller":"Fontsource","url":"https://fontsource.org/fonts/x12y12px-maru-minya-hangul","termsUrl":"https://fontsource.org/fonts/x12y12px-maru-minya-hangul/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

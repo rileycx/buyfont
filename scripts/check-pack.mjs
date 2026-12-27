@@ -23,6 +23,8 @@ for (const path of [
   'dist/book.js',
   'dist/stripe.js',
   'registry/community.json',
+  'registry/myfonts.json',
+  'schemas/myfonts.json',
   'registry/v1/open.json',
   'examples/buyfont.json',
   'schemas/fonts-lock.json',

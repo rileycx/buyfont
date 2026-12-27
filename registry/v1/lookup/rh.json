@@ -1,0 +1,4 @@
+{"version":1,"prefix":"rh",
+"entries":[
+{"name":"Rhodium Libre","match":"family","id":"open:rhodium-libre","family":"Rhodium Libre","seller":"Fontsource","url":"https://fontsource.org/fonts/rhodium-libre","termsUrl":"https://fontsource.org/fonts/rhodium-libre/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

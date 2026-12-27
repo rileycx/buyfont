@@ -1,0 +1,496 @@
+{
+  "version": 1,
+  "checkedOn": "2026-12-27",
+  "collections": [
+    {
+      "family": "Akzidenz-Grotesk",
+      "publisher": "Berthold",
+      "handle": "akzidenz-grotesk-font-berthold"
+    },
+    {
+      "family": "Akzidenz-Grotesk W1G",
+      "publisher": "Berthold",
+      "handle": "akzidenz-grotesk-w1g-font-berthold"
+    },
+    {
+      "family": "ITC American Typewriter",
+      "publisher": "ITC",
+      "handle": "american-typewriter-font-itc",
+      "relatedNames": ["American Typewriter"]
+    },
+    {
+      "family": "Apercu Arabic",
+      "publisher": "Colophon Foundry",
+      "handle": "apercu-arabic-font-colophon-foundry",
+      "aliases": ["Aperçu Arabic"]
+    },
+    {
+      "family": "Apercu Condensed",
+      "publisher": "Colophon Foundry",
+      "handle": "apercu-condensed-font-colophon-foundry",
+      "aliases": ["Aperçu Condensed"]
+    },
+    {
+      "family": "Apercu",
+      "publisher": "Colophon Foundry",
+      "handle": "apercu-font-colophon-foundry",
+      "aliases": ["Aperçu"]
+    },
+    {
+      "family": "Apercu Variable",
+      "publisher": "Colophon Foundry",
+      "handle": "apercu-variable-font-colophon-foundry",
+      "aliases": ["Aperçu Variable"]
+    },
+    {
+      "family": "Arial",
+      "publisher": "Monotype",
+      "handle": "arial-font-monotype-imaging"
+    },
+    {
+      "family": "Arial Unicode",
+      "publisher": "Monotype",
+      "handle": "arial-unicode-font-monotype-imaging"
+    },
+    {
+      "family": "Arial Windows compatible",
+      "publisher": "Monotype",
+      "handle": "arial-windows-compatible-font-monotype-imaging"
+    },
+    {
+      "family": "ITC Avant Garde Gothic",
+      "publisher": "ITC",
+      "handle": "avant-garde-gothic-font-itc",
+      "relatedNames": ["Avant Garde Gothic"]
+    },
+    {
+      "family": "Avenir",
+      "publisher": "Linotype",
+      "handle": "avenir-font-linotype"
+    },
+    {
+      "family": "Avenir Next",
+      "publisher": "Linotype",
+      "handle": "avenir-next-pro-font-linotype"
+    },
+    {
+      "family": "Bank Gothic",
+      "publisher": "Bitstream",
+      "handle": "bank-gothic-font-bitstream"
+    },
+    {
+      "family": "Bank Gothic",
+      "publisher": "GroupType",
+      "handle": "bank-gothic-font-grouptype"
+    },
+    {
+      "family": "Baskerville",
+      "publisher": "Bitstream",
+      "handle": "baskerville-font-bitstream"
+    },
+    {
+      "family": "Baskerville",
+      "publisher": "Linotype",
+      "handle": "baskerville-font-linotype"
+    },
+    {
+      "family": "Baskerville",
+      "publisher": "URW Type Foundry",
+      "handle": "baskerville-font-urw"
+    },
+    {
+      "family": "Monotype Baskerville",
+      "publisher": "Monotype",
+      "handle": "baskerville-mt-font-monotype-imaging"
+    },
+    {
+      "family": "Bauer Bodoni",
+      "publisher": "Bitstream",
+      "handle": "bauer-bodoni-font-bitstream"
+    },
+    {
+      "family": "Bauer Bodoni",
+      "publisher": "Linotype",
+      "handle": "bauer-bodoni-font-linotype"
+    },
+    {
+      "family": "Bauer Bodoni",
+      "publisher": "URW Type Foundry",
+      "handle": "bauer-bodoni-font-urw"
+    },
+    {
+      "family": "Benton Sans Std",
+      "publisher": "Font Bureau",
+      "handle": "benton-sans-std-font-font-bureau"
+    },
+    {
+      "family": "Brandon Grotesque",
+      "publisher": "HVD Fonts",
+      "handle": "brandon-grotesque-font-hvd-fonts"
+    },
+    {
+      "family": "Century Gothic",
+      "publisher": "Monotype",
+      "handle": "century-gothic-font-monotype-imaging"
+    },
+    {
+      "family": "Clarendon",
+      "publisher": "Linotype",
+      "handle": "clarendon-font-linotype"
+    },
+    {
+      "family": "Clarendon",
+      "publisher": "URW Type Foundry",
+      "handle": "clarendon-font-urw"
+    },
+    {
+      "family": "Cooper Black",
+      "publisher": "Linotype",
+      "handle": "cooper-black-font-linotype"
+    },
+    {
+      "family": "Cooper Black",
+      "publisher": "URW Type Foundry",
+      "handle": "cooper-black-font-urw"
+    },
+    {
+      "family": "Courier New OS",
+      "publisher": "Monotype",
+      "handle": "courier-new-font-monotype-imaging",
+      "relatedNames": ["Courier New"]
+    },
+    {
+      "family": "Linotype Didot eText",
+      "publisher": "Linotype",
+      "handle": "didot-etext-pro-font-linotype"
+    },
+    {
+      "family": "Linotype Didot",
+      "publisher": "Linotype",
+      "handle": "didot-font-linotype",
+      "relatedNames": ["Didot"]
+    },
+    {
+      "family": "DIN 1451",
+      "publisher": "Linotype",
+      "handle": "din-1451-font-linotype",
+      "relatedNames": ["DIN"]
+    },
+    {
+      "family": "DIN 1451 Paneuropean",
+      "publisher": "Linotype",
+      "handle": "din-1451-paneuropean-font-linotype"
+    },
+    {
+      "family": "Din Condensed",
+      "publisher": "ParaType",
+      "handle": "din-condensed-font-paratype"
+    },
+    {
+      "family": "DIN Next",
+      "publisher": "Monotype",
+      "handle": "din-next-font-monotype-imaging",
+      "relatedNames": ["DIN"]
+    },
+    {
+      "family": "DIN Next Paneuropean",
+      "publisher": "Monotype",
+      "handle": "din-next-paneuropean-font-monotype-imaging"
+    },
+    {
+      "family": "DIN Next Rounded",
+      "publisher": "Monotype",
+      "handle": "din-next-rounded-font-monotype-imaging"
+    },
+    {
+      "family": "Eurostile",
+      "publisher": "URW Type Foundry",
+      "handle": "eurostile-font-urw"
+    },
+    {
+      "family": "FF DIN",
+      "publisher": "FontFont",
+      "handle": "ff-din-font-fontfont",
+      "relatedNames": ["DIN"]
+    },
+    {
+      "family": "FF Meta",
+      "publisher": "FontFont",
+      "handle": "ff-meta-font-fontfont"
+    },
+    {
+      "family": "ITC Franklin",
+      "publisher": "ITC",
+      "handle": "franklin-font-itc"
+    },
+    {
+      "family": "Franklin Gothic",
+      "publisher": "ITC",
+      "handle": "franklin-gothic-font-itc"
+    },
+    {
+      "family": "Franklin Gothic",
+      "publisher": "URW Type Foundry",
+      "handle": "franklin-gothic-font-urw"
+    },
+    {
+      "family": "Frutiger Next",
+      "publisher": "Linotype",
+      "handle": "frutiger-next-font-linotype"
+    },
+    {
+      "family": "Frutiger Serif",
+      "publisher": "Linotype",
+      "handle": "frutiger-serif-font-linotype"
+    },
+    {
+      "family": "Frutiger Symbols",
+      "publisher": "Linotype",
+      "handle": "frutiger-symbols-font-linotype"
+    },
+    {
+      "family": "Frutiger",
+      "publisher": "Linotype",
+      "handle": "frutiger-tr-font-linotype"
+    },
+    {
+      "family": "Futura PT",
+      "publisher": "ParaType",
+      "handle": "futura-book-font-paratype"
+    },
+    {
+      "family": "Futura",
+      "publisher": "Linotype",
+      "handle": "futura-font-linotype"
+    },
+    {
+      "family": "Futura",
+      "publisher": "URW Type Foundry",
+      "handle": "futura-font-urw"
+    },
+    {
+      "family": "Futura ND",
+      "publisher": "Neufville Digital",
+      "handle": "futura-nd-font-neufville-digital"
+    },
+    {
+      "family": "Futura Now",
+      "publisher": "Monotype",
+      "handle": "futura-now-font-monotype-imaging"
+    },
+    {
+      "family": "Futura Now Variable",
+      "publisher": "Monotype",
+      "handle": "futura-now-variable-font-monotype-imaging"
+    },
+    {
+      "family": "Garamond Premier",
+      "publisher": "Adobe",
+      "handle": "garamond-premier-font-adobe",
+      "relatedNames": ["Garamond", "Garamond Premier Pro"]
+    },
+    {
+      "family": "Georgia",
+      "publisher": "Microsoft Corporation",
+      "handle": "georgia-font-microsoft-corporation"
+    },
+    {
+      "family": "Gill Sans",
+      "publisher": "Monotype",
+      "handle": "gill-sans-font-monotype-imaging"
+    },
+    {
+      "family": "Gill Sans MT",
+      "publisher": "Monotype",
+      "handle": "gill-sans-mt-font-monotype-imaging"
+    },
+    {
+      "family": "Gotham",
+      "publisher": "Hoefler & Co.",
+      "handle": "gotham-font-hoefler-and-co"
+    },
+    {
+      "family": "Gotham Office",
+      "publisher": "Hoefler & Co.",
+      "handle": "gotham-office-font-hoefler-and-co"
+    },
+    {
+      "family": "Gotham Variable",
+      "publisher": "Hoefler & Co.",
+      "handle": "gotham-variable-font-hoefler-and-co"
+    },
+    {
+      "family": "Goudy Old Style",
+      "publisher": "URW Type Foundry",
+      "handle": "goudy-old-style-font-urw"
+    },
+    {
+      "family": "Helvetica",
+      "publisher": "Linotype",
+      "handle": "helvetica-font-linotype"
+    },
+    {
+      "family": "Helvetica Now",
+      "publisher": "Monotype",
+      "handle": "helvetica-now-font-monotype-imaging"
+    },
+    {
+      "family": "Helvetica Now Variable",
+      "publisher": "Monotype",
+      "handle": "helvetica-now-variable-font-monotype-imaging"
+    },
+    {
+      "family": "ITC Avant Garde Gothic",
+      "publisher": "ParaType",
+      "handle": "itc-avant-garde-gothic-font-paratype",
+      "relatedNames": ["Avant Garde Gothic"]
+    },
+    {
+      "family": "ITC Franklin Gothic",
+      "publisher": "ParaType",
+      "handle": "itc-franklin-gothic-font-paratype"
+    },
+    {
+      "family": "Maison",
+      "publisher": "Milieu Grotesque",
+      "handle": "maison-font-milieu-grotesque"
+    },
+    {
+      "family": "Maison Neue",
+      "publisher": "Milieu Grotesque",
+      "handle": "maison-neue-font-milieu-grotesque"
+    },
+    {
+      "family": "FF Mark",
+      "publisher": "FontFont",
+      "handle": "mark-font-fontfont"
+    },
+    {
+      "family": "FF Meta Serif",
+      "publisher": "FontFont",
+      "handle": "meta-serif-font-fontfont"
+    },
+    {
+      "family": "Microgramma",
+      "publisher": "Linotype",
+      "handle": "microgramma-font-linotype"
+    },
+    {
+      "family": "Microgramma",
+      "publisher": "URW Type Foundry",
+      "handle": "microgramma-font-urw"
+    },
+    {
+      "family": "Minion",
+      "publisher": "Adobe",
+      "handle": "minion-font-adobe",
+      "relatedNames": ["Minion Pro"]
+    },
+    {
+      "family": "Museo Sans Condensed",
+      "publisher": "exljbris",
+      "handle": "museo-sans-cond-font-exljbris"
+    },
+    {
+      "family": "Museo Sans",
+      "publisher": "exljbris",
+      "handle": "museo-sans-font-exljbris"
+    },
+    {
+      "family": "Neue Haas Unica",
+      "publisher": "Linotype",
+      "handle": "neue-haas-unica-font-linotype"
+    },
+    {
+      "family": "Neue Helvetica",
+      "publisher": "Linotype",
+      "handle": "neue-helvetica-font-linotype",
+      "relatedNames": ["Helvetica Neue"]
+    },
+    {
+      "family": "Neue Helvetica Paneuropean",
+      "publisher": "Linotype",
+      "handle": "neue-helvetica-paneuropean-font-linotype"
+    },
+    {
+      "family": "Optima",
+      "publisher": "Zapf Alphabets",
+      "handle": "optima-font-zapf-alphabets"
+    },
+    {
+      "family": "Optima Nova",
+      "publisher": "Linotype",
+      "handle": "optima-nova-lt-font-linotype"
+    },
+    {
+      "family": "Palatino",
+      "publisher": "Zapf Alphabets",
+      "handle": "palatino-font-zapf-alphabets"
+    },
+    {
+      "family": "Palatino Linotype",
+      "publisher": "Zapf Alphabets",
+      "handle": "palatino-linotype-font-zapf-alphabets"
+    },
+    {
+      "family": "Palatino Sans Informal",
+      "publisher": "Linotype",
+      "handle": "palatino-sans-informal-font-linotype"
+    },
+    {
+      "family": "Sabon",
+      "publisher": "Linotype",
+      "handle": "sabon-font-linotype"
+    },
+    {
+      "family": "Sabon Paneuropean",
+      "publisher": "Linotype",
+      "handle": "sabon-paneuropean-font-linotype"
+    },
+    {
+      "family": "Sofia Pro",
+      "publisher": "Mostardesign",
+      "handle": "sofia-pro-font-mostardesign"
+    },
+    {
+      "family": "Times New Roman",
+      "publisher": "Monotype",
+      "handle": "times-new-roman-font-monotype-imaging"
+    },
+    {
+      "family": "Times New Roman Windows compatible",
+      "publisher": "Monotype",
+      "handle": "times-new-roman-os-font-monotype-imaging"
+    },
+    {
+      "family": "Times New Roman Small Text",
+      "publisher": "Monotype",
+      "handle": "times-new-roman-small-text-font-monotype-imaging"
+    },
+    {
+      "family": "Times New Roman WGL",
+      "publisher": "Monotype",
+      "handle": "times-new-roman-wgl-font-monotype-imaging"
+    },
+    {
+      "family": "Trade Gothic",
+      "publisher": "Linotype",
+      "handle": "trade-gothic-font-linotype"
+    },
+    {
+      "family": "Trebuchet MS",
+      "publisher": "Microsoft Corporation",
+      "handle": "trebuchet-font-microsoft-corporation"
+    },
+    {
+      "family": "Univers",
+      "publisher": "Linotype",
+      "handle": "univers-font-linotype"
+    },
+    {
+      "family": "Verdana",
+      "publisher": "Microsoft Corporation",
+      "handle": "verdana-font-microsoft-corporation"
+    }
+  ]
+}

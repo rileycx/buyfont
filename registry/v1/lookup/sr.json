@@ -1,0 +1,6 @@
+{"version":1,"prefix":"sr",
+"entries":[
+{"name":"Sree Krushnadevaraya","match":"family","id":"open:sree-krushnadevaraya","family":"Sree Krushnadevaraya","seller":"Fontsource","url":"https://fontsource.org/fonts/sree-krushnadevaraya","termsUrl":"https://fontsource.org/fonts/sree-krushnadevaraya/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Sriracha","match":"family","id":"open:sriracha","family":"Sriracha","seller":"Fontsource","url":"https://fontsource.org/fonts/sriracha","termsUrl":"https://fontsource.org/fonts/sriracha/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Srisakdi","match":"family","id":"open:srisakdi","family":"Srisakdi","seller":"Fontsource","url":"https://fontsource.org/fonts/srisakdi","termsUrl":"https://fontsource.org/fonts/srisakdi/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

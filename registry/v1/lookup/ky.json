@@ -1,0 +1,7 @@
+{"version":1,"prefix":"ky",
+"entries":[
+{"name":"Kyle","match":"family","id":"foundry:blaze:kyle","family":"Kyle","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/kyle","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Kyle Mono","match":"family","id":"foundry:blaze:kyle-mono","family":"Kyle Mono","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/kyle-mono","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Kyoto","match":"alias","id":"foundry:pangram:kyoto","family":"PP Kyoto","seller":"Pangram Pangram","url":"https://pangrampangram.com/products/kyoto","termsUrl":"https://pangrampangram.com/pages/faq","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Kyrios","match":"family","id":"foundry:arrow:kyrios","family":"Kyrios","seller":"ArrowType","url":"https://www.arrowtype.com/kyrios","termsUrl":"https://www.arrowtype.com/licensing","capability":"link","metric":"companyEmployees"}
+]}

@@ -1,0 +1,6 @@
+{"version":1,"prefix":"xi",
+"entries":[
+{"name":"Xiangcui Kesong","match":"family","id":"open:xiangcui-kesong","family":"Xiangcui Kesong","seller":"Fontsource","url":"https://fontsource.org/fonts/xiangcui-kesong","termsUrl":"https://fontsource.org/fonts/xiangcui-kesong/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Xiaolai","match":"family","id":"open:xiaolai","family":"Xiaolai","seller":"Fontsource","url":"https://fontsource.org/fonts/xiaolai","termsUrl":"https://fontsource.org/fonts/xiaolai/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Xiaolai Mono","match":"family","id":"open:xiaolai-mono","family":"Xiaolai Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/xiaolai-mono","termsUrl":"https://fontsource.org/fonts/xiaolai-mono/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

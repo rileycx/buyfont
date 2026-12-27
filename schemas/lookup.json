@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "prefix": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9]{1,2}|other)$"
+    },
+    "entries": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "family",
+              "alias",
+              "related"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[-a-zA-Z0-9:_.]+$"
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "seller": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          },
+          "termsUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          },
+          "capability": {
+            "type": "string",
+            "enum": [
+              "link",
+              "selection",
+              "cart",
+              "open_catalog",
+              "reference_only"
+            ]
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "employees",
+              "companyEmployees",
+              "monthlyVisitors",
+              "monthlyPageviews",
+              "monthlyViews"
+            ]
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          }
+        },
+        "required": [
+          "name",
+          "match",
+          "id",
+          "family",
+          "seller",
+          "url",
+          "capability"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "prefix",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "title": "Buyfont lookup"
+}

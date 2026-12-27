@@ -1,0 +1,5 @@
+{"version":1,"prefix":"ig",
+"entries":[
+{"name":"Igna Sans","match":"family","id":"fontdue:latin:igna-sans","family":"Igna Sans","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/igna-sans","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Igne","match":"family","id":"open:igne","family":"Igne","seller":"Fontsource","url":"https://fontsource.org/fonts/igne","termsUrl":"https://fontsource.org/fonts/igne/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

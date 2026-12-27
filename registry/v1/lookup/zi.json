@@ -1,0 +1,5 @@
+{"version":1,"prefix":"zi",
+"entries":[
+{"name":"Zilla Slab","match":"family","id":"open:zilla-slab","family":"Zilla Slab","seller":"Fontsource","url":"https://fontsource.org/fonts/zilla-slab","termsUrl":"https://fontsource.org/fonts/zilla-slab/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Zilla Slab Highlight","match":"family","id":"open:zilla-slab-highlight","family":"Zilla Slab Highlight","seller":"Fontsource","url":"https://fontsource.org/fonts/zilla-slab-highlight","termsUrl":"https://fontsource.org/fonts/zilla-slab-highlight/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

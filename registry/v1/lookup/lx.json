@@ -1,0 +1,7 @@
+{"version":1,"prefix":"lx",
+"entries":[
+{"name":"LXGW Marker Gothic","match":"family","id":"open:lxgw-marker-gothic","family":"LXGW Marker Gothic","seller":"Fontsource","url":"https://fontsource.org/fonts/lxgw-marker-gothic","termsUrl":"https://fontsource.org/fonts/lxgw-marker-gothic/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"LXGW WenKai","match":"family","id":"open:lxgw-wenkai","family":"LXGW WenKai","seller":"Fontsource","url":"https://fontsource.org/fonts/lxgw-wenkai","termsUrl":"https://fontsource.org/fonts/lxgw-wenkai/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"LXGW WenKai Mono TC","match":"family","id":"open:lxgw-wenkai-mono-tc","family":"LXGW WenKai Mono TC","seller":"Fontsource","url":"https://fontsource.org/fonts/lxgw-wenkai-mono-tc","termsUrl":"https://fontsource.org/fonts/lxgw-wenkai-mono-tc/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"LXGW WenKai TC","match":"family","id":"open:lxgw-wenkai-tc","family":"LXGW WenKai TC","seller":"Fontsource","url":"https://fontsource.org/fonts/lxgw-wenkai-tc","termsUrl":"https://fontsource.org/fonts/lxgw-wenkai-tc/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

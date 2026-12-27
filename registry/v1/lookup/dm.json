@@ -1,0 +1,9 @@
+{"version":1,"prefix":"dm",
+"entries":[
+{"name":"DM Mono","match":"family","id":"open:dm-mono","family":"DM Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/dm-mono","termsUrl":"https://fontsource.org/fonts/dm-mono/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"DM Sans","match":"family","id":"open:dm-sans","family":"DM Sans","seller":"Fontsource","url":"https://fontsource.org/fonts/dm-sans","termsUrl":"https://fontsource.org/fonts/dm-sans/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"DM Sans MN","match":"family","id":"open:dm-sans-mn","family":"DM Sans MN","seller":"Fontsource","url":"https://fontsource.org/fonts/dm-sans-mn","termsUrl":"https://fontsource.org/fonts/dm-sans-mn/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"DM Serif Display","match":"family","id":"open:dm-serif-display","family":"DM Serif Display","seller":"Fontsource","url":"https://fontsource.org/fonts/dm-serif-display","termsUrl":"https://fontsource.org/fonts/dm-serif-display/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"DM Serif Text","match":"family","id":"open:dm-serif-text","family":"DM Serif Text","seller":"Fontsource","url":"https://fontsource.org/fonts/dm-serif-text","termsUrl":"https://fontsource.org/fonts/dm-serif-text/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"DMT","match":"family","id":"foundry:lineto:dmt-var","family":"DMT","seller":"Lineto","url":"https://lineto.com/typefaces/dmt-var","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"}
+]}

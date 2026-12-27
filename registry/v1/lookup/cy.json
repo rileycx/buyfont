@@ -1,0 +1,5 @@
+{"version":1,"prefix":"cy",
+"entries":[
+{"name":"Cyan","match":"family","id":"foundry:lineto:cyan","family":"Cyan","seller":"Lineto","url":"https://lineto.com/typefaces/cyan","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Cyan Mono","match":"family","id":"foundry:lineto:cyan-mono","family":"Cyan Mono","seller":"Lineto","url":"https://lineto.com/typefaces/cyan-mono","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"}
+]}

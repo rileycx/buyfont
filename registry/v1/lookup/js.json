@@ -1,0 +1,9 @@
+{"version":1,"prefix":"js",
+"entries":[
+{"name":"jsMath cmbx10","match":"family","id":"open:jsmath-cmbx10","family":"jsMath cmbx10","seller":"Fontsource","url":"https://fontsource.org/fonts/jsmath-cmbx10","termsUrl":"https://fontsource.org/fonts/jsmath-cmbx10/about#license","capability":"open_catalog","license":"Apache-2.0"},
+{"name":"jsMath cmex10","match":"family","id":"open:jsmath-cmex10","family":"jsMath cmex10","seller":"Fontsource","url":"https://fontsource.org/fonts/jsmath-cmex10","termsUrl":"https://fontsource.org/fonts/jsmath-cmex10/about#license","capability":"open_catalog","license":"Apache-2.0"},
+{"name":"jsMath cmmi10","match":"family","id":"open:jsmath-cmmi10","family":"jsMath cmmi10","seller":"Fontsource","url":"https://fontsource.org/fonts/jsmath-cmmi10","termsUrl":"https://fontsource.org/fonts/jsmath-cmmi10/about#license","capability":"open_catalog","license":"Apache-2.0"},
+{"name":"jsMath cmr10","match":"family","id":"open:jsmath-cmr10","family":"jsMath cmr10","seller":"Fontsource","url":"https://fontsource.org/fonts/jsmath-cmr10","termsUrl":"https://fontsource.org/fonts/jsmath-cmr10/about#license","capability":"open_catalog","license":"Apache-2.0"},
+{"name":"jsMath cmsy10","match":"family","id":"open:jsmath-cmsy10","family":"jsMath cmsy10","seller":"Fontsource","url":"https://fontsource.org/fonts/jsmath-cmsy10","termsUrl":"https://fontsource.org/fonts/jsmath-cmsy10/about#license","capability":"open_catalog","license":"Apache-2.0"},
+{"name":"jsMath cmti10","match":"family","id":"open:jsmath-cmti10","family":"jsMath cmti10","seller":"Fontsource","url":"https://fontsource.org/fonts/jsmath-cmti10","termsUrl":"https://fontsource.org/fonts/jsmath-cmti10/about#license","capability":"open_catalog","license":"Apache-2.0"}
+]}

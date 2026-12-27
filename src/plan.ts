@@ -1,4 +1,6 @@
+import { referenceOnly } from './catalog/references.js';
 import { z } from 'zod';
+import { marketFamily, productHandle, collectionProductStyle } from './catalog/marketplace.js';
 import { planWebTiers, tierMetric } from './catalog/tiers.js';
 import { cartProvider, selectionProvider } from './capabilities.js';
 import { resolveFont, applyProject, planFor } from './engine.js';
@@ -33,7 +35,13 @@ export const planningSchema = z.strictObject({
   licenseClass: purchaseSchema.shape.licenseClass,
 });
 
-const listing = ({ id, family, seller, url }: Font) => ({ id, family, seller, url });
+const listing = (f: Font) => ({
+  id: f.id,
+  family: f.family,
+  seller: f.seller,
+  url: f.url,
+  ...(f.publisher ? { publisher: f.publisher } : {}),
+});
 async function one(
   font: string,
   project: Omit<z.input<typeof planningSchema>, 'fonts'>,
@@ -57,6 +65,7 @@ async function one(
     requestedStyles: request.styles,
     ...(match.notes?.length ? { notes: match.notes } : {}),
   };
+  if (referenceOnly(match)) return { ...product, status: 'reference_only', message: match.notes![0] };
   if (match.source === 'demo' || match.source === 'web')
     return {
       ...product,
@@ -66,8 +75,9 @@ async function one(
   const prior = local
     .filter(
       (k) =>
-        same(k.family, match.family) &&
-        (match.source === 'open' ? k.kind === 'open' : k.kind !== 'open'),
+        (match.source === 'open' ? k.kind === 'open' : k.kind !== 'open') &&
+        (same(k.family, match.family) ||
+          (marketFamily(match) && collectionProductStyle(match, k.family, k.source))),
     )
     .map(({ id, kind, styles }) => ({ id, kind, styles }));
   if (match.source === 'open')
@@ -94,11 +104,13 @@ async function one(
   const route =
     match.source === 'direct'
       ? 'connected_seller'
-      : adapter || (match.source === 'shop' && match.webOffer)
-        ? 'cart'
-        : selectionProvider(match)
-          ? 'selection'
-          : 'verify_seller';
+      : marketFamily(match) && productHandle(match)
+        ? 'check_variant'
+        : adapter || (match.source === 'shop' && match.webOffer)
+          ? 'cart'
+          : selectionProvider(match)
+            ? 'selection'
+            : 'verify_seller';
   return {
     ...product,
     status: plan.status === 'manual_review' ? 'verify_seller' : 'commercial',

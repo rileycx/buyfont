@@ -1,0 +1,10 @@
+{"version":1,"prefix":"ov",
+"entries":[
+{"name":"Over the Rainbow","match":"family","id":"open:over-the-rainbow","family":"Over the Rainbow","seller":"Fontsource","url":"https://fontsource.org/fonts/over-the-rainbow","termsUrl":"https://fontsource.org/fonts/over-the-rainbow/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Overlock","match":"family","id":"open:overlock","family":"Overlock","seller":"Fontsource","url":"https://fontsource.org/fonts/overlock","termsUrl":"https://fontsource.org/fonts/overlock/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Overlock SC","match":"family","id":"open:overlock-sc","family":"Overlock SC","seller":"Fontsource","url":"https://fontsource.org/fonts/overlock-sc","termsUrl":"https://fontsource.org/fonts/overlock-sc/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Overpass","match":"family","id":"open:overpass","family":"Overpass","seller":"Fontsource","url":"https://fontsource.org/fonts/overpass","termsUrl":"https://fontsource.org/fonts/overpass/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Overpass Mono","match":"family","id":"open:overpass-mono","family":"Overpass Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/overpass-mono","termsUrl":"https://fontsource.org/fonts/overpass-mono/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Overused Grotesk","match":"family","id":"open:overused-grotesk","family":"Overused Grotesk","seller":"Fontsource","url":"https://fontsource.org/fonts/overused-grotesk","termsUrl":"https://fontsource.org/fonts/overused-grotesk/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Ovo","match":"family","id":"open:ovo","family":"Ovo","seller":"Fontsource","url":"https://fontsource.org/fonts/ovo","termsUrl":"https://fontsource.org/fonts/ovo/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

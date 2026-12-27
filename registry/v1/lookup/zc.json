@@ -1,0 +1,6 @@
+{"version":1,"prefix":"zc",
+"entries":[
+{"name":"ZCOOL KuaiLe","match":"family","id":"open:zcool-kuaile","family":"ZCOOL KuaiLe","seller":"Fontsource","url":"https://fontsource.org/fonts/zcool-kuaile","termsUrl":"https://fontsource.org/fonts/zcool-kuaile/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"ZCOOL QingKe HuangYou","match":"family","id":"open:zcool-qingke-huangyou","family":"ZCOOL QingKe HuangYou","seller":"Fontsource","url":"https://fontsource.org/fonts/zcool-qingke-huangyou","termsUrl":"https://fontsource.org/fonts/zcool-qingke-huangyou/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"ZCOOL XiaoWei","match":"family","id":"open:zcool-xiaowei","family":"ZCOOL XiaoWei","seller":"Fontsource","url":"https://fontsource.org/fonts/zcool-xiaowei","termsUrl":"https://fontsource.org/fonts/zcool-xiaowei/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

@@ -1,0 +1,6 @@
+{"version":1,"prefix":"iv",
+"entries":[
+{"name":"Ivory","match":"family","id":"foundry:lineto:ivory","family":"Ivory","seller":"Lineto","url":"https://lineto.com/typefaces/ivory","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Ivory Display","match":"family","id":"foundry:lineto:ivory-display","family":"Ivory Display","seller":"Lineto","url":"https://lineto.com/typefaces/ivory-display","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Ivory Mono","match":"family","id":"foundry:lineto:ivory-mono","family":"Ivory Mono","seller":"Lineto","url":"https://lineto.com/typefaces/ivory-mono","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"}
+]}

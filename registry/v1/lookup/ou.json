@@ -1,0 +1,5 @@
+{"version":1,"prefix":"ou",
+"entries":[
+{"name":"Outfit","match":"family","id":"open:outfit","family":"Outfit","seller":"Fontsource","url":"https://fontsource.org/fonts/outfit","termsUrl":"https://fontsource.org/fonts/outfit/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Output","match":"family","id":"foundry:djr:output","family":"Output","seller":"DJR","url":"https://djr.com/output#buy","termsUrl":"https://djr.com/license","capability":"selection","metric":"monthlyVisitors"}
+]}

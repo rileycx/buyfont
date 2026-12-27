@@ -1,0 +1,11 @@
+{"version":1,"prefix":"ol",
+"entries":[
+{"name":"Old Standard TT","match":"family","id":"open:old-standard-tt","family":"Old Standard TT","seller":"Fontsource","url":"https://fontsource.org/fonts/old-standard-tt","termsUrl":"https://fontsource.org/fonts/old-standard-tt/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Old Timey Code","match":"family","id":"open:old-timey-code","family":"Old Timey Code","seller":"Fontsource","url":"https://fontsource.org/fonts/old-timey-code","termsUrl":"https://fontsource.org/fonts/old-timey-code/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Old Timey Mono","match":"family","id":"open:old-timey-mono","family":"Old Timey Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/old-timey-mono","termsUrl":"https://fontsource.org/fonts/old-timey-mono/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Oldenburg","match":"family","id":"open:oldenburg","family":"Oldenburg","seller":"Fontsource","url":"https://fontsource.org/fonts/oldenburg","termsUrl":"https://fontsource.org/fonts/oldenburg/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Ole","match":"family","id":"open:ole","family":"Ole","seller":"Fontsource","url":"https://fontsource.org/fonts/ole","termsUrl":"https://fontsource.org/fonts/ole/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Oleo Script","match":"family","id":"open:oleo-script","family":"Oleo Script","seller":"Fontsource","url":"https://fontsource.org/fonts/oleo-script","termsUrl":"https://fontsource.org/fonts/oleo-script/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Oleo Script Swash Caps","match":"family","id":"open:oleo-script-swash-caps","family":"Oleo Script Swash Caps","seller":"Fontsource","url":"https://fontsource.org/fonts/oleo-script-swash-caps","termsUrl":"https://fontsource.org/fonts/oleo-script-swash-caps/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Olivetta","match":"family","id":"fontdue:latin:olivetta","family":"Olivetta","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/olivetta","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"}
+]}

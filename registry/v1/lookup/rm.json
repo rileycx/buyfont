@@ -1,0 +1,5 @@
+{"version":1,"prefix":"rm",
+"entries":[
+{"name":"RM Mono","match":"family","id":"foundry:typeco:rm-mono","family":"RM Mono","seller":"CoType","url":"https://cotypefoundry.com/our-fonts/rm-mono","termsUrl":"https://cotypefoundry.com/licensing","capability":"link","metric":"monthlyPageviews"},
+{"name":"RM Neue","match":"family","id":"foundry:typeco:rm-neue","family":"RM Neue","seller":"CoType","url":"https://cotypefoundry.com/our-fonts/rm-neue","termsUrl":"https://cotypefoundry.com/licensing","capability":"link","metric":"monthlyPageviews"}
+]}

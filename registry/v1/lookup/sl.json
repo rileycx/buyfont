@@ -1,0 +1,14 @@
+{"version":1,"prefix":"sl",
+"entries":[
+{"name":"SlabMod","match":"family","id":"open:slabmod","family":"SlabMod","seller":"Fontsource","url":"https://fontsource.org/fonts/slabmod","termsUrl":"https://fontsource.org/fonts/slabmod/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Slabo 13px","match":"family","id":"open:slabo-13px","family":"Slabo 13px","seller":"Fontsource","url":"https://fontsource.org/fonts/slabo-13px","termsUrl":"https://fontsource.org/fonts/slabo-13px/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Slabo 27px","match":"family","id":"open:slabo-27px","family":"Slabo 27px","seller":"Fontsource","url":"https://fontsource.org/fonts/slabo-27px","termsUrl":"https://fontsource.org/fonts/slabo-27px/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Slackey","match":"family","id":"open:slackey","family":"Slackey","seller":"Fontsource","url":"https://fontsource.org/fonts/slackey","termsUrl":"https://fontsource.org/fonts/slackey/about#license","capability":"open_catalog","license":"Apache-2.0"},
+{"name":"Slackside One","match":"family","id":"open:slackside-one","family":"Slackside One","seller":"Fontsource","url":"https://fontsource.org/fonts/slackside-one","termsUrl":"https://fontsource.org/fonts/slackside-one/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Slanter","match":"family","id":"open:slanter","family":"Slanter","seller":"Fontsource","url":"https://fontsource.org/fonts/slanter","termsUrl":"https://fontsource.org/fonts/slanter/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Sleet Mono","match":"family","id":"open:sleet-mono","family":"Sleet Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/sleet-mono","termsUrl":"https://fontsource.org/fonts/sleet-mono/about#license","capability":"open_catalog","license":"MIT"},
+{"name":"Sligoil","match":"family","id":"open:sligoil","family":"Sligoil","seller":"Fontsource","url":"https://fontsource.org/fonts/sligoil","termsUrl":"https://fontsource.org/fonts/sligoil/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Slussen","match":"family","id":"foundry:blaze:slussen","family":"Slussen","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/slussen","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Slussen Mono","match":"family","id":"foundry:blaze:slussen-mono","family":"Slussen Mono","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/slussen-mono","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Slussen Stencil","match":"family","id":"foundry:blaze:slussen-stencil","family":"Slussen Stencil","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/slussen-stencil","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"}
+]}

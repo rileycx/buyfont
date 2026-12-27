@@ -1,0 +1,5 @@
+{"version":1,"prefix":"wr",
+"entries":[
+{"name":"Wright","match":"family","id":"fontdue:latin:wright","family":"Wright","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/wright","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Writer","match":"alias","id":"foundry:pangram:writer","family":"PP Writer","seller":"Pangram Pangram","url":"https://pangrampangram.com/products/writer","termsUrl":"https://pangrampangram.com/pages/faq","capability":"selection","metric":"monthlyPageviews"}
+]}

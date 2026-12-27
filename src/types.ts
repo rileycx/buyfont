@@ -32,6 +32,12 @@ export const productLink = publicLink.refine((value) => {
   try {
     const u = new URL(value);
     const path = decodeURIComponent(u.pathname);
+    // Share is an open family. Only allow its literal public catalog pages.
+    if (
+      value === 'https://fontsource.org/fonts/share' ||
+      value === 'https://fontsource.org/fonts/share/about#license'
+    )
+      return true;
     return (
       !/\/(?:checkouts?|cart|account|orders?|shared[-_]carts?|share|login|downloads?|invoice|receipt|access)(?:\/|$)/i.test(
         path,
@@ -227,6 +233,7 @@ export type Purchase = z.output<typeof purchaseSchema>;
 export type Details = z.output<typeof details>;
 export interface Font {
   id: string;
+  publisher?: string;
   family: string;
   seller: string;
   url: string;

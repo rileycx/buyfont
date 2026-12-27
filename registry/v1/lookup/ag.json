@@ -1,0 +1,12 @@
+{"version":1,"prefix":"ag",
+"entries":[
+{"name":"Agave","match":"family","id":"open:agave","family":"Agave","seller":"Fontsource","url":"https://fontsource.org/fonts/agave","termsUrl":"https://fontsource.org/fonts/agave/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Agbalumo","match":"family","id":"open:agbalumo","family":"Agbalumo","seller":"Fontsource","url":"https://fontsource.org/fonts/agbalumo","termsUrl":"https://fontsource.org/fonts/agbalumo/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Agdasima","match":"family","id":"open:agdasima","family":"Agdasima","seller":"Fontsource","url":"https://fontsource.org/fonts/agdasima","termsUrl":"https://fontsource.org/fonts/agdasima/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Agrandir","match":"alias","id":"foundry:pangram:agrandir","family":"PP Agrandir","seller":"Pangram Pangram","url":"https://pangrampangram.com/products/agrandir","termsUrl":"https://pangrampangram.com/pages/faq","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Agrave Pro","match":"family","id":"open:agrave-pro","family":"Agrave Pro","seller":"Fontsource","url":"https://fontsource.org/fonts/agrave-pro","termsUrl":"https://fontsource.org/fonts/agrave-pro/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Agu Display","match":"family","id":"open:agu-display","family":"Agu Display","seller":"Fontsource","url":"https://fontsource.org/fonts/agu-display","termsUrl":"https://fontsource.org/fonts/agu-display/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Aguafina Script","match":"family","id":"open:aguafina-script","family":"Aguafina Script","seller":"Fontsource","url":"https://fontsource.org/fonts/aguafina-script","termsUrl":"https://fontsource.org/fonts/aguafina-script/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Aguila","match":"family","id":"fontdue:latin:aguila","family":"Aguila","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/aguila","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Aguzzo","match":"family","id":"foundry:displaay:aguzzo","family":"Aguzzo","seller":"Displaay","url":"https://displaay.net/typeface/aguzzo","termsUrl":"https://displaay.net/help/licenses","capability":"link","metric":"companyEmployees"}
+]}

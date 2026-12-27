@@ -1,0 +1,9 @@
+{"version":1,"prefix":"oc",
+"entries":[
+{"name":"Oceanshore","match":"family","id":"fontdue:latin:oceanshore","family":"Oceanshore","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/oceanshore","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Octaeve Grotesk A","match":"family","id":"open:octaeve-grotesk-a","family":"Octaeve Grotesk A","seller":"Fontsource","url":"https://fontsource.org/fonts/octaeve-grotesk-a","termsUrl":"https://fontsource.org/fonts/octaeve-grotesk-a/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Octave","match":"family","id":"foundry:faire:octave","family":"Octave","seller":"Faire Type","url":"https://www.fairetype.com/fonts/octave","termsUrl":"https://www.fairetype.com/licensing","capability":"link","metric":"companyEmployees"},
+{"name":"Octave Display","match":"family","id":"foundry:faire:octave-display","family":"Octave Display","seller":"Faire Type","url":"https://www.fairetype.com/fonts/octave-display","termsUrl":"https://www.fairetype.com/licensing","capability":"link","metric":"companyEmployees"},
+{"name":"Octave Sans","match":"family","id":"foundry:faire:octave-sans","family":"Octave Sans","seller":"Faire Type","url":"https://www.fairetype.com/fonts/octave-sans","termsUrl":"https://www.fairetype.com/licensing","capability":"link","metric":"companyEmployees"},
+{"name":"Oculi","match":"family","id":"foundry:jtd:oculi","family":"Oculi","seller":"JTD Type Foundry","url":"https://jtdtype.com/typeface/Oculi","termsUrl":"https://jtdtype.com/eula/DesktopWeb","capability":"cart","metric":"monthlyViews"}
+]}

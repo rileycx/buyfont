@@ -1,0 +1,9 @@
+{"version":1,"prefix":"nu",
+"entries":[
+{"name":"Nuances Serif","match":"family","id":"foundry:blaze:nuances-serif","family":"Nuances Serif","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/nuances-serif","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Numans","match":"family","id":"open:numans","family":"Numans","seller":"Fontsource","url":"https://fontsource.org/fonts/numans","termsUrl":"https://fontsource.org/fonts/numans/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Numberplate","match":"family","id":"foundry:lineto:numberplate","family":"Numberplate","seller":"Lineto","url":"https://lineto.com/typefaces/numberplate","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Nunito","match":"family","id":"open:nunito","family":"Nunito","seller":"Fontsource","url":"https://fontsource.org/fonts/nunito","termsUrl":"https://fontsource.org/fonts/nunito/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Nunito Sans","match":"family","id":"open:nunito-sans","family":"Nunito Sans","seller":"Fontsource","url":"https://fontsource.org/fonts/nunito-sans","termsUrl":"https://fontsource.org/fonts/nunito-sans/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Nuosu SIL","match":"family","id":"open:nuosu-sil","family":"Nuosu SIL","seller":"Fontsource","url":"https://fontsource.org/fonts/nuosu-sil","termsUrl":"https://fontsource.org/fonts/nuosu-sil/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

@@ -1,0 +1,12 @@
+{"version":1,"prefix":"cu",
+"entries":[
+{"name":"Cubuk","match":"family","id":"open:cubuk","family":"Cubuk","seller":"Fontsource","url":"https://fontsource.org/fonts/cubuk","termsUrl":"https://fontsource.org/fonts/cubuk/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Culinary","match":"family","id":"fontdue:latin:culinary","family":"Culinary","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/culinary","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Cuprum","match":"family","id":"open:cuprum","family":"Cuprum","seller":"Fontsource","url":"https://fontsource.org/fonts/cuprum","termsUrl":"https://fontsource.org/fonts/cuprum/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Cuptcha","match":"family","id":"foundry:blaze:cuptcha","family":"Cuptcha","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/cuptcha","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"},
+{"name":"Curto Serif","match":"family","id":"open:curto-serif","family":"Curto Serif","seller":"Fontsource","url":"https://fontsource.org/fonts/curto-serif","termsUrl":"https://fontsource.org/fonts/curto-serif/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Cute Font","match":"family","id":"open:cute-font","family":"Cute Font","seller":"Fontsource","url":"https://fontsource.org/fonts/cute-font","termsUrl":"https://fontsource.org/fonts/cute-font/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"CuteNote","match":"family","id":"open:cutenote","family":"CuteNote","seller":"Fontsource","url":"https://fontsource.org/fonts/cutenote","termsUrl":"https://fontsource.org/fonts/cutenote/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Cutive","match":"family","id":"open:cutive","family":"Cutive","seller":"Fontsource","url":"https://fontsource.org/fonts/cutive","termsUrl":"https://fontsource.org/fonts/cutive/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Cutive Mono","match":"family","id":"open:cutive-mono","family":"Cutive Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/cutive-mono","termsUrl":"https://fontsource.org/fonts/cutive-mono/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

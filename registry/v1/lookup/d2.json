@@ -1,0 +1,5 @@
+{"version":1,"prefix":"d2",
+"entries":[
+{"name":"D2Coding","match":"family","id":"open:d2coding","family":"D2Coding","seller":"Fontsource","url":"https://fontsource.org/fonts/d2coding","termsUrl":"https://fontsource.org/fonts/d2coding/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"D2Coding ligature","match":"family","id":"open:d2coding-ligature","family":"D2Coding ligature","seller":"Fontsource","url":"https://fontsource.org/fonts/d2coding-ligature","termsUrl":"https://fontsource.org/fonts/d2coding-ligature/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

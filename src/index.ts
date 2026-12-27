@@ -38,6 +38,13 @@ export {
 export { localProfile, linkProfile, unlinkProfile } from './project/profile.js';
 export { followFoundry, unfollowFoundry } from './catalog/follow.js';
 export { connectFoundry } from './checkout/seller.js';
-export { publicCatalog, registrySchema, indexSchema } from './registry.js';
+export {
+  publicCatalog,
+  registrySchema,
+  indexSchema,
+  lookupPrefix,
+  lookupSchema,
+  lookupIndexSchema,
+} from './registry.js';
 export { manifestSchema, inspectFoundry, discoveryPath, type FoundryManifest } from './discovery.js';
 export { mcpConfig } from './config.js';

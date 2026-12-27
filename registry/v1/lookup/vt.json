@@ -1,0 +1,5 @@
+{"version":1,"prefix":"vt",
+"entries":[
+{"name":"VT323","match":"family","id":"open:vt323","family":"VT323","seller":"Fontsource","url":"https://fontsource.org/fonts/vt323","termsUrl":"https://fontsource.org/fonts/vt323/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"VTF Victorianna","match":"family","id":"open:vtf-victorianna","family":"VTF Victorianna","seller":"Fontsource","url":"https://fontsource.org/fonts/vtf-victorianna","termsUrl":"https://fontsource.org/fonts/vtf-victorianna/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

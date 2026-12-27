@@ -1,3 +1,4 @@
+import { referenceOnly } from './catalog/references.js';
 import type { Font, Purchase } from './types.js';
 
 export interface Inquiry {
@@ -45,7 +46,7 @@ export function composeInquiry(
   facts: Facts,
   styleHints: string[] = [],
 ): Inquiry | undefined {
-  if (font.source === 'open' || font.source === 'demo') return;
+  if (font.source === 'open' || font.source === 'demo' || referenceOnly(font)) return;
   const product = new URL(font.url);
   const family = font.source === 'web' && font.family === font.seller ? undefined : font.family;
   const usage = usageText[facts.use];

@@ -1,0 +1,5 @@
+{"version":1,"prefix":"m0",
+"entries":[
+{"name":"M0 Ink","match":"family","id":"open:m0-ink","family":"M0 Ink","seller":"Fontsource","url":"https://fontsource.org/fonts/m0-ink","termsUrl":"https://fontsource.org/fonts/m0-ink/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"M0 Ink Punkt","match":"family","id":"open:m0-ink-punkt","family":"M0 Ink Punkt","seller":"Fontsource","url":"https://fontsource.org/fonts/m0-ink-punkt","termsUrl":"https://fontsource.org/fonts/m0-ink-punkt/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

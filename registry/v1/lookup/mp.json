@@ -1,0 +1,10 @@
+{"version":1,"prefix":"mp",
+"entries":[
+{"name":"M PLUS 1","match":"family","id":"open:m-plus-1","family":"M PLUS 1","seller":"Fontsource","url":"https://fontsource.org/fonts/m-plus-1","termsUrl":"https://fontsource.org/fonts/m-plus-1/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"M PLUS 1 Code","match":"family","id":"open:m-plus-1-code","family":"M PLUS 1 Code","seller":"Fontsource","url":"https://fontsource.org/fonts/m-plus-1-code","termsUrl":"https://fontsource.org/fonts/m-plus-1-code/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"M PLUS 1p","match":"family","id":"open:m-plus-1p","family":"M PLUS 1p","seller":"Fontsource","url":"https://fontsource.org/fonts/m-plus-1p","termsUrl":"https://fontsource.org/fonts/m-plus-1p/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"M PLUS 2","match":"family","id":"open:m-plus-2","family":"M PLUS 2","seller":"Fontsource","url":"https://fontsource.org/fonts/m-plus-2","termsUrl":"https://fontsource.org/fonts/m-plus-2/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"M PLUS Code Latin","match":"family","id":"open:m-plus-code-latin","family":"M PLUS Code Latin","seller":"Fontsource","url":"https://fontsource.org/fonts/m-plus-code-latin","termsUrl":"https://fontsource.org/fonts/m-plus-code-latin/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"M PLUS Rounded 1c","match":"family","id":"open:m-plus-rounded-1c","family":"M PLUS Rounded 1c","seller":"Fontsource","url":"https://fontsource.org/fonts/m-plus-rounded-1c","termsUrl":"https://fontsource.org/fonts/m-plus-rounded-1c/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"M PLUS U","match":"family","id":"open:m-plus-u","family":"M PLUS U","seller":"Fontsource","url":"https://fontsource.org/fonts/m-plus-u","termsUrl":"https://fontsource.org/fonts/m-plus-u/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

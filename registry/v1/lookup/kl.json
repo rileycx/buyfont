@@ -1,0 +1,9 @@
+{"version":1,"prefix":"kl",
+"entries":[
+{"name":"Klavika","match":"family","id":"community:process:klavika","family":"Klavika","seller":"Process Type Foundry","url":"https://processtypefoundry.com/fonts/klavika/","termsUrl":"https://processtypefoundry.com/licensing/web/","capability":"link","metric":"monthlyPageviews"},
+{"name":"Klee One","match":"family","id":"open:klee-one","family":"Klee One","seller":"Fontsource","url":"https://fontsource.org/fonts/klee-one","termsUrl":"https://fontsource.org/fonts/klee-one/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"Kleisch","match":"family","id":"foundry:lineto:kleisch","family":"Kleisch","seller":"Lineto","url":"https://lineto.com/typefaces/kleisch","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Kleisch Display","match":"family","id":"foundry:lineto:kleisch-display","family":"Kleisch Display","seller":"Lineto","url":"https://lineto.com/typefaces/kleisch-display","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Kleisch Headline","match":"family","id":"foundry:lineto:kleisch-headline","family":"Kleisch Headline","seller":"Lineto","url":"https://lineto.com/typefaces/kleisch-headline","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Klip Klop","match":"family","id":"foundry:samuel:klip-klop","family":"Klip Klop","seller":"Samuelstype","url":"https://www.samuelstype.se/fonts/klip-klop","termsUrl":"https://www.samuelstype.se/licences","capability":"link","metric":"monthlyPageviews"}
+]}

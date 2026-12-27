@@ -1,0 +1,6 @@
+{"version":1,"prefix":"ah",
+"entries":[
+{"name":"Ahmi Pixel","match":"family","id":"open:ahmi-pixel","family":"Ahmi Pixel","seller":"Fontsource","url":"https://fontsource.org/fonts/ahmi-pixel","termsUrl":"https://fontsource.org/fonts/ahmi-pixel/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"AhmiCode","match":"family","id":"open:ahmicode","family":"AhmiCode","seller":"Fontsource","url":"https://fontsource.org/fonts/ahmicode","termsUrl":"https://fontsource.org/fonts/ahmicode/about#license","capability":"open_catalog","license":"OFL-1.1"},
+{"name":"AhmiPrint","match":"family","id":"open:ahmiprint","family":"AhmiPrint","seller":"Fontsource","url":"https://fontsource.org/fonts/ahmiprint","termsUrl":"https://fontsource.org/fonts/ahmiprint/about#license","capability":"open_catalog","license":"OFL-1.1"}
+]}

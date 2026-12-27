@@ -12,7 +12,7 @@ The release checks exercised real static, italic, variable and multi-subset file
 
 ## Commercial carts
 
-The local directory contains **1,648 listings across 35 sellers**, including related families, collections and individual cuts. It overlaps the live catalogs. Of these, 1,049 entries have a cart adapter at 14 foundries, 204 support live selection at five other foundries and 395 provide links. Nine of the cart integrations use Fontdue. The other integrations work independently. Listings are starting points. They do not guarantee stock, availability or a valid cart.
+The local directory contains **1,743 listings across 36 sellers**, including related families, collections and individual cuts. It overlaps the live catalogs. Of these, 1,049 entries have a cart adapter at 14 foundries, 204 support live selection at five other foundries and 490 provide links. Nine of the cart integrations use Fontdue. The other integrations work independently. Listings are starting points. They do not guarantee stock, availability or a valid cart.
 
 The following examples were checked against signed-out storefronts. No payment, login, acceptance of a commercial EULA or paid download took place. Each test covers a specific selection. Other products, scripts, regions and seller changes can require manual review.
 
@@ -59,7 +59,11 @@ Use `buyfont styles "Forma DJR"` or the `font_options` tool for the current name
 
 ## Marketplace listings
 
-Buyfont searches the [Shop catalog](https://shopify.dev/docs/agents/shop-mcp) in the US market. It also searches MyFonts specifically. For eligible MyFonts products, Buyfont verifies the Webfonts option, exact product, quantity, variant and smallest matching monthly pageview tier. The release check matched **Neue Helvetica Pro 55 Roman** at 22,500 monthly pageviews to the 25,000 tier. It did not submit an order.
+The public data includes [95 MyFonts collections](../registry/myfonts.json) with publisher names. For example, [Gotham](https://www.myfonts.com/collections/gotham-font-hoefler-and-co) is listed under Hoefler & Co. Two publishers offer [Futura](https://www.myfonts.com/collections/futura-font-linotype) in this directory, including a separate [URW edition](https://www.myfonts.com/collections/futura-font-urw). If a catalog result cannot identify the requested publisher, check the chosen collection directly.
+
+A collection entry is a link. For `check_variant` results, `font_options` can check individual cuts online. This list can be incomplete. To proceed, the family, publisher-specific collection, public product, selected Webfonts option and traffic tier must be distinguishable. A package needs separate verification. `Avenir Next Regular` does not silently select `Avenir Next Pro Regular`. Check the license period and renewal before requesting approval.
+
+Buyfont searches the [Shop catalog](https://shopify.dev/docs/agents/shop-mcp) in the US market. It also searches MyFonts specifically. For eligible MyFonts products, Buyfont verifies the Webfonts option, exact product, quantity, variant and smallest matching monthly pageview tier. The release checks matched **Neue Helvetica Pro 55 Roman**, **Gotham Book** and **Avenir Next Pro Regular** at 22,500 monthly pageviews to the 25,000 tier. No order was submitted.
 
 [MyFonts requires an account](https://www.myfonts.com/pages/faq) to place an order. For a client, enter the client’s name or legal company name in **License Information** and check it on the invoice. Verify the applicable EULA, web rights, billing period, renewal and domain at checkout. A marketplace listing can default to desktop rights. Opening a Shop checkout link can replace the current cart. Buyfont does not call Shop’s payment tool. Follow [Shop’s checkout requirements](https://shopify.dev/docs/agents/carts-and-checkout) if a separate authorized client completes the order.
 
@@ -72,6 +76,7 @@ The local directory contains public names, aliases and product links. It include
 - [ArrowType](https://www.arrowtype.com/licensing), [Blaze Type](https://blazetype.eu/eula), [Displaay](https://displaay.net/help/licenses) and [Faire Type](https://www.fairetype.com/licensing) use organization size. Use `companyEmployees` according to the specific seller’s definition. At Blaze Type, verify all participating organizations with the seller. Avoid reusing a wider group count by default.
 - [Studio René Bieder](https://www.renebieder.com/info#licenses) refers to unique visitors and a three-month pageview average in different sections. Supply both separately and confirm the controlling tier with the seller.
 - [Fontshare](https://www.fontshare.com/about) offers different agreements. Check the individual family before assuming a free download has an open license.
+- [Apple developer fonts](https://developer.apple.com/fonts/) such as SF Pro, SF Compact and SF Mono are references only. Developer access cannot confirm separate web embedding rights. Do not extract or convert system files. For a native appearance, the CSS `system-ui` stack uses the visitor’s installed system interface font.
 - A hosted subscription such as [Adobe Fonts](https://helpx.adobe.com/fonts/web/font-licensing/webfont-licensing.html) can have its own delivery requirements. Check whether the seller offers the self-hosting rights you need.
 
 Paste the official seller’s public link for any missing listing. Avoid account, checkout, order and download URLs. Buyfont does not fetch arbitrary product pages on its server. A trusted agent with a browser can verify the page and prepare an [assisted purchase](agents.md).

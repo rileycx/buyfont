@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { requestFont, findFonts } from '../../src/engine.js';
+import { requestFont, findFonts, fontOptions } from '../../src/engine.js';
 import { openIndex } from '../../src/providers/open.js';
 import { isolated } from '../fixtures.js';
 
@@ -17,6 +17,10 @@ test(
     const index = await openIndex();
     assert.ok(index.length > 1500);
     t.diagnostic(index.length + ' families listed by Fontsource');
+    const about = index.find((f) => f.id === 'open:inter')!.termsUrl!;
+    const details = await fetch(about, { redirect: 'error', signal: AbortSignal.timeout(15000) });
+    assert.ok(details.ok, 'Check the public Fontsource license link');
+    assert.ok((await details.text()).includes('id="license"'));
     for (const input of [
       { font: 'open:dejavu-math' },
       { font: 'open:pass-a38' },
@@ -89,5 +93,28 @@ test(
     assert.equal(args.checkout.line_items[0].item.id, hit.offer.shop?.variantId);
     const products = await findFonts('Gotham');
     assert.ok(products.results.some((p) => p.family.includes('Gotham') && p.webOffer));
+  },
+);
+
+test(
+  'MyFonts family search confirms individual cuts and keeps different edition names distinct',
+  { timeout: 90000 },
+  async (t) => {
+    await isolated(t);
+    const facts = { domain: 'example.org', licensee: 'Example Studio', monthlyPageviews: 22500 };
+    const list = await fontOptions('Gotham');
+    assert.ok(list.options?.styles.includes('Book'));
+    for (const font of ['Gotham Book', 'Avenir Next Pro Regular']) {
+      const plan = await requestFont({ font, ...facts });
+      assert.equal(plan.status, 'checkout_ready', plan.message);
+      assert.equal(plan.font?.family, font);
+      assert.ok(plan.font?.publisher);
+      assert.equal(plan.offer?.coverage, '25,000 pageviews per month');
+      assert.equal(plan.offer?.tax, 'at_checkout');
+      assert.equal(plan.reviewId, undefined);
+    }
+    const uncertain = await requestFont({ font: 'Avenir Next', styles: ['Regular'], ...facts });
+    assert.ok(['needs_info', 'manual_review'].includes(uncertain.status));
+    assert.equal(uncertain.offer, undefined);
   },
 );

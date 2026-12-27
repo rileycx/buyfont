@@ -103,7 +103,7 @@ export function openEntry(d: z.output<typeof entry>): Font {
     family: d.family,
     seller: 'Fontsource',
     url,
-    termsUrl: url + '/license',
+    termsUrl: url + '/about#license',
     source: 'open',
     license: d.license,
   };
