@@ -287,6 +287,8 @@ export async function startMcp(
           plan.kit?.id ??
           plan.existingKitId ??
           (order?.review.phase === 'issued' ? order.review.kitId : undefined);
+        if (root && 'resume' in response && response.resume)
+          return { ...response, resume: { ...response.resume, install: true } };
         if (!root || !kitId) return response;
         try {
           const facts = details.parse(

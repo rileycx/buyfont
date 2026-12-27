@@ -2,7 +2,7 @@ import { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { copyFile, mkdir, readFile, readdir } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, writeFile, unlink } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { join } from 'node:path';
@@ -13,7 +13,7 @@ import { ElicitRequestSchema, ListRootsRequestSchema } from '@modelcontextprotoc
 import { testFoundry, listing } from '../../examples/foundry.mjs';
 import { isolated } from '../fixtures.js';
 
-type Scenario = 'sandbox' | 'delivered' | 'lost' | 'waiting' | 'declined' | 'changed';
+type Scenario = 'sandbox' | 'delivered' | 'lost' | 'waiting' | 'declined' | 'changed' | 'site-edited';
 const owner = 'Example Studio LLC';
 const domain = 'licensed.example.org';
 const profile = 'studio';
@@ -117,6 +117,8 @@ export async function run(
       'Example Type',
     ])
       assert.ok(params.message.includes(text), text);
+    if (scenario === 'site-edited')
+      await writeFile(join(site, 'fonts.lock'), 'User edits while reviewing');
     prompts++;
     return { action: 'accept', content: { decision: decision.enum[scenario === 'declined' ? 0 : 1]! } };
   });
@@ -135,7 +137,7 @@ export async function run(
     assert.ok(!JSON.stringify(response).includes(shop.token));
     return response.structuredContent as Record<string, any>;
   }
-  const together = scenario === 'delivered' || scenario === 'sandbox';
+  const together = scenario === 'delivered' || scenario === 'sandbox' || scenario === 'site-edited';
   await tool('save_project', {
     linkToProject: together,
     profile,
@@ -147,10 +149,31 @@ export async function run(
     ...(together ? { install: true } : { profile }),
     prepareCart: true,
   };
+  if (scenario === 'delivered') {
+    const partial = await tool('buy_font', { font: request.font, install: true });
+    assert.equal(partial.status, 'needs_info');
+    assert.equal(partial.resume.install, true);
+    assert.equal(partial.resume.prepareCart, false);
+    assert.deepEqual(partial.missing, ['styles']);
+    await writeFile(join(site, 'fonts.lock'), 'invalid lock');
+    const bad = await client.callTool({ name: 'buy_font', arguments: request });
+    assert.ok(bad.isError);
+    assert.equal(prompts, 0);
+    assert.deepEqual(events, ['GET /.well-known/buyfont.json']);
+    await unlink(join(site, 'fonts.lock'));
+  }
   let order = await tool('buy_font', request);
   assert.equal(prompts, 1);
   const installed = order.project;
-  if (together && order.status === 'issued') {
+  if (scenario === 'site-edited') {
+    assert.equal(order.status, 'issued');
+    assert.equal(installed?.status, 'attention');
+    assert.match(order.instruction, /Do not place another order/);
+    assert.equal(await readFile(join(site, 'fonts.lock'), 'utf8'), 'User edits while reviewing');
+    await unlink(join(site, 'fonts.lock'));
+    const retry = await tool('project_fonts', { action: 'add', kitId: order.review.kitId });
+    assert.equal(retry.status, 'installed');
+  } else if (together && order.status === 'issued') {
     assert.equal(installed?.status, 'installed');
     assert.equal(installed?.stylesheet, '/fonts/buyfont/fonts.css');
     assert.ok(installed?.html.includes('stylesheet'));

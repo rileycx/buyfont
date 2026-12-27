@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { copyFile, mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { saveKit } from '../../src/vault.js';
@@ -47,38 +47,51 @@ test('a clean project restored from fonts.lock loads static and variable italic 
       await addKit(site, kit.id);
     }
     await copyFile(join(site, 'fonts.lock'), join(fresh, 'fonts.lock'));
-    await installProject(fresh, { offline: true });
-    expect((await auditProject(fresh)).ok).toBe(true);
-    const seen: string[] = [];
-    await page.route('**/*', async (route) => {
-      const url = new URL(route.request().url());
-      if (url.origin !== 'https://site.example') return route.abort();
-      if (url.pathname === '/')
-        return route.fulfill({
-          contentType: 'text/html',
-          body: '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/fonts/buyfont/fonts.css">',
-        });
-      if (!/^\/fonts\/buyfont\/(?:fonts\.css|[a-z0-9-]+\/[a-z0-9-]+\.woff2)$/.test(url.pathname))
-        return route.abort();
-      const css = url.pathname.endsWith('css');
-      if (!css) seen.push(url.pathname.split('/').at(-1)!);
-      return route.fulfill({
-        contentType: css ? 'text/css' : 'font/woff2',
-        body: await readFile(join(fresh, 'public', url.pathname)),
-      });
-    });
-    await page.goto('https://site.example/');
-    for (const face of ['400 24px "Instrument Serif"', 'italic 610 24px "Fraunces"']) {
-      const status = await page.evaluate(
-        async (desc) => (await document.fonts.load(desc, 'Letters')).map((f) => f.status),
-        face,
+    for (const bare of [false, true]) {
+      if (bare) await writeFile(join(fresh, 'index.html'), '<!doctype html>');
+      const installed = await installProject(fresh, { offline: true });
+      expect(installed.assumedWebRoot).toBe(bare ? '.' : 'public');
+      expect(installed.stylesheetFile).toBe('public/fonts/buyfont/fonts.css');
+      expect(installed.stylesheet).toBe(
+        bare ? './public/fonts/buyfont/fonts.css' : '/fonts/buyfont/fonts.css',
       );
-      expect(status).toEqual(['loaded']);
+      expect((await auditProject(fresh)).ok).toBe(true);
+      const seen: string[] = [];
+      await page.route('**/*', async (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin !== 'https://site.example') return route.abort();
+        if (url.pathname === '/')
+          return route.fulfill({
+            contentType: 'text/html',
+            body: '<!doctype html><meta charset="utf-8">' + installed.html,
+          });
+        if (
+          !/^\/(?:public\/)?fonts\/buyfont\/(?:fonts\.css|[a-z0-9-]+\/[a-z0-9-]+\.woff2)$/.test(
+            url.pathname,
+          )
+        )
+          return route.abort();
+        const css = url.pathname.endsWith('css');
+        if (!css) seen.push(url.pathname.split('/').at(-1)!);
+        return route.fulfill({
+          contentType: css ? 'text/css' : 'font/woff2',
+          body: await readFile(join(fresh, bare ? '.' : 'public', url.pathname)),
+        });
+      });
+      await page.goto('https://site.example/');
+      for (const face of ['400 24px "Instrument Serif"', 'italic 610 24px "Fraunces"']) {
+        const status = await page.evaluate(
+          async (desc) => (await document.fonts.load(desc, 'Letters')).map((f) => f.status),
+          face,
+        );
+        expect(status).toEqual(['loaded']);
+      }
+      expect(seen).toEqual([
+        'instrument-serif-latin-400-normal.woff2',
+        'fraunces-latin-wght-italic.woff2',
+      ]);
+      await page.unrouteAll({ behavior: 'wait' });
     }
-    expect(seen).toEqual([
-      'instrument-serif-latin-400-normal.woff2',
-      'fraunces-latin-wght-italic.woff2',
-    ]);
   } finally {
     if (previous === undefined) delete process.env.BUYFONT_HOME;
     else process.env.BUYFONT_HOME = previous;

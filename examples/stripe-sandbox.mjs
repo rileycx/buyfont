@@ -39,7 +39,12 @@ export async function stripeTestFoundry(stripe, book, webhookSecret) {
         offer.terms.total.currency !== 'USD'
       )
         return null;
-      return { customer: customer.id, paymentMethod: setup.payment_method, offSessionConsent: true };
+      return {
+        customer: customer.id,
+        paymentMethod: setup.payment_method,
+        offSessionConsent: true,
+        oneTime: true,
+      };
     },
     async deliver({ quote }, receipt) {
       if (receipt.live) throw new Error('Test receipts only.');

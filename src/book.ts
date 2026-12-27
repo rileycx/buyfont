@@ -1,4 +1,5 @@
 /** Durable, single-host seller records. Keep the whole directory private and backed up. */
+import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { lstat, mkdir, open } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -26,7 +27,10 @@ export interface OrderBook {
   pending(reference: string): Ticket | null;
   status(account: string, id: string): MerchantResult | null;
   attention(reference: string, reason: Attention['reason']): void;
-  issue(reference: string, delivery: Delivery): Delivery;
+  issueOnce(
+    reference: string,
+    make: (ticket: Ticket) => Promise<Delivery>,
+  ): Promise<'ignored' | 'issued'>;
   close(): void;
 }
 
@@ -69,6 +73,9 @@ export async function openOrderBook(directory: string): Promise<OrderBook> {
     CREATE TABLE IF NOT EXISTS orders (
       id TEXT PRIMARY KEY, account TEXT NOT NULL, quote TEXT NOT NULL, ref TEXT UNIQUE NOT NULL,
       binding TEXT NOT NULL, reserved_at TEXT, result TEXT
+    );
+    CREATE TABLE IF NOT EXISTS fulfillment (
+      ref TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL
     );`);
   type Row = Record<string, unknown>;
   function ticket(row: Row): Ticket {
@@ -149,16 +156,42 @@ export async function openOrderBook(directory: string): Promise<OrderBook> {
         'UPDATE orders SET result=? WHERE ref=? AND reserved_at IS NOT NULL AND result IS NULL',
       ).run(JSON.stringify(value), reference);
     },
-    issue(reference, delivery) {
-      return atomic(() => {
+    // A processor may deliver concurrent copies of a success event. Reserve
+    // fulfillment before invoking the seller. No SQL lock is held across I/O.
+    async issueOnce(reference, make) {
+      const owner = randomUUID();
+      const work = atomic(() => {
         const row = byRef(reference);
         ensure(row, 'An approved order is required.');
-        const previous = result(row);
-        if (previous?.status === 'issued') return previous;
-        unpackDelivery(ticket(row).quote, delivery);
-        db.prepare('UPDATE orders SET result=? WHERE ref=?').run(JSON.stringify(delivery), reference);
-        return delivery;
+        if (result(row)?.status === 'issued') return null;
+        const now = Date.now();
+        const lease = db
+          .prepare(
+            `INSERT INTO fulfillment(ref,owner,expires) VALUES(?,?,?)
+            ON CONFLICT(ref) DO UPDATE SET owner=excluded.owner,expires=excluded.expires
+            WHERE fulfillment.expires<=?`,
+          )
+          .run(reference, owner, now + 300000, now);
+        // Return a transient failure so a second event cannot acknowledge
+        // work that another process has not yet finished.
+        ensure(lease.changes === 1, 'Fulfillment is in progress. Retry the event later.');
+        return ticket(row);
       });
+      if (!work) return 'ignored';
+      try {
+        // An interrupted worker can be reclaimed after five minutes. Keep the
+        // merchant-side grant idempotent by the stable payment reference.
+        const delivery = await make(structuredClone(work));
+        unpackDelivery(work.quote, delivery);
+        return atomic(() => {
+          const lease = db.prepare('SELECT owner FROM fulfillment WHERE ref=?').get(reference);
+          ensure(lease?.owner === owner, 'This worker no longer owns the delivery.');
+          db.prepare('UPDATE orders SET result=? WHERE ref=?').run(JSON.stringify(delivery), reference);
+          return 'issued' as const;
+        });
+      } finally {
+        db.prepare('DELETE FROM fulfillment WHERE ref=? AND owner=?').run(reference, owner);
+      }
     },
     close: () => db.close(),
   };

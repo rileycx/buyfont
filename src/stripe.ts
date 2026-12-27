@@ -16,6 +16,8 @@ export type SavedCard = {
   paymentMethod: string;
   /** The merchant holds prior, specific off-session consent for this use. */
   offSessionConsent: true;
+  /** This is a one-time sale. No subscription or automatic renewal is created. */
+  oneTime: true;
 };
 export interface Settlement {
   book: OrderBook;
@@ -57,7 +59,10 @@ export function stripePayments(stripe: Stripe, options: Settlement) {
   const status = async (account: string, id: string) => book.status(account, id);
   async function cardFor(account: string, offer: Offer) {
     const approved = await authorize(account, structuredClone(offer));
-    ensure(approved?.offSessionConsent === true, 'No existing payment authorization.');
+    ensure(
+      approved?.offSessionConsent === true && approved.oneTime === true,
+      'No existing payment authorization for a one-time order.',
+    );
     const { customer, paymentMethod } = approved;
     const pm = await stripe.paymentMethods.retrieve(paymentMethod);
     ensure(
@@ -197,10 +202,7 @@ export function stripePayments(stripe: Stripe, options: Settlement) {
       book.attention(ref, 'seller_review');
       return 'attention';
     }
-    if (!book.pending(ref)) return 'ignored';
-    const delivery = await deliver(ticket, { charge: charge.id, live });
-    book.issue(ref, delivery);
-    return 'issued';
+    return book.issueOnce(ref, (current) => deliver(current, { charge: charge.id, live }));
   }
   return { prepare, current, status, issueOnce, webhook };
 }

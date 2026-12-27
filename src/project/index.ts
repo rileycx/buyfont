@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { join } from 'node:path';
 import { localProfile } from './profile.js';
 import { isDeepStrictEqual } from 'node:util';
 import { requestFont, resolveFont } from '../engine.js';
@@ -38,6 +39,7 @@ import {
   projectRoot,
   readLock,
   scan,
+  stat,
   writeProject,
 } from './storage.js';
 export { lockSchema, type FontLock, type LockedFont } from './lock.js';
@@ -59,16 +61,24 @@ async function context(root: string, options: ProjectOptions) {
   return { facts, kits: await projectKits(facts) };
 }
 type Context = Awaited<ReturnType<typeof context>>;
-function summary(lock: FontLock) {
+async function summary(root: string, lock: FontLock) {
+  // Recommend a relative path for a bare static site. Frameworks commonly
+  // serve public/ as the URL root. The app may still configure a base path.
+  const simple =
+    (await stat(join(root, 'index.html')))?.isFile() && !(await stat(join(root, 'package.json')));
+  const stylesheetFile = 'public' + cssURL;
+  const href = simple ? './' + stylesheetFile : cssURL;
   return {
     lockfile: lockName,
-    stylesheet: cssURL,
-    html: '<link rel="stylesheet" href="' + cssURL + '">',
+    stylesheetFile,
+    stylesheet: href,
+    assumedWebRoot: simple ? '.' : 'public',
+    html: '<link rel="stylesheet" href="' + href + '">',
     fonts: lock.fonts.map((f) => ({ family: f.family, styles: f.styles, source: f.source })),
     instruction:
       'Load ' +
-      cssURL +
-      ' once in the site and use the listed font families. Commit fonts.lock. Keep the private library and generated files out of source control.',
+      href +
+      ' once in the site. Check the web root and base URL and verify browser loading. Use the listed font families. Commit fonts.lock. Keep the private library and generated files out of source control.',
   };
 }
 async function checkLicense(entry: LockedFont, { facts, kits }: Context) {
@@ -101,7 +111,7 @@ export async function auditProject(path: string, options: ProjectOptions = {}) {
     issues.push(friendly(e));
   }
   return {
-    ...summary(lock),
+    ...(await summary(root, lock)),
     ok: issues.length === 0,
     status: issues.length ? 'attention' : 'ok',
     issues,
@@ -162,7 +172,7 @@ async function apply(root: string, options: ProjectOptions, current: Context, ad
   for (const f of lock.fonts)
     for (const warning of await checkLicense(f, current)) warnings.push(f.family + ' · ' + warning);
   if (!update && isDeepStrictEqual(tree, expected))
-    return { ...summary(lock), ok: true, status: 'unchanged', warnings };
+    return { ...(await summary(root, lock)), ok: true, status: 'unchanged', warnings };
   const buffers = new Map<string, Buffer>([
     ['.gitignore', marker(expected)],
     [cssName, stylesheet(lock)],
@@ -183,7 +193,7 @@ async function apply(root: string, options: ProjectOptions, current: Context, ad
   );
   for (const f of lock.fonts) if (f.source === 'commercial') checkUsage(f.webGrant, current.facts);
   await writeProject(root, old.hash, tree, lock, buffers, update);
-  return { ...summary(lock), ok: true, status: 'installed', warnings };
+  return { ...(await summary(root, lock)), ok: true, status: 'installed', warnings };
 }
 
 // Check the project before requesting a paid quote. Recheck all inputs during

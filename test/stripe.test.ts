@@ -25,7 +25,12 @@ async function setup(t: TestContext) {
   };
   const key = 'buyfont-' + offer.id;
   const sdk = new Stripe(randomUUID(), { maxNetworkRetries: 0 });
-  const auth = { customer: 'cus_test', paymentMethod: 'pm_saved', offSessionConsent: true as const };
+  const auth = {
+    customer: 'cus_test',
+    paymentMethod: 'pm_saved',
+    offSessionConsent: true as const,
+    oneTime: true as const,
+  };
   let confirms = 0,
     deliveries = 0;
   const control = { consent: true, live: false, status: 'succeeded', lost: false };
@@ -229,3 +234,51 @@ for (const field of [
     assert.deepEqual(counts(), [1, 0]);
   });
 }
+
+test('competing workers cannot generate two licenses from one paid intent', async (t) => {
+  const { offer, payments, event, key, book, directory, counts } = await setup(t);
+  const q = await payments.prepare(account, offer);
+  await payments.issueOnce(account, q, key);
+  const worker = await openOrderBook(directory);
+  t.after(() => worker.close());
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const first = worker.issueOnce('pi_fixture', async (ticket) => {
+    await gate;
+    return (await sampleDelivery(ticket.quote)) as Delivery;
+  });
+  try {
+    await assert.rejects(payments.webhook(...event()), /in progress/);
+    assert.equal(book.status(account, q.id)?.status, 'processing');
+    assert.deepEqual(counts(), [1, 0]);
+  } finally {
+    release();
+  }
+  assert.equal(await first, 'issued');
+  assert.equal(await payments.webhook(...event()), 'ignored');
+  assert.equal(book.status(account, q.id)?.status, 'issued');
+  assert.deepEqual(counts(), [1, 0]);
+});
+
+test('a failed fulfillment can process the original event again without another payment', async (t) => {
+  const { offer, payments, event, key, book, counts } = await setup(t);
+  const q = await payments.prepare(account, offer);
+  await payments.issueOnce(account, q, key);
+  await assert.rejects(
+    book.issueOnce('pi_fixture', async () => {
+      throw Error('temporary failure');
+    }),
+    /temporary/,
+  );
+  assert.equal(await payments.webhook(...event()), 'issued');
+  assert.deepEqual(counts(), [1, 1]);
+});
+
+test('a saved method without explicit one-time sale confirmation is insufficient', async (t) => {
+  const { offer, payments, auth, counts } = await setup(t);
+  Object.assign(auth, { oneTime: false });
+  await assert.rejects(payments.prepare(account, offer), /one-time/);
+  assert.deepEqual(counts(), [0, 0]);
+});
