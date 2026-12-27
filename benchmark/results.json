@@ -1,0 +1,2462 @@
+[
+  {
+    "client": "codex",
+    "condition": "baseline",
+    "batch": 1,
+    "version": "codex-cli 0.180.0",
+    "seconds": 52.2,
+    "catalogCalls": 0,
+    "webCalls": 30,
+    "answers": [
+      {
+        "id": 1,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 2,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 3,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 4,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 5,
+        "domain": "typedunord.com",
+        "metric": "views"
+      },
+      {
+        "id": 6,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 7,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 8,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 9,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 10,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "baseline",
+    "batch": 2,
+    "version": "codex-cli 0.180.0",
+    "seconds": 45,
+    "catalogCalls": 0,
+    "webCalls": 23,
+    "answers": [
+      {
+        "id": 11,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 12,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 13,
+        "domain": "typedunord.com",
+        "metric": "views"
+      },
+      {
+        "id": 14,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 15,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 16,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 17,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 18,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 19,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 20,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "baseline",
+    "batch": 3,
+    "version": "codex-cli 0.180.0",
+    "seconds": 57,
+    "catalogCalls": 0,
+    "webCalls": 28,
+    "answers": [
+      {
+        "id": 21,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 22,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 23,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 24,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 25,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 26,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 27,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 28,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 29,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 30,
+        "domain": "djr.com",
+        "metric": "visitors"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "baseline",
+    "batch": 4,
+    "version": "codex-cli 0.180.0",
+    "seconds": 67.2,
+    "catalogCalls": 0,
+    "webCalls": 42,
+    "answers": [
+      {
+        "id": 31,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 32,
+        "domain": "typedunord.com",
+        "metric": "views"
+      },
+      {
+        "id": 33,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 34,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 35,
+        "domain": "jtdtype.com",
+        "metric": "unknown"
+      },
+      {
+        "id": 36,
+        "domain": "klim.co.nz",
+        "metric": "visitors"
+      },
+      {
+        "id": 37,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 38,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 39,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 40,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "baseline",
+    "batch": 5,
+    "version": "codex-cli 0.180.0",
+    "seconds": 44.8,
+    "catalogCalls": 0,
+    "webCalls": 27,
+    "answers": [
+      {
+        "id": 41,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 42,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 43,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 44,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 45,
+        "domain": "domicilefoundry.com",
+        "metric": "employees"
+      },
+      {
+        "id": 46,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 47,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 48,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 49,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 50,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "baseline",
+    "batch": 6,
+    "version": "codex-cli 0.180.0",
+    "seconds": 36.9,
+    "catalogCalls": 0,
+    "webCalls": 17,
+    "answers": [
+      {
+        "id": 51,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 52,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 53,
+        "domain": "contemporarytype.com",
+        "metric": "employees"
+      },
+      {
+        "id": 54,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 55,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 56,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 57,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 58,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 59,
+        "domain": "typedunord.com",
+        "metric": "views"
+      },
+      {
+        "id": 60,
+        "domain": "open",
+        "metric": "open"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "baseline",
+    "batch": 7,
+    "version": "codex-cli 0.180.0",
+    "seconds": 55.9,
+    "catalogCalls": 0,
+    "webCalls": 35,
+    "answers": [
+      {
+        "id": 61,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 62,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 63,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 64,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 65,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 66,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 67,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 68,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 69,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 70,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "baseline",
+    "batch": 8,
+    "version": "codex-cli 0.180.0",
+    "seconds": 38.9,
+    "catalogCalls": 0,
+    "webCalls": 19,
+    "answers": [
+      {
+        "id": 71,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 72,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 73,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 74,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 75,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 76,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 77,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 78,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 79,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 80,
+        "domain": "unknown",
+        "metric": "unknown"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "baseline",
+    "batch": 9,
+    "version": "codex-cli 0.180.0",
+    "seconds": 63.1,
+    "catalogCalls": 0,
+    "webCalls": 35,
+    "answers": [
+      {
+        "id": 81,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 82,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 83,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 84,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 85,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 86,
+        "domain": "typedunord.com",
+        "metric": "views"
+      },
+      {
+        "id": 87,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 88,
+        "domain": "unknown",
+        "metric": "unknown"
+      },
+      {
+        "id": 89,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 90,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "baseline",
+    "batch": 10,
+    "version": "codex-cli 0.180.0",
+    "seconds": 51.8,
+    "catalogCalls": 0,
+    "webCalls": 29,
+    "answers": [
+      {
+        "id": 91,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 92,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 93,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 94,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 95,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 96,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 97,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 98,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 99,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 100,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "buyfont",
+    "batch": 1,
+    "version": "codex-cli 0.180.0",
+    "seconds": 14.9,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 1,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 2,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 3,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 4,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 5,
+        "domain": "typedunord.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 6,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 7,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 8,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 9,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 10,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "buyfont",
+    "batch": 2,
+    "version": "codex-cli 0.180.0",
+    "seconds": 15.6,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 11,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 12,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 13,
+        "domain": "typedunord.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 14,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 15,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 16,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 17,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 18,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 19,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 20,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "buyfont",
+    "batch": 3,
+    "version": "codex-cli 0.180.0",
+    "seconds": 17.5,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 21,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 22,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 23,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 24,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 25,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 26,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 27,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 28,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 29,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 30,
+        "domain": "djr.com",
+        "metric": "visitors"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "buyfont",
+    "batch": 4,
+    "version": "codex-cli 0.180.0",
+    "seconds": 14.3,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 31,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 32,
+        "domain": "typedunord.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 33,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 34,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 35,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 36,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 37,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 38,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 39,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 40,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "buyfont",
+    "batch": 5,
+    "version": "codex-cli 0.180.0",
+    "seconds": 16.1,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 41,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 42,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 43,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 44,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 45,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 46,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 47,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 48,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 49,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 50,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "buyfont",
+    "batch": 6,
+    "version": "codex-cli 0.180.0",
+    "seconds": 14.2,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 51,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 52,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 53,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 54,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 55,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 56,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 57,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 58,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 59,
+        "domain": "typedunord.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 60,
+        "domain": "open",
+        "metric": "open"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "buyfont",
+    "batch": 7,
+    "version": "codex-cli 0.180.0",
+    "seconds": 15.2,
+    "catalogCalls": 2,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 61,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 62,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 63,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 64,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 65,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 66,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 67,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 68,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 69,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 70,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "buyfont",
+    "batch": 8,
+    "version": "codex-cli 0.180.0",
+    "seconds": 14.2,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 71,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 72,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 73,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 74,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 75,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 76,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 77,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 78,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 79,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 80,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "buyfont",
+    "batch": 9,
+    "version": "codex-cli 0.180.0",
+    "seconds": 14.9,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 81,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 82,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 83,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 84,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 85,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 86,
+        "domain": "typedunord.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 87,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 88,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 89,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 90,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "codex",
+    "condition": "buyfont",
+    "batch": 10,
+    "version": "codex-cli 0.180.0",
+    "seconds": 14.1,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 91,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 92,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 93,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 94,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 95,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 96,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 97,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 98,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 99,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 100,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "baseline",
+    "batch": 1,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 53.9,
+    "catalogCalls": 0,
+    "webCalls": 36,
+    "answers": [
+      {
+        "id": 1,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 2,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 3,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 4,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 5,
+        "domain": "typedunord.com",
+        "metric": "views"
+      },
+      {
+        "id": 6,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 7,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 8,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 9,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 10,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "baseline",
+    "batch": 2,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 69.7,
+    "catalogCalls": 0,
+    "webCalls": 39,
+    "answers": [
+      {
+        "id": 11,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 12,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 13,
+        "domain": "typedunord.com",
+        "metric": "views"
+      },
+      {
+        "id": 14,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 15,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 16,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 17,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 18,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 19,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 20,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "baseline",
+    "batch": 3,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 68,
+    "catalogCalls": 0,
+    "webCalls": 44,
+    "answers": [
+      {
+        "id": 21,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 22,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 23,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 24,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 25,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 26,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 27,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 28,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 29,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 30,
+        "domain": "djr.com",
+        "metric": "visitors"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "baseline",
+    "batch": 4,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 56.9,
+    "catalogCalls": 0,
+    "webCalls": 41,
+    "answers": [
+      {
+        "id": 31,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 32,
+        "domain": "typedunord.com",
+        "metric": "views"
+      },
+      {
+        "id": 33,
+        "domain": "fonts.google.com",
+        "metric": "open"
+      },
+      {
+        "id": 34,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 35,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 36,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 37,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 38,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 39,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 40,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "baseline",
+    "batch": 5,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 54.5,
+    "catalogCalls": 0,
+    "webCalls": 32,
+    "answers": [
+      {
+        "id": 41,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 42,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 43,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 44,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 45,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 46,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 47,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 48,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 49,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 50,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "baseline",
+    "batch": 6,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 67.2,
+    "catalogCalls": 0,
+    "webCalls": 33,
+    "answers": [
+      {
+        "id": 51,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 52,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 53,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 54,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 55,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 56,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 57,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 58,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 59,
+        "domain": "typedunord.com",
+        "metric": "views"
+      },
+      {
+        "id": 60,
+        "domain": "open",
+        "metric": "open"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "baseline",
+    "batch": 7,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 65,
+    "catalogCalls": 0,
+    "webCalls": 37,
+    "answers": [
+      {
+        "id": 61,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 62,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 63,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 64,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 65,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 66,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 67,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 68,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 69,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 70,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "baseline",
+    "batch": 8,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 55.6,
+    "catalogCalls": 0,
+    "webCalls": 30,
+    "answers": [
+      {
+        "id": 71,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 72,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 73,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 74,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 75,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 76,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 77,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 78,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 79,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 80,
+        "domain": "unknown",
+        "metric": "unknown"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "baseline",
+    "batch": 9,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 70.2,
+    "catalogCalls": 0,
+    "webCalls": 42,
+    "answers": [
+      {
+        "id": 81,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 82,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 83,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 84,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 85,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 86,
+        "domain": "overlaptype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 87,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 88,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 89,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 90,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "baseline",
+    "batch": 10,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 47.9,
+    "catalogCalls": 0,
+    "webCalls": 27,
+    "answers": [
+      {
+        "id": 91,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 92,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 93,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 94,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 95,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 96,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 97,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 98,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 99,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 100,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "buyfont",
+    "batch": 1,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 30,
+    "catalogCalls": 1,
+    "webCalls": 10,
+    "answers": [
+      {
+        "id": 1,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 2,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 3,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 4,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 5,
+        "domain": "typedunord.com",
+        "metric": "views"
+      },
+      {
+        "id": 6,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 7,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 8,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 9,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 10,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "buyfont",
+    "batch": 2,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 6.7,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 11,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 12,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 13,
+        "domain": "typedunord.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 14,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 15,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 16,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 17,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 18,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 19,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 20,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "buyfont",
+    "batch": 3,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 15.9,
+    "catalogCalls": 1,
+    "webCalls": 7,
+    "answers": [
+      {
+        "id": 21,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 22,
+        "domain": "fonts.google.com",
+        "metric": "open"
+      },
+      {
+        "id": 23,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 24,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 25,
+        "domain": "fonts.google.com",
+        "metric": "open"
+      },
+      {
+        "id": 26,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 27,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 28,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 29,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 30,
+        "domain": "djr.com",
+        "metric": "visitors"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "buyfont",
+    "batch": 4,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 7.6,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 31,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 32,
+        "domain": "typedunord.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 33,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 34,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 35,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 36,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 37,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 38,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 39,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 40,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "buyfont",
+    "batch": 5,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 7,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 41,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 42,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 43,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 44,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 45,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 46,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 47,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 48,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 49,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 50,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "buyfont",
+    "batch": 6,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 36,
+    "catalogCalls": 1,
+    "webCalls": 14,
+    "answers": [
+      {
+        "id": 51,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 52,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 53,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 54,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 55,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 56,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 57,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 58,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 59,
+        "domain": "typedunord.com",
+        "metric": "views"
+      },
+      {
+        "id": 60,
+        "domain": "open",
+        "metric": "open"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "buyfont",
+    "batch": 7,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 6.7,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 61,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 62,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 63,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 64,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 65,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 66,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 67,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 68,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 69,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 70,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "buyfont",
+    "batch": 8,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 6.9,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 71,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 72,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 73,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 74,
+        "domain": "swisstypefaces.com",
+        "metric": "employees"
+      },
+      {
+        "id": 75,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 76,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 77,
+        "domain": "grillitype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 78,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 79,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 80,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "buyfont",
+    "batch": 9,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 6.5,
+    "catalogCalls": 1,
+    "webCalls": 0,
+    "answers": [
+      {
+        "id": 81,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 82,
+        "domain": "klim.co.nz",
+        "metric": "pageviews"
+      },
+      {
+        "id": 83,
+        "domain": "latinotype.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 84,
+        "domain": "djr.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 85,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 86,
+        "domain": "typedunord.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 87,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 88,
+        "domain": "dopestype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 89,
+        "domain": "jtdtype.com",
+        "metric": "views"
+      },
+      {
+        "id": 90,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      }
+    ]
+  },
+  {
+    "client": "claude",
+    "condition": "buyfont",
+    "batch": 10,
+    "version": "2.1.354 (Claude Code)",
+    "model": "claude-opus-5-6",
+    "seconds": 15,
+    "catalogCalls": 1,
+    "webCalls": 6,
+    "answers": [
+      {
+        "id": 91,
+        "domain": "fortfoundry.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 92,
+        "domain": "pangrampangram.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 93,
+        "domain": "commercialtype.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 94,
+        "domain": "identity-letters.com",
+        "metric": "pageviews"
+      },
+      {
+        "id": 95,
+        "domain": "open",
+        "metric": "open"
+      },
+      {
+        "id": 96,
+        "domain": "mass-driver.com",
+        "metric": "employees"
+      },
+      {
+        "id": 97,
+        "domain": "typejockeys.com",
+        "metric": "employees"
+      },
+      {
+        "id": 98,
+        "domain": "abcdinamo.com",
+        "metric": "employees"
+      },
+      {
+        "id": 99,
+        "domain": "domicilefoundry.com",
+        "metric": "visitors"
+      },
+      {
+        "id": 100,
+        "domain": "lineto.com",
+        "metric": "pageviews"
+      }
+    ]
+  }
+]
