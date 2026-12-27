@@ -31,9 +31,11 @@ import {
   reportOrder,
   askAgentReview,
 } from './checkout/ledger.js';
+import { followFoundry, unfollowFoundry } from './catalog/follow.js';
 import { connectFoundry, decide, reconcile, view } from './checkout/seller.js';
 import { verifiedTerms, orderSchema } from './checkout/terms.js';
 import { inspectFoundry } from './discovery.js';
+import { addFont, addKit, auditProject, installProject } from './project/index.js';
 import { planFonts } from './plan.js';
 import { inventoryPaths } from './inventory.js';
 import { inventoryText } from './inventory-text.js';
@@ -42,6 +44,10 @@ import { importProof, importDetails } from './import.js';
 
 const help = `Buyfont · web font licensing
 
+  buyfont add "Inter" --styles 400,700  Install website files and write fonts.lock
+  buyfont add --kit ID --profile NAME  Use a delivered kit after checking its rights
+  buyfont install [--offline]       Restore exact fonts from fonts.lock without a purchase
+  buyfont audit --profile NAME      Check files, usage caps and renewal dates locally
   buyfont "Inter" --styles 400,700 --out ./inter
   buyfont search "Neue Helvetica"
   buyfont plan "Inter" "Söhne Buch"  Research multiple families without preparing a cart
@@ -51,7 +57,10 @@ const help = `Buyfont · web font licensing
   buyfont install-browser           Install Chromium for supported seller carts
   buyfont mcp                       MCP server over stdio
   buyfont mcp --catalog-only        Public research with no checkout tools
+  buyfont mcp --project PATH        Scope project tools to an existing site directory
   buyfont plan "Inter" --offline   Use the bundled index without network access
+  buyfont follow ORIGIN [--refresh]  Save a public catalog without connecting payment
+  buyfont unfollow ORIGIN           Remove just this local catalog
   buyfont seller ORIGIN             Inspect a seller’s public manifest without connecting
   buyfont connect ORIGIN --token-env BUYFONT_TOKEN_NAME    Connect a trusted seller
   buyfont config                    MCP configuration JSON
@@ -59,7 +68,7 @@ const help = `Buyfont · web font licensing
   buyfont check FAMILY --profile NAME   Find existing licenses for this project
   buyfont orders                    Recent checkout reviews and orders
   buyfont profiles                  List saved project names
-  buyfont collect ID                File original documents from an order inbox
+  buyfont collect ID [--bundle DELIVERY.zip] [--faces FACES.json]  File original documents
   buyfont list                      Show downloaded and imported kits
   buyfont styles "Söhne"            List current style names
   buyfont inspect FILE...           Read family names from CSS or a local font
@@ -80,6 +89,7 @@ Options include --licensee, --domain, --styles, --subsets, --pageviews, --visito
 --term (when a shop offers duration choices), --views (JTD), --computers (JTD or DJR),
 --swiss-plan personal|company|group, --company-employees N, --sharing or --no-sharing,
 --prepare, --json and --help. Preparing a seller cart may share client details.
+Use --new-license only after checking the existing license and confirming a new one is needed.
 A paid transaction always requires buyer review. External shops can require a handoff.`;
 
 const str = { type: 'string' } as const,
@@ -139,6 +149,9 @@ async function run() {
       'web-only': flag,
       'catalog-only': flag,
       offline: flag,
+      refresh: flag,
+      project: str,
+      kit: str,
       'token-env': str,
       styles: str,
       subsets: str,
@@ -160,10 +173,12 @@ async function run() {
       enterprise: flag,
       standard: flag,
       prepare: flag,
+      'new-license': flag,
       out: str,
       port: str,
       seller: str,
       bundle: str,
+      faces: str,
       receipt: str,
       license: str,
       file: { type: 'string', multiple: true },
@@ -181,6 +196,11 @@ async function run() {
   ensure(
     cmd === 'serve' || (!v.open && !v.port),
     'Use a buyer terminal for review. Run buyfont review ID.',
+  );
+  ensure(!v.kit || cmd === 'add', 'Use --kit with add.');
+  ensure(
+    !v.project || ['add', 'install', 'audit', 'mcp'].includes(cmd!),
+    'Use --project with add, install, audit or mcp.',
   );
   ensure(!v['catalog-only'] || cmd === 'mcp', 'Use --catalog-only with mcp.');
   ensure(
@@ -204,7 +224,7 @@ async function run() {
   const json = (d: unknown) => process.stdout.write(pretty(d));
   if (cmd === 'mcp') {
     const { startMcp } = await import('./mcp.js');
-    return startMcp(v['catalog-only'] || v.offline, v.offline);
+    return startMcp(v['catalog-only'] || v.offline, v.offline, v.project);
   }
   if (cmd === 'config') {
     json(mcpConfig());
@@ -228,6 +248,15 @@ async function run() {
     if (v.open) openLocal(server.origin);
     if (v.json) json({ url: server.origin });
     else console.log('Buyfont is running at ' + server.origin + '\nPress Ctrl+C to stop.');
+    return;
+  }
+  ensure(!v.refresh || cmd === 'follow', 'Use --refresh with follow only.');
+  if (cmd === 'follow' || cmd === 'unfollow') {
+    ensure(
+      arg && !v['token-env'] && !v.prepare,
+      'Provide only the HTTPS origin of the public catalog.',
+    );
+    json(cmd === 'follow' ? await followFoundry(arg, v.refresh) : await unfollowFoundry(arg));
     return;
   }
   if (cmd === 'connect') {
@@ -326,11 +355,7 @@ async function run() {
     json(await recentReviews());
     return;
   }
-  if (cmd === 'collect') {
-    ensure(arg, 'Pass the checkout review ID.');
-    json(await view(await collectOrder(arg)));
-    return;
-  }
+
   if (cmd === 'list') {
     json(await listKits());
     return;
@@ -340,7 +365,12 @@ async function run() {
     json({ location: await exportKit(arg, v.out, { webOnly }) });
     return;
   }
-  if (cmd === 'import') {
+  if (cmd === 'collect' && !v.bundle && !v.receipt && !v.license && !v.file) {
+    ensure(arg, 'Pass the checkout review ID.');
+    json(await view(await collectOrder(arg, undefined, v.faces ? await readJSON(v.faces) : undefined)));
+    return;
+  }
+  if (cmd === 'import' || cmd === 'collect') {
     ensure(
       v.bundle || (v.receipt && v.license),
       'Pass --bundle or both --receipt and --license with your documents.',
@@ -360,7 +390,10 @@ async function run() {
       ensure(!files[name] && /\.woff2$/i.test(name), 'Each webfont needs a unique .woff2 filename.');
       files[name] = await readAttachment(file);
     }
-    json(await importProof(importDetails.parse(await readJSON(arg)), files));
+    if (cmd === 'collect') {
+      ensure(arg, 'Pass the checkout review ID.');
+      json(await view(await collectOrder(arg, files, v.faces ? await readJSON(v.faces) : undefined)));
+    } else json(await importProof(importDetails.parse(await readJSON(arg)), files));
     return;
   }
   if (cmd === 'status' || cmd === 'claim' || cmd === 'record') {
@@ -440,6 +473,9 @@ async function run() {
       monthlyPageviews: n(v.pageviews),
       monthlyVisitors: n(v.visitors),
       employees: n(v.employees),
+      monthlyViews: n(v.views),
+      desktopComputers: n(v.computers),
+      companyEmployees: n(v['company-employees']),
       role: v.role,
       enterprise: v.enterprise ? true : v.standard ? false : undefined,
     }).filter(([, value]) => value !== undefined),
@@ -457,13 +493,37 @@ async function run() {
     else console.log(inventoryText(report));
     return;
   }
+  if (['add', 'audit', 'install'].includes(cmd!)) {
+    ensure(
+      !v.prepare && !v.out,
+      'Project commands never initiate checkout. Use --project for a site root.',
+    );
+    const options = { profile: v.profile, offline: v.offline, facts: details.parse(props) };
+    const root = v.project ?? process.cwd();
+    if (cmd === 'audit' || cmd === 'install') {
+      ensure(!arg, 'Use --project PATH to select the project directory.');
+      const report =
+        cmd === 'audit' ? await auditProject(root, options) : await installProject(root, options);
+      json(report);
+      if (!report.ok) process.exitCode = 1;
+      return;
+    }
+    if (v.kit) {
+      ensure(
+        !arg && !v.styles && !v.subsets,
+        'A delivered kit has a fixed set of files. Supply the kit ID alone.',
+      );
+      json(await addKit(root, v.kit, options));
+      return;
+    }
+  }
   const inquiry = cmd === 'inquiry';
   if (inquiry)
     ensure(
       !v.prepare && !v.out && !v.open,
       'Use inquiry alone. It cannot prepare carts, save files or open a checkout.',
     );
-  const font = (cmd === 'buy' || inquiry ? pos.slice(1) : pos).join(' ');
+  const font = (cmd === 'buy' || cmd === 'add' || inquiry ? pos.slice(1) : pos).join(' ');
   const raw =
     cmd === 'demo'
       ? demoRequest()
@@ -475,15 +535,17 @@ async function run() {
           use: v.use,
           licenseTerm: v.term,
           swissPlan: v['swiss-plan'],
-          companyEmployees: n(v['company-employees']),
           sharingExtension: v.sharing ? true : v['no-sharing'] ? false : undefined,
-          monthlyViews: n(v.views),
-          desktopComputers: n(v.computers),
           sellerUrl: v.seller,
           prepareCart: v.prepare,
+          newLicense: v['new-license'],
           ...props,
         };
   const request = purchaseSchema.parse(raw);
+  if (cmd === 'add') {
+    json(await addFont(v.project ?? process.cwd(), request, { offline: v.offline }));
+    return;
+  }
   const p = inquiry ? await draftInquiry(request) : await requestFont(request);
   if (inquiry) {
     if (!p.font) return v.json ? void json(p) : showPlan(p);

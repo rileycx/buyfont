@@ -28,6 +28,24 @@
       "exclusiveMinimum": 0,
       "maximum": 1000000000000
     },
+    "companyEmployees": {
+      "description": "Headcount of the single licensed organization, as defined by the seller. Never infer it from a saved group headcount.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "monthlyViews": {
+      "description": "Seller-defined monthly views for a bundled license. Do not infer from visitors or pageviews.",
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 1000000000000
+    },
+    "desktopComputers": {
+      "description": "Computers on which the buyer will install desktop fonts, for a required bundle. Use zero only if confirmed.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
     "enterprise": {
       "description": "For Dinamo, publicly traded or above EUR 100M revenue last full calendar year, including the group.",
       "type": "boolean"
@@ -87,12 +105,6 @@
         "group"
       ]
     },
-    "companyEmployees": {
-      "description": "Swiss Typefaces Company plan only. Count all employees of the single licensed entity. Never infer from a saved group headcount.",
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 1000000000000
-    },
     "sharingExtension": {
       "description": "Swiss Typefaces Company plan only. Confirm whether to include the Sharing Extension for outside contractors.",
       "type": "boolean"
@@ -102,18 +114,6 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 180
-    },
-    "monthlyViews": {
-      "description": "Seller-defined monthly views for a bundled license. Do not infer from visitors or pageviews.",
-      "type": "integer",
-      "exclusiveMinimum": 0,
-      "maximum": 1000000000000
-    },
-    "desktopComputers": {
-      "description": "Computers on which the buyer will install desktop fonts, for a required bundle. Use zero only if confirmed.",
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 1000000000000
     },
     "profile": {
       "description": "Optional saved project name on this computer. Explicit facts override saved ones.",
@@ -126,9 +126,13 @@
       "maxLength": 2048,
       "format": "uri"
     },
+    "newLicense": {
+      "description": "Only if the buyer explicitly needs another license after reviewing a matching prior purchase. Never overrides a pending payment or approval.",
+      "type": "boolean"
+    },
     "prepareCart": {
       "default": false,
-      "description": "With buyer permission, build a seller bag. May share client name and company size with Dinamo. Never pays.",
+      "description": "With buyer permission, prepare the seller cart or quote. May share the required license details. For connected sellers only, the host may then prompt the buyer to approve one payment.",
       "type": "boolean"
     }
   },

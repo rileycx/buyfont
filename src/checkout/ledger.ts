@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import type { Attention } from '../book.js';
 import type { DatabaseSync } from 'node:sqlite';
 import { ensure, normalize, type Kit } from '../types.js';
 import { home, privateDir, uid, isId, type priorOrders } from '../vault.js';
@@ -37,6 +38,7 @@ export interface Review {
   deadline: string;
   channel: Channel;
   quote: Quote;
+  attention?: Attention['reason'];
   order?: Order;
   kitId?: string;
 }
@@ -63,9 +65,10 @@ async function withDB<T>(f: (db: DatabaseSync) => T) {
 }
 const pending = ['pending', 'approved'];
 const uncertain = ['claimed', 'processing', 'unknown'];
-function sameProject(a: Terms, b: Terms) {
-  const x = a.scope,
-    y = b.scope;
+function sameProject(
+  x: Pick<Terms['scope'], 'family' | 'styles' | 'licensee' | 'domain'>,
+  y: Terms['scope'],
+) {
   const key = (v: string) => v.toLowerCase().normalize('NFKC').replace(/\s+/g, ' ').trim();
   return (
     x.domain === y.domain &&
@@ -74,10 +77,38 @@ function sameProject(a: Terms, b: Terms) {
     x.styles.some((s) => y.styles.some((t) => normalize(s) === normalize(t)))
   );
 }
+// Avoid even a fresh quote for a potentially paid order. newReview also checks
+// inside its transaction, covering overlapping requests from different agents.
+export async function checkOutstanding(
+  scope: Pick<Terms['scope'], 'family' | 'styles' | 'licensee' | 'domain'>,
+) {
+  await withDB((db) => {
+    const rows = db
+      .prepare(
+        `SELECT data FROM reviews WHERE json_extract(data, '$.phase') IN ('processing','unknown','claimed','reported')`,
+      )
+      .all();
+    for (const row of rows) {
+      const r = JSON.parse(String(row.data)) as Review;
+      if (r.channel.type === 'demo' || !sameProject(scope, r.quote.terms.scope)) continue;
+      ensure(
+        false,
+        'An earlier order is still unresolved. Check purchase status for ' +
+          r.id +
+          ' before continuing.',
+      );
+    }
+  });
+}
 export async function newReview(quote: Quote, channel: Channel): Promise<Review> {
   const terms = verifiedTerms(quote.terms);
   const now = Date.now();
-  const deadline = Math.min(now + 15 * 60_000, Date.parse(quote.expiresAt));
+  const grant = terms.webGrant;
+  const deadline = Math.min(
+    now + 15 * 60_000,
+    Date.parse(quote.expiresAt),
+    ...[grant?.expiresAt, grant?.renewalAt].flatMap((v) => (v ? [Date.parse(v)] : [])),
+  );
   ensure(deadline > now, 'The quote expired. Request a new one.');
   const review: Review = {
     id: uid(),
@@ -101,7 +132,8 @@ export async function newReview(quote: Quote, channel: Channel): Promise<Review>
           .all(review.createdAt);
         for (const row of rows) {
           const active = JSON.parse(String(row.data)) as Review;
-          if (active.channel.type === 'demo' || !sameProject(active.quote.terms, terms)) continue;
+          if (active.channel.type === 'demo' || !sameProject(active.quote.terms.scope, terms.scope))
+            continue;
           const reference = ' Check purchase status for ' + active.id + ' before continuing.';
           ensure(
             !uncertain.includes(active.phase),
@@ -166,7 +198,7 @@ export async function transition(
   id: string,
   from: Phase[],
   phase: Phase,
-  fields?: Pick<Review, 'order' | 'kitId'>,
+  fields?: Pick<Review, 'order' | 'kitId' | 'attention'>,
 ) {
   return edit(id, (r) => {
     ensure(from.includes(r.phase), 'This review has already changed. Read the current status.');

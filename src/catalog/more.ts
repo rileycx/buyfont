@@ -14,7 +14,7 @@ interface Directory {
   slugs?: Record<string, string>;
 }
 interface Store extends Directory {
-  metric: NonNullable<Font['metric']>;
+  metric: Exclude<NonNullable<Font['metric']>, 'companyEmployees'>;
   license: 'Web' | 'Commercial' | 'Desktop, Web, & Social License' | 'Webfont License';
   variable: string;
   cartOrigin?: string;
@@ -345,13 +345,19 @@ const guides: Record<string, Directory> = {
     origin: 'https://www.arrowtype.com',
     path: '/',
     terms: '/licensing',
+    metric: 'companyEmployees',
+    notes: [
+      'Use the company benefiting from the font. The standard license includes web use. Confirm the current company tier.',
+    ],
     families: ['Name Sans', 'Name Mono', 'Kyrios', 'Lang', 'Lang Gothic'],
   },
   general: {
     name: 'General Type Studio',
     origin: 'https://www.generaltypestudio.com',
     path: '/fonts/',
-    terms: '/licenses',
+    terms: '/licenses/web',
+    metric: 'monthlyPageviews',
+    notes: ['Check average monthly pageviews over six consecutive months for the licensed site.'],
     families: ['Cambon', 'Pilat', 'Mier', 'General Grotesque', 'Nysé', 'Radion', 'Aro', 'Senes'],
   },
   simonson: {

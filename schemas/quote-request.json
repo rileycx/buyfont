@@ -60,6 +60,11 @@
           "type": "integer",
           "exclusiveMinimum": 0,
           "maximum": 1000000000000
+        },
+        "companyEmployees": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
         }
       },
       "required": [

@@ -1,4 +1,5 @@
 import { writeFile, mkdir } from 'node:fs/promises';
+import { lockSchema } from '../dist/project/index.js';
 import { z } from 'zod';
 import { manifestSchema } from '../dist/discovery.js';
 import { registrySchema } from '../dist/registry.js';
@@ -19,6 +20,7 @@ import {
 // Input validation also includes runtime checks such as product origin and tax <= total.
 const inputs = {
   purchase: purchaseSchema,
+  'fonts-lock': lockSchema,
   buyfont: manifestSchema,
   catalog: registrySchema,
   'open-catalog': openSnapshotSchema,

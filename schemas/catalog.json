@@ -44,6 +44,14 @@
               "maxLength": 180
             }
           },
+          "publishedStyles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            }
+          },
           "relatedNames": {
             "type": "array",
             "items": {
@@ -68,6 +76,7 @@
             "type": "string",
             "enum": [
               "employees",
+              "companyEmployees",
               "monthlyVisitors",
               "monthlyPageviews",
               "monthlyViews"

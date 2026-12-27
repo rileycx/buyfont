@@ -77,9 +77,14 @@
             "type": "string",
             "enum": [
               "employees",
+              "companyEmployees",
               "monthlyVisitors",
-              "monthlyPageviews"
+              "monthlyPageviews",
+              "monthlyViews"
             ]
+          },
+          "hasDesktopTier": {
+            "type": "boolean"
           }
         },
         "required": [

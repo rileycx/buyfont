@@ -15,10 +15,19 @@ export const registrySchema = z.strictObject({
         url: productLink,
         termsUrl: productLink.optional(),
         aliases: z.array(label).optional(),
+        publishedStyles: z.array(label).optional(),
         relatedNames: z.array(label).optional(),
         parent: key.optional(),
         productPages: z.array(productLink).optional(),
-        metric: z.enum(['employees', 'monthlyVisitors', 'monthlyPageviews', 'monthlyViews']).optional(),
+        metric: z
+          .enum([
+            'employees',
+            'companyEmployees',
+            'monthlyVisitors',
+            'monthlyPageviews',
+            'monthlyViews',
+          ])
+          .optional(),
         companyMetric: z.literal('companyEmployees').optional(),
         durationChoices: z.array(label).optional(),
         hasDesktopTier: z.boolean().optional(),

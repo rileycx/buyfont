@@ -147,3 +147,97 @@ test('an explicit connection is pinned locally, never replaces a seller and reso
   );
   assert.equal(shop.count(), 0);
 });
+
+test('a foundry can publish from its own domain without joining the directory or enabling payment', async (t) => {
+  const home = await isolated(t);
+  const { followFoundry, unfollowFoundry } = await import('../src/catalog/follow.js');
+  const { requestFont } = await import('../src/engine.js');
+  let hits = 0;
+  const data = {
+    ...manifest,
+    products: [
+      { ...manifest.products[0], family: 'New Private Catalog Family', aliases: ['Catalog Alias'] },
+    ],
+  };
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    assert.equal(url, data.origin + discoveryPath);
+    assert.equal(init.redirect, 'error');
+    assert.equal(new Headers(init.headers).has('authorization'), false);
+    hits++;
+    return Response.json(data);
+  });
+  const saved = await followFoundry(data.origin);
+  assert.equal(saved.status, 'followed');
+  assert.equal(saved.checkout, 'link');
+  assert.equal((await followFoundry(data.origin)).status, 'unchanged');
+  const source = JSON.parse(await readFile(join(home, 'catalogs.d', 'fixture.json'), 'utf8'));
+  assert.equal(source.checkout, 'link');
+  assert.equal(source.tokenEnv, undefined);
+  const fonts = ['New Private Catalog Family', 'Catalog Alias Regular'];
+  const result = await planFonts({ fonts, offline: true });
+  for (const item of result.items) {
+    assert.equal(item.status, 'verify_seller');
+    assert.ok('id' in item && item.id === 'followed:fixture:specimen');
+  }
+  const disconnected = await requestFont({
+    font: 'followed:fixture:specimen',
+    prepareCart: true,
+    styles: ['Regular'],
+  });
+  assert.equal(disconnected.status, 'manual_review');
+  assert.equal(disconnected.reviewId, undefined);
+  assert.deepEqual(disconnected.options?.styles, ['Regular']);
+  assert.equal((await planFonts({ fonts, offline: true }, true)).items[0]!.status, 'choose_font');
+  assert.equal(hits, 2);
+  data.products[0]!.family = 'Revised Catalog Name';
+  await assert.rejects(followFoundry(data.origin), /refresh/);
+  assert.equal((await followFoundry(data.origin, true)).status, 'refreshed');
+  const original = data.origin;
+  data.origin = 'https://another.example';
+  data.products[0]!.url = data.origin + '/fonts/specimen';
+  await assert.rejects(followFoundry(data.origin, true), /origin has changed/);
+  await unfollowFoundry(original);
+  assert.equal((await planFonts({ fonts, offline: true })).items[0]!.status, 'choose_font');
+});
+test('independent seller rules distinguish staff, company size, visitors, views and page loads', async (t) => {
+  await isolated(t);
+  const fonts = [
+    'Name Sans',
+    'Apoc',
+    'Aeonik',
+    'Obviously',
+    'General Grotesque',
+    'Noe Display',
+    'GT America',
+    'Oculi Display Regular',
+    'ABC Diatype',
+  ];
+  const { items } = await planFonts({ fonts, offline: true });
+  assert.deepEqual(
+    items.map((x) => ('metric' in x ? x.metric : undefined)),
+    [
+      'companyEmployees',
+      'companyEmployees',
+      'monthlyPageviews',
+      'monthlyPageviews',
+      'monthlyPageviews',
+      'monthlyVisitors',
+      'monthlyVisitors',
+      'monthlyViews',
+      'employees',
+    ],
+  );
+  await profile('team', {
+    licensee: 'Example',
+    domain: 'example.org',
+    employees: 350,
+    monthlyPageviews: 9000,
+  });
+  const { missing } = await planFonts({ fonts, offline: true, profile: 'team' });
+  assert.ok(
+    missing.includes('companyEmployees') &&
+      missing.includes('monthlyViews') &&
+      missing.includes('monthlyVisitors'),
+  );
+  assert.ok(!missing.includes('employees') && !missing.includes('monthlyPageviews'));
+});

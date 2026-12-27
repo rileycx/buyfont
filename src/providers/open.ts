@@ -176,6 +176,13 @@ const checks: Record<string, RegExp> = {
   'Bitstream-Vera': /Bitstream Vera/i,
   Unlicense: /free and unencumbered software/i,
 };
+export function verifyOpenLicense(license: string, bytes: Buffer) {
+  const pattern = Object.hasOwn(checks, license) ? checks[license] : undefined;
+  ensure(
+    pattern && pattern.test(bytes.toString()) && bytes.length > 400,
+    'Could not validate the supplied license. Check the font source before installing.',
+  );
+}
 // CJK and some non-Google packages omit a named range. Derive it from the file’s cmap.
 export function cssRange(characters: number[]) {
   const runs: string[] = [];
@@ -273,7 +280,7 @@ async function prepareOpen(
   const pkgVersion = variable ? info!.version : m.npmVersion;
   const root = `https://cdn.jsdelivr.net/npm/${pkg}@${pkgVersion}`;
   const terms = root + '/LICENSE';
-  const licenseCheck = checks[m.license];
+  const licenseCheck = Object.hasOwn(checks, m.license) && checks[m.license];
   if (!licenseCheck)
     return {
       ...base,
@@ -297,10 +304,7 @@ async function prepareOpen(
   async function sourceFiles(): Promise<Files> {
     ensure(chosen.length * subsets.length <= 40, 'Choose at most 40 files per kit.');
     const bytes = await fetchBytes(terms, {}, 300_000);
-    ensure(
-      licenseCheck!.test(bytes.toString()) && bytes.length > 400,
-      'Could not validate the supplied license. Check the font source before installing.',
-    );
+    verifyOpenLicense(m.license, bytes);
     const files: Files = { 'LICENSE.txt': bytes };
     const urls = [terms],
       css: string[] = [];

@@ -12,9 +12,16 @@ export function agentPlan(plan: Plan) {
       ...delivery,
       websiteFiles: files,
       instruction:
-        'Use only websiteFiles from kit.location in the site. Keep them in one directory. Link fonts.css and preserve all license notices. Never publish source records.',
+        'For project installation use project_fonts with action add and kit.id as kitId. Otherwise keep websiteFiles together, load fonts.css and preserve license notices. Never publish source records.',
     };
   }
+  if (status === 'existing_license')
+    return {
+      ...plan,
+      instruction: plan.existingKitId
+        ? 'Reuse the existing kit. For installation call project_fonts with action add, the existingKitId as kitId and a matching project profile. Do not pay again.'
+        : 'Check existing_license and the original documents. Only request newLicense if the buyer explicitly needs new rights.',
+    };
   if (status === 'choose_font')
     return {
       ...plan,

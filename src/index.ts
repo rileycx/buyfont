@@ -25,6 +25,17 @@ export {
 export { inventoryTask, inventoryText } from './inventory-text.js';
 export { inspectCSS, inspectFile, type FamilyRef, type Usage } from './identify.js';
 export { planFonts, planningSchema } from './plan.js';
+export {
+  addKit,
+  addFont,
+  installProject,
+  auditProject,
+  projectAction,
+  lockSchema,
+  type FontLock,
+  type ProjectOptions,
+} from './project/index.js';
+export { followFoundry, unfollowFoundry } from './catalog/follow.js';
 export { connectFoundry } from './checkout/seller.js';
 export { publicCatalog, registrySchema } from './registry.js';
 export { manifestSchema, inspectFoundry, discoveryPath, type FoundryManifest } from './discovery.js';

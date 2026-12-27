@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+import { projectAction, projectToolSchema } from './project/index.js';
 import { version } from './version.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -7,11 +9,12 @@ import { z } from 'zod';
 import { demoRequest, fontOptions, existingLicense, findFonts, requestFont } from './engine.js';
 import { planFonts, planningSchema } from './plan.js';
 import { inventory } from './inventory.js';
-import { details, domain, friendly, label, purchaseSchema, projectName } from './types.js';
+import { details, domain, friendly, label, purchaseSchema, projectName, ensure } from './types.js';
 import { consentPrompt } from './checkout/consent.js';
 import { agentPlan } from './agent.js';
 import { askAgentReview, readReview, claimReview, reportOrder } from './checkout/ledger.js';
 import { createProfile, profile } from './vault.js';
+import { faceSchema } from './checkout/delivery.js';
 import { collectOrder, inbox } from './checkout/collect.js';
 import { decide, reconcile, view } from './checkout/seller.js';
 import { orderSchema, termsSchema, reviewTermsSchema } from './checkout/terms.js';
@@ -30,7 +33,11 @@ async function result(run: () => Promise<object>): Promise<CallToolResult> {
 const read = { readOnlyHint: true, destructiveHint: false, openWorldHint: true };
 const write = { readOnlyHint: false, destructiveHint: false, openWorldHint: true };
 const reviewId = z.string().uuid();
-export async function startMcp(catalogOnly = false, offline = false) {
+export async function startMcp(
+  catalogOnly = false,
+  offline = false,
+  projectPath = process.env.BUYFONT_PROJECT_ROOT,
+) {
   const server = new McpServer(
     { name: 'buyfont', version },
     {
@@ -102,6 +109,35 @@ export async function startMcp(catalogOnly = false, offline = false) {
     (input) => result(() => planFonts({ ...input, offline: offline || input.offline }, catalogOnly)),
   );
   if (catalogOnly) return server.connect(new StdioServerTransport());
+  server.registerTool(
+    'project_fonts',
+    {
+      description:
+        'When asked to install fonts into a project, add a delivered kit by ID to fonts.lock, restore that lock with install, or audit usage limits, renewal and file integrity. No purchase. Commercial kits require confirmed self-hosting rights and a matching profile. Runs only in a configured project or the client’s single local root.',
+      inputSchema: projectToolSchema,
+      annotations: { ...write, destructiveHint: true },
+    },
+    (input, extra) =>
+      result(async () => {
+        let root = projectPath;
+        if (!root && server.server.getClientCapabilities()?.roots) {
+          const { roots } = await server.server.listRoots(
+            {},
+            { signal: extra.signal, relatedRequestId: extra.requestId, timeout: 5000 },
+          );
+          if (roots.length === 1) {
+            const uri = new URL(roots[0]!.uri);
+            if (uri.protocol === 'file:' && !uri.host && !uri.search && !uri.hash)
+              root = fileURLToPath(uri);
+          }
+        }
+        ensure(
+          root,
+          'No single project root. Use the Buyfont CLI from the site directory or configure buyfont mcp --project PATH.',
+        );
+        return projectAction(root, input);
+      }),
+  );
   server.registerTool(
     'save_project',
     {
@@ -209,7 +245,9 @@ export async function startMcp(catalogOnly = false, offline = false) {
           .min(0)
           .max(30)
           .optional()
-          .describe('Wait up to 30 seconds for a pending buyer decision.'),
+          .describe(
+            'Wait up to 30 seconds for a pending buyer decision or a connected seller delivery. Only reads status.',
+          ),
       }),
       annotations: write,
     },
@@ -222,7 +260,15 @@ export async function startMcp(catalogOnly = false, offline = false) {
           row = await readReview(reviewId);
         }
         if (['unknown', 'processing'].includes(row.phase)) row = await reconcile(reviewId);
+        let interval = 1000;
+        while (row.phase === 'processing' && Date.now() < stop) {
+          await delay(Math.min(interval, stop - Date.now()), undefined, { signal: extra.signal });
+          row = await reconcile(reviewId);
+          interval = Math.min(interval * 2, 5000);
+        }
         return {
+          reviewId,
+          status: row.phase,
           review: await view(row),
           ...(row.phase === 'reported' ? { inbox: await inbox(row) } : {}),
         };
@@ -257,10 +303,20 @@ export async function startMcp(catalogOnly = false, offline = false) {
     {
       description:
         'File a seller ZIP or original license.pdf or license.txt, receipt.pdf or receipt.txt and optional WOFF2 files from the reported order inbox. Attach missing or ambiguous documents separately. Only use real seller documents. Never invent proof or include credentials. Keeps files on the buyer’s computer.',
-      inputSchema: z.strictObject({ reviewId }),
+      inputSchema: z.strictObject({
+        reviewId,
+        faces: z
+          .array(faceSchema)
+          .min(1)
+          .max(38)
+          .optional()
+          .describe(
+            'Only with a confirmed webGrant, match the seller’s WOFF2 filenames and CSS descriptors to purchased styles for installation. Never infer rights or substitute files.',
+          ),
+      }),
       annotations: { ...write, openWorldHint: false },
     },
-    ({ reviewId }) => result(async () => view(await collectOrder(reviewId))),
+    ({ reviewId, faces }) => result(async () => view(await collectOrder(reviewId, undefined, faces))),
   );
   server.registerTool(
     'demo_purchase',

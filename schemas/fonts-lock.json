@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "fonts": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "const": "fontsource"
+              },
+              "family": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "styles": {
+                "minItems": 1,
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                }
+              },
+              "files": {
+                "minItems": 1,
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,179}\\.woff2$"
+                    },
+                    "selection": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 180,
+                      "description": "One of the accepted scope.styles names or packages."
+                    },
+                    "weight": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000
+                        },
+                        {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 1000
+                            },
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 1000
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      ]
+                    },
+                    "slant": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "italic",
+                        "oblique"
+                      ]
+                    },
+                    "unicodeRange": {
+                      "type": "string",
+                      "maxLength": 600000,
+                      "pattern": "^U\\+[0-9a-f?]{1,6}(?:-[a-f0-9]{1,6})?(?:, *U\\+[0-9a-f?]{1,6}(?:-[a-f0-9]{1,6})?)*$"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "file",
+                    "selection",
+                    "weight",
+                    "slant",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+              },
+              "version": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^\\d+\\.\\d+\\.\\d+$"
+              },
+              "variable": {
+                "type": "boolean"
+              },
+              "subsets": {
+                "minItems": 1,
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+                }
+              },
+              "license": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "licenseSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "source",
+              "family",
+              "styles",
+              "files",
+              "id",
+              "version",
+              "variable",
+              "subsets",
+              "license",
+              "licenseSha256"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "const": "commercial"
+              },
+              "family": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "styles": {
+                "minItems": 1,
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                }
+              },
+              "files": {
+                "minItems": 1,
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,179}\\.woff2$"
+                    },
+                    "selection": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 180,
+                      "description": "One of the accepted scope.styles names or packages."
+                    },
+                    "weight": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000
+                        },
+                        {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 1000
+                            },
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 1000
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      ]
+                    },
+                    "slant": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "italic",
+                        "oblique"
+                      ]
+                    },
+                    "unicodeRange": {
+                      "type": "string",
+                      "maxLength": 600000,
+                      "pattern": "^U\\+[0-9a-f?]{1,6}(?:-[a-f0-9]{1,6})?(?:, *U\\+[0-9a-f?]{1,6}(?:-[a-f0-9]{1,6})?)*$"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "file",
+                    "selection",
+                    "weight",
+                    "slant",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "reference": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "proofSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "webGrant": {
+                "type": "object",
+                "properties": {
+                  "selfHost": {
+                    "type": "boolean",
+                    "const": true,
+                    "description": "The seller expressly permits hosting the original WOFF2 files on the licensed domain."
+                  },
+                  "validFrom": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "expiresAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "End of use in UTC. Null only for confirmed perpetual use."
+                  },
+                  "renewalAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Next renewal date in UTC, or null when none."
+                  },
+                  "limits": {
+                    "type": "object",
+                    "properties": {
+                      "monthlyPageviews": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000000000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "monthlyVisitors": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000000000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "monthlyViews": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000000000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "employees": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000000000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "companyEmployees": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000000000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "desktopComputers": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000000000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Include the seller-confirmed tier cap for each numeric usage field. Null only when the seller confirms no cap."
+                  }
+                },
+                "required": [
+                  "selfHost",
+                  "expiresAt",
+                  "renewalAt",
+                  "limits"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "source",
+              "family",
+              "styles",
+              "files",
+              "reference",
+              "proofSha256",
+              "webGrant"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "version",
+    "fonts"
+  ],
+  "additionalProperties": false,
+  "title": "Buyfont fonts-lock"
+}

@@ -20,11 +20,23 @@ export function consentPrompt(review: ReviewView) {
     'Styles · ' + s.styles.map((x) => JSON.stringify(x)).join(', '),
     'Site · ' + s.domain,
     s.employees !== undefined && 'Employees · ' + s.employees,
+    s.companyEmployees !== undefined && 'Licensed company employees · ' + s.companyEmployees,
     s.monthlyPageviews !== undefined && 'Monthly pageviews · ' + s.monthlyPageviews,
     s.monthlyVisitors !== undefined && 'Monthly visitors · ' + s.monthlyVisitors,
     s.monthlyViews !== undefined && 'Monthly views · ' + s.monthlyViews,
     s.desktopComputers !== undefined && 'Desktop computers · ' + s.desktopComputers,
     'Web rights · ' + t.coverage,
+    ...(t.webGrant
+      ? [
+          'Self-host original web files on ' + s.domain,
+          'Starts · ' + (t.webGrant.validFrom ?? 'Issue date'),
+          'Use expires · ' + (t.webGrant.expiresAt ?? 'Perpetual'),
+          'Next renewal · ' + (t.webGrant.renewalAt ?? 'None'),
+          ...Object.entries(t.webGrant.limits).map(
+            ([k, v]) => 'Limit · ' + k + ' · ' + (v ?? 'Uncapped'),
+          ),
+        ]
+      : []),
     'Term · ' + t.duration,
     'Renewal · ' + t.renewal,
     'Product · ' + t.productUrl,

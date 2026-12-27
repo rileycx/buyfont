@@ -76,7 +76,7 @@ export async function createProfile(name: string, values: Details) {
   return { profile: name, saved: true };
 }
 export async function createPrivateRecord(
-  section: 'profiles' | 'sellers.d',
+  section: 'profiles' | 'sellers.d' | 'catalogs.d',
   name: string,
   data: unknown,
   conflict: string,

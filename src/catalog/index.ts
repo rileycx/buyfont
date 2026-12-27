@@ -219,9 +219,56 @@ function foundries(): Font[] {
         entry.termsUrl = 'https://klim.co.nz/licences/web-fonts/';
       }
       if (group.key === 'grilli') entry.metric = 'monthlyVisitors';
-      if (group.key === 'typeco') entry.termsUrl = 'https://cotypefoundry.com/licensing';
-      if (group.key === 'displaay') entry.termsUrl = 'https://displaay.net/help/licenses';
-      if (group.key === 'ohno') entry.termsUrl = 'https://ohnotype.co/info/licenses/web';
+      if (group.key === 'typeco') {
+        entry.termsUrl = 'https://cotypefoundry.com/licensing';
+        if (!['gridular', 'betatron'].includes(slug)) {
+          entry.metric = 'monthlyPageviews';
+          entry.notes = [
+            'Use monthly page loads for the licensed domain. Check the current Web Licence on the licensing page.',
+          ];
+        } else
+          entry.notes = [
+            'Free listing. Verify the actual agreement, permitted formats and hosting rights.',
+          ];
+      }
+      if (group.key === 'blaze') {
+        entry.metric = 'companyEmployees';
+        entry.notes = [
+          'Professional use depends on licensed company size. For shared use across affiliates, combine all participating entities with the seller. Contact the seller above 500 employees.',
+        ];
+      }
+      if (group.key === 'faire') {
+        entry.metric = 'companyEmployees';
+        entry.notes = [
+          'Count full-time and part-time staff at the licensed company. Select web rights and confirm subcontractor access.',
+        ];
+      }
+      if (group.key === 'schick') {
+        entry.metric = 'monthlyVisitors';
+        entry.notes = [
+          'Check identifiable monthly visitors across the licensed sites on the server and domain. Confirm analytics and reporting requirements.',
+        ];
+      }
+      if (group.key === 'optimo') {
+        entry.metric = 'monthlyVisitors';
+        entry.notes = [
+          'Use unique monthly visitors. Verify domain ownership and self-hosting on the domains named in the order.',
+        ];
+      }
+      if (group.key === 'displaay') {
+        entry.termsUrl = 'https://displaay.net/help/licenses';
+        entry.metric = 'companyEmployees';
+        entry.notes = [
+          'Check the end client’s staff count and intended use. Confirm the exact edition, including any separate free edition.',
+        ];
+      }
+      if (group.key === 'ohno') {
+        entry.termsUrl = 'https://ohnotype.co/info/licenses/web';
+        entry.metric = 'monthlyPageviews';
+        entry.notes = [
+          'Select Web for the requested styles and monthly pageview tier. Confirm the licensed sites.',
+        ];
+      }
       if (group.key === 'commercial') {
         entry.metric = 'monthlyVisitors';
         entry.notes = [
@@ -367,7 +414,7 @@ export async function fromUrl(value: string, expected?: string, extra: Font[] = 
   if (u.hostname === 'abcdinamo.com' && path.startsWith('/typefaces/'))
     u.pathname = path === '/typefaces/areal' ? '/free/areal' : path.replace('/typefaces/', '/buy/');
   if (u.hostname === 'www.grillitype.com' && path.endsWith('/buy')) u.pathname = path.slice(0, -4);
-  const match = directory.find((f) => {
+  const match = [...directory, ...extra.filter((f) => f.id.startsWith('followed:'))].find((f) => {
     if (expected && !exact(f, expected)) return false;
     // A script-specific page can have different cuts from the default edition.
     if (u.hostname === 'lineto.com' && u.searchParams.has('set')) return false;

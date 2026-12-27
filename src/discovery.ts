@@ -8,13 +8,21 @@ export const originSchema = publicLink.refine(
   (value) => new URL(value).origin === value,
   'Use an HTTPS origin without a trailing slash.',
 );
+export const metricSchema = z.enum([
+  'employees',
+  'companyEmployees',
+  'monthlyVisitors',
+  'monthlyPageviews',
+  'monthlyViews',
+]);
 const entry = z.strictObject({
   sku: slug,
   family: label,
   url: productLink,
   styles: z.array(label).min(1).max(500).optional(),
   aliases: z.array(label).max(40).optional(),
-  metric: z.enum(['employees', 'monthlyVisitors', 'monthlyPageviews']).optional(),
+  metric: metricSchema.optional(),
+  hasDesktopTier: z.boolean().optional(),
 });
 export const manifestSchema = z
   .strictObject({
@@ -65,8 +73,10 @@ export function publishedListings(raw: unknown): Font[] {
     seller: s.name,
     url: p.url,
     ...(p.aliases ? { aliases: p.aliases } : {}),
+    ...(p.styles ? { publishedStyles: p.styles } : {}),
     ...(s.termsUrl ? { termsUrl: s.termsUrl } : {}),
     ...(p.metric ? { metric: p.metric } : {}),
+    ...(p.hasDesktopTier ? { hasDesktopTier: true } : {}),
     notes: [
       'Check this listing and the current license with the seller. No payment connection is implied.',
     ],

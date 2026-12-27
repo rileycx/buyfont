@@ -18,6 +18,10 @@
     "./merchant": {
       "types": "./dist/merchant.d.ts",
       "default": "./dist/merchant.js"
+    },
+    "./stripe": {
+      "types": "./dist/stripe.d.ts",
+      "default": "./dist/stripe.js"
     }
   },
   "files": [
@@ -29,6 +33,7 @@
     "dist/catalog",
     "dist/providers",
     "dist/checkout",
+    "dist/project",
     "dist/assets/instrument.woff2",
     "dist/assets/instrument.LICENSE.txt",
     "schemas",
@@ -63,7 +68,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run build && npm run typecheck && npm run format:check && node scripts/plugin.mjs --check && node scripts/registry.mjs --check && npm test && npm run example:seller && node scripts/check-pack.mjs",
-    "serve": "node dist/cli.js serve"
+    "serve": "node dist/cli.js serve",
+    "test:checkout": "npm run build && tsx --test test/seller-flow.test.ts",
+    "test:stripe": "npm run build && tsx --test test/stripe-sandbox.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
@@ -91,6 +98,7 @@
     "heroicons": "^2.2.0",
     "preact": "^11.3.0",
     "prettier": "^3.10.3",
+    "stripe": "^23.4.0",
     "tsx": "^4.23.16",
     "typescript": "5.9"
   },

@@ -1,3 +1,4 @@
+import { type Face } from './checkout/delivery.js';
 import { prepareDelivery } from './bundle.js';
 import { z } from 'zod';
 import { domain, ensure, label, productLink } from './types.js';
@@ -16,7 +17,7 @@ type Proof = z.output<typeof importDetails>;
 export async function importProof(
   input: Proof,
   attachments: Files,
-  checkout?: { id: string; record: object },
+  checkout?: { id: string; record: object; faces?: Face[] },
 ) {
   const info = importDetails.parse(input);
   ensure(
@@ -30,7 +31,23 @@ export async function importProof(
     if (/\.txt$/i.test(name))
       ensure(!b.includes(0) && b.toString().trim().length > 0, 'Expected a text file.');
   }
-  if (checkout) files['order.json'] = Buffer.from(pretty(checkout.record));
+  if (checkout) {
+    const { faces } = checkout;
+    if (faces) {
+      ensure(
+        new Set(faces.map((f) => f.file)).size === faces.length &&
+          faces.every(
+            (f) =>
+              !!files[f.file] &&
+              info.styles.includes(f.selection) &&
+              (!Array.isArray(f.weight) || f.weight[0] < f.weight[1]),
+          ) &&
+          info.styles.every((s) => faces.some((f) => f.selection === s)),
+        'Each seller mapping must match a supplied WOFF2 and the exact purchased selection.',
+      );
+    }
+    files['order.json'] = Buffer.from(pretty({ ...checkout.record, ...(faces ? { faces } : {}) }));
+  }
   return saveKit(
     { ...info, kind: 'imported', license: 'Submitted records · unverified' },
     files,

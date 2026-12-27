@@ -12,7 +12,15 @@ import {
   termsSchema,
   verifiedTerms,
 } from './checkout/terms.js';
-import { type Delivery, unpackDelivery } from './checkout/delivery.js';
+import { unpackDelivery } from './checkout/delivery.js';
+import { attentionSchema, type MerchantResult as Result } from './book.js';
+export {
+  openOrderBook,
+  type OrderBook,
+  type Ticket,
+  type MerchantResult,
+  type Attention,
+} from './book.js';
 import { ensure } from './types.js';
 import { manifestSchema, discoveryPath } from './discovery.js';
 export { manifestSchema, discoveryPath, type FoundryManifest } from './discovery.js';
@@ -25,6 +33,8 @@ export {
   type Delivery,
 } from './checkout/delivery.js';
 export {
+  grantSchema,
+  type WebGrant,
   orderSchema,
   quoteSchema,
   scopeSchema,
@@ -41,7 +51,6 @@ export const quoteRequest = z.strictObject({
 });
 export const orderRequest = z.strictObject({ quoteId: quoteSchema.shape.id, terms: termsSchema });
 
-type Result = Delivery | { status: 'processing' };
 export interface Merchant<Account> {
   /** Return null for any credential that lacks access. Never log the authorization header. */
   authenticate: (request: Request) => Promise<Account | null>;
@@ -66,6 +75,7 @@ const json = (value: unknown, status = 200) =>
   });
 function reply(result: Result, id: string, expected?: Quote) {
   if (result.status === 'processing') return json({ status: 'processing' }, 202);
+  if (result.status === 'attention') return json(attentionSchema.parse(result), 202);
   ensure(result.quote.id === id, 'Order belongs to another quote.');
   unpackDelivery(expected ?? result.quote, result);
   return json(result);
@@ -148,7 +158,8 @@ export function merchantApi<Account>(
           (!listing ||
             listing.family !== scope.family ||
             !scope.styles.every((style) => listing.styles?.includes(style)) ||
-            (listing.metric && !scope[listing.metric]))
+            (listing.metric && scope[listing.metric] === undefined) ||
+            (listing.hasDesktopTier && scope.desktopComputers === undefined))
         )
           return invalid();
         const proposed = await backend.quote(account, sku, scope);

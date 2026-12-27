@@ -40,6 +40,7 @@ async function one(
     ...listing(match),
     termsUrl: match.termsUrl,
     requestedStyles: request.styles,
+    ...(match.notes?.length ? { notes: match.notes } : {}),
   };
   if (match.source === 'demo' || match.source === 'web')
     return {

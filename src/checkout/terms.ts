@@ -30,6 +30,34 @@ export const paymentLabel = label
       !/\p{Cf}/u.test(s),
     'Use a payment label only, such as Visa ending 1234.',
   );
+// A missing web grant means proof can be filed, but no commercial web files
+// are installed automatically. Null inside a grant means explicitly unlimited.
+const limit = z.number().int().min(0).max(1e12).nullable().optional();
+export const grantSchema = z.strictObject({
+  selfHost: z
+    .literal(true)
+    .describe('The seller expressly permits hosting the original WOFF2 files on the licensed domain.'),
+  validFrom: z.iso.datetime().optional(),
+  expiresAt: z.iso
+    .datetime()
+    .nullable()
+    .describe('End of use in UTC. Null only for confirmed perpetual use.'),
+  renewalAt: z.iso.datetime().nullable().describe('Next renewal date in UTC, or null when none.'),
+  limits: z
+    .strictObject({
+      monthlyPageviews: limit,
+      monthlyVisitors: limit,
+      monthlyViews: limit,
+      employees: limit,
+      companyEmployees: limit,
+      desktopComputers: limit,
+    })
+    .describe(
+      'Include the seller-confirmed tier cap for each numeric usage field. Null only when the seller confirms no cap.',
+    ),
+});
+export type WebGrant = z.output<typeof grantSchema>;
+export const grantMetrics = grantSchema.shape.limits.keyof().options;
 export const scopeSchema = z.strictObject({
   family: label,
   styles: z.array(label).min(1).max(30),
@@ -41,6 +69,7 @@ export const scopeSchema = z.strictObject({
   monthlyViews: z.number().int().positive().max(1e12).optional(),
   desktopComputers: z.number().int().min(0).max(1e12).optional(),
   employees: z.number().int().positive().max(1e12).optional(),
+  companyEmployees: z.number().int().min(0).max(1e12).optional(),
 });
 export type Scope = z.output<typeof scopeSchema>;
 export const termsSchema = z.strictObject({
@@ -49,6 +78,11 @@ export const termsSchema = z.strictObject({
   productUrl: productLink.describe('Canonical public product page. Never a private checkout link.'),
   termsUrl: productLink.describe('Public link to the actual web EULA, not an FAQ.'),
   termsVersion: label.describe('Version, date or stable revision of the terms shown.'),
+  webGrant: grantSchema
+    .optional()
+    .describe(
+      'Optional structured self-hosting rights. Omit if the seller has not confirmed these facts.',
+    ),
   coverage: line.describe('Exact limitations, web rights, hosting and usage tier from the seller.'),
   duration: label.describe('License term. For example, one year from purchase.'),
   renewal: label.describe('State manual renewal, none or exact recurring charges and interval.'),
@@ -112,6 +146,9 @@ export function scopeOf(r: Purchase, family: string): Scope {
     ...(r.monthlyVisitors ? { monthlyVisitors: r.monthlyVisitors } : {}),
     ...(r.monthlyPageviews ? { monthlyPageviews: r.monthlyPageviews } : {}),
     ...(r.employees ? { employees: r.employees } : {}),
+    ...(r.monthlyViews ? { monthlyViews: r.monthlyViews } : {}),
+    ...(r.companyEmployees !== undefined ? { companyEmployees: r.companyEmployees } : {}),
+    ...(r.desktopComputers !== undefined ? { desktopComputers: r.desktopComputers } : {}),
   });
 }
 export function verifiedTerms(raw: unknown): Terms {
@@ -121,6 +158,22 @@ export function verifiedTerms(raw: unknown): Terms {
     new Set(terms.scope.styles.map((s) => s.toLowerCase())).size === terms.scope.styles.length,
     'Remove duplicate styles.',
   );
+  const grant = terms.webGrant;
+  if (grant) {
+    for (const metric of grantMetrics) {
+      const used = terms.scope[metric],
+        cap = grant.limits[metric];
+      ensure(
+        used === undefined ? cap === undefined : cap === null || (cap !== undefined && used <= cap),
+        'Check the confirmed hosting limit for ' + metric + '.',
+      );
+    }
+    if (grant.validFrom)
+      for (const end of [grant.expiresAt, grant.renewalAt]) {
+        if (end)
+          ensure(Date.parse(end) > Date.parse(grant.validFrom), 'The grant ends before it starts.');
+      }
+  }
   return terms;
 }
 export const fingerprint = (t: Terms) => digest(JSON.stringify(verifiedTerms(t)));

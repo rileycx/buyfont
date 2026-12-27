@@ -51,13 +51,27 @@
                 "maxLength": 180
               }
             },
+            "aliases": {
+              "maxItems": 40,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              }
+            },
             "metric": {
               "type": "string",
               "enum": [
                 "employees",
+                "companyEmployees",
+                "monthlyVisitors",
                 "monthlyPageviews",
-                "monthlyVisitors"
+                "monthlyViews"
               ]
+            },
+            "hasDesktopTier": {
+              "type": "boolean"
             }
           },
           "required": [

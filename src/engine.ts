@@ -1,4 +1,5 @@
 import { directory, exact, cleanPrompt, fromUrl, searchFonts, webQuery } from './catalog/index.js';
+import { followedListings } from './catalog/follow.js';
 import { offlineFamilies } from './catalog/public.js';
 import { planSelection, selectionOptions } from './providers/selection.js';
 import { cartProvider, selectionProvider } from './capabilities.js';
@@ -12,7 +13,9 @@ import { klimOptions, planKlim } from './providers/klim.js';
 import { planOpen, openById } from './providers/open.js';
 import { planShop, shopById, shopId } from './providers/shop.js';
 import { composeInquiry } from './inquiry.js';
-import { profile, priorOrders } from './vault.js';
+import { profile, priorOrders, existingLicense } from './vault.js';
+import { checkOutstanding } from './checkout/ledger.js';
+import { pinKit } from './project/source.js';
 export { existingLicense } from './vault.js';
 import {
   type Font,
@@ -34,15 +37,19 @@ const adapters = {
   fontdue: { plan: planFontdue, options: fontdueOptions },
   commercial: { plan: planCommercial, options: commercialOptions },
 };
+async function extraListings() {
+  const direct = await sellerCatalog();
+  return [...direct, ...(await followedListings([...directory, ...direct]))];
+}
 export const findFonts = async (query: string, offline = false) =>
-  searchFonts(query, { extra: await sellerCatalog(), offline });
+  searchFonts(query, { extra: await extraListings(), offline });
 
 export async function resolveFont(
   r: Purchase,
   publicOnly = false,
   offline = false,
 ): Promise<Font | Plan> {
-  const extra = publicOnly ? [] : await sellerCatalog();
+  const extra = publicOnly ? [] : await extraListings();
   const name = cleanPrompt(r.font);
   if (
     offline &&
@@ -109,11 +116,13 @@ export async function applyProject(request: Purchase, font: Font) {
     'licensee',
     'domain',
     differentSite && font.metric !== 'employees' ? undefined : font.metric,
+    provider === 'swiss' && request.swissPlan === 'company' ? 'companyEmployees' : undefined,
+    font.hasDesktopTier && !differentSite ? 'desktopComputers' : undefined,
     provider === 'dinamo' ? 'enterprise' : undefined,
     provider === 'dinamo' || provider === 'fontdue' ? 'role' : undefined,
   ] as const;
   for (const key of fields) {
-    if (key && key !== 'monthlyViews' && saved[key] !== undefined && request[key] === undefined)
+    if (key && saved[key] !== undefined && request[key] === undefined)
       Object.assign(request, { [key]: saved[key] });
   }
 }
@@ -146,6 +155,49 @@ export async function requestFont(input: Request, buy = true): Promise<Plan> {
     licensee && domain && !['open', 'demo'].includes(resolved.source)
       ? await priorOrders({ licensee, domain, family: resolved.family })
       : [];
+  if (
+    buy &&
+    request.use === 'web' &&
+    licensee &&
+    domain &&
+    request.styles?.length &&
+    !['demo', 'open'].includes(resolved.source)
+  ) {
+    const owner = { licensee, domain, family: resolved.family };
+    if (request.prepareCart) await checkOutstanding({ ...owner, styles: request.styles });
+    if (previous.length && !request.newLicense) {
+      const wanted = request.styles;
+      const available = (await existingLicense(owner)).filter(
+        (k) =>
+          k.kind !== 'open' &&
+          k.source === resolved.url &&
+          wanted.every((style) => k.styles.some((s) => s === style)),
+      );
+      if (available.length) {
+        let existingKitId: string | undefined;
+        let message =
+          'Review the earlier order and verify the files, license period and use before buying again.';
+        if (available.length === 1 && available[0]!.styles.length === new Set(wanted).size) {
+          try {
+            await pinKit(available[0]!, request);
+            existingKitId = available[0]!.id;
+            message =
+              'An existing web kit matches this seller, licensee, site and requested styles. No new order was started.';
+          } catch (e) {
+            message = 'Check the existing order before buying again. ' + friendly(e);
+          }
+        }
+        return {
+          status: 'existing_license',
+          font: resolved,
+          request,
+          previous,
+          existingKitId,
+          message,
+        };
+      }
+    }
+  }
   const plan = await planFor(request, resolved, buy);
   if (plan.status === 'manual_review') plan.inquiry = composeInquiry(resolved, request);
   if (previous.length) {
@@ -178,7 +230,7 @@ export async function planFor(request: Purchase, font: Font, buy: boolean): Prom
     (adapter !== 'swiss' &&
       (request.swissPlan !== undefined ||
         request.sharingExtension !== undefined ||
-        request.companyEmployees !== undefined)) ||
+        (request.companyEmployees !== undefined && font.metric !== 'companyEmployees'))) ||
     (request.licenseTerm && !font.durationChoices) ||
     (request.desktopComputers !== undefined && !font.hasDesktopTier) ||
     (request.monthlyViews !== undefined && font.metric !== 'monthlyViews')
@@ -218,6 +270,29 @@ export async function planFor(request: Purchase, font: Font, buy: boolean): Prom
     } catch (e) {
       return { ...base, message: friendly(e), fallback: webQuery(font.family) };
     }
+  }
+  if (font.publishedStyles) base.options = { styles: font.publishedStyles };
+  if (font.metric || font.publishedStyles) {
+    const sizing = {
+      monthlyPageviews: 'How many monthly pageviews under this seller’s counting rules?',
+      monthlyVisitors: 'How many monthly visitors under this seller’s counting rules?',
+      monthlyViews: 'What is the monthly view count according to the seller?',
+      employees: 'How many staff are covered by the seller’s license?',
+      companyEmployees: 'How many people work at the licensed organization under this seller’s rules?',
+    };
+    base.questions = [
+      ...(!request.styles ? [{ field: 'styles' as const, prompt: 'Which styles or package?' }] : []),
+      ...(!request.licensee
+        ? [{ field: 'licensee' as const, prompt: 'Who will own the license?' }]
+        : []),
+      ...(!request.domain ? [{ field: 'domain' as const, prompt: 'Which website will use it?' }] : []),
+      ...(font.metric && request[font.metric] === undefined
+        ? [{ field: font.metric, prompt: sizing[font.metric] }]
+        : []),
+      ...(font.hasDesktopTier && request.desktopComputers === undefined
+        ? [{ field: 'desktopComputers' as const, prompt: 'How many desktop computers are included?' }]
+        : []),
+    ];
   }
   return base;
 }

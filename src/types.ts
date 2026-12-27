@@ -75,6 +75,29 @@ export const details = z.strictObject({
   employees: count
     .optional()
     .describe('Total staff of the licensee including affiliates, parents and subsidiaries.'),
+  companyEmployees: z
+    .number()
+    .int()
+    .min(0)
+    .max(1e12)
+    .optional()
+    .describe(
+      'Headcount of the single licensed organization, as defined by the seller. Never infer it from a saved group headcount.',
+    ),
+  monthlyViews: count
+    .optional()
+    .describe(
+      'Seller-defined monthly views for a bundled license. Do not infer from visitors or pageviews.',
+    ),
+  desktopComputers: z
+    .number()
+    .int()
+    .min(0)
+    .max(1e12)
+    .optional()
+    .describe(
+      'Computers on which the buyer will install desktop fonts, for a required bundle. Use zero only if confirmed.',
+    ),
   enterprise: z
     .boolean()
     .optional()
@@ -113,15 +136,6 @@ export const purchaseSchema = details.extend({
     .enum(['personal', 'company', 'group'])
     .optional()
     .describe('Swiss Typefaces only. Confirm the legal owner’s plan. A group needs a custom quote.'),
-  companyEmployees: z
-    .number()
-    .int()
-    .min(0)
-    .max(1e12)
-    .optional()
-    .describe(
-      'Swiss Typefaces Company plan only. Count all employees of the single licensed entity. Never infer from a saved group headcount.',
-    ),
   sharingExtension: z
     .boolean()
     .optional()
@@ -133,29 +147,21 @@ export const purchaseSchema = details.extend({
     .describe(
       'Exact seller duration from the offered choices. Never assume annual or perpetual rights.',
     ),
-  monthlyViews: count
-    .optional()
-    .describe(
-      'Seller-defined monthly views for a bundled license. Do not infer from visitors or pageviews.',
-    ),
-  desktopComputers: z
-    .number()
-    .int()
-    .min(0)
-    .max(1e12)
-    .optional()
-    .describe(
-      'Computers on which the buyer will install desktop fonts, for a required bundle. Use zero only if confirmed.',
-    ),
   profile: projectName
     .optional()
     .describe('Optional saved project name on this computer. Explicit facts override saved ones.'),
   sellerUrl: productLink.optional().describe('Public product page, never a private checkout link.'),
+  newLicense: z
+    .boolean()
+    .optional()
+    .describe(
+      'Only if the buyer explicitly needs another license after reviewing a matching prior purchase. Never overrides a pending payment or approval.',
+    ),
   prepareCart: z
     .boolean()
     .default(false)
     .describe(
-      'With buyer permission, build a seller bag. May share client name and company size with Dinamo. Never pays.',
+      'With buyer permission, prepare the seller cart or quote. May share the required license details. For connected sellers only, the host may then prompt the buyer to approve one payment.',
     ),
 });
 export type Request = z.input<typeof purchaseSchema>;
@@ -169,9 +175,10 @@ export interface Font {
   source: 'open' | 'dinamo' | 'shop' | 'foundry' | 'direct' | 'demo' | 'web';
   termsUrl?: string;
   license?: string;
-  metric?: 'employees' | 'monthlyPageviews' | 'monthlyVisitors' | 'monthlyViews';
+  metric?: 'employees' | 'companyEmployees' | 'monthlyPageviews' | 'monthlyVisitors' | 'monthlyViews';
   durationChoices?: string[];
   hasDesktopTier?: boolean;
+  publishedStyles?: string[];
   aliases?: string[];
   /** Search suggestions only. Never resolve a different edition as an exact match. */
   relatedNames?: string[];
@@ -244,6 +251,7 @@ export interface Plan {
     | 'manual_review'
     | 'ready_to_prepare'
     | 'checkout_ready'
+    | 'existing_license'
     | 'open_license'
     | 'delivered'
     | 'awaiting_approval';
@@ -269,6 +277,7 @@ export interface Plan {
   };
   inquiry?: import('./inquiry.js').Inquiry;
   actionUrl?: string;
+  existingKitId?: string;
   kit?: Kit;
   previous?: Pick<Kit, 'kind' | 'styles' | 'orderId' | 'createdAt'>[];
   reviewId?: string;

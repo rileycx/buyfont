@@ -1,8 +1,9 @@
-import { inspectFoundry, originSchema } from '../discovery.js';
+import { inspectFoundry, originSchema, metricSchema } from '../discovery.js';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import { attentionSchema } from '../book.js';
 import { type Font, type Purchase, type Plan, ensure, label, productLink } from '../types.js';
 import { fetchJson } from '../net.js';
 import { encodeAttachments, unpackDelivery } from './delivery.js';
@@ -31,7 +32,9 @@ export const storeSchema = z.strictObject({
         family: label,
         url: productLink,
         styles: z.array(label).min(1),
-        metric: z.enum(['employees', 'monthlyPageviews', 'monthlyVisitors']).optional(),
+        aliases: z.array(label).max(40).optional(),
+        metric: metricSchema.optional(),
+        hasDesktopTier: z.boolean().optional(),
       }),
     )
     .min(1),
@@ -88,7 +91,7 @@ export async function connectFoundry(origin: string, tokenEnv: string) {
     name,
     origin,
     tokenEnv,
-    products: products.map(({ aliases: _, ...p }) => p),
+    products,
   });
   const existing = await stores();
   ensure(
@@ -107,6 +110,8 @@ export async function sellerCatalog(): Promise<Font[]> {
       seller: s.name,
       url: p.url,
       metric: p.metric,
+      ...(p.aliases ? { aliases: p.aliases } : {}),
+      ...(p.hasDesktopTier ? { hasDesktopTier: true } : {}),
     })),
   );
 }
@@ -168,13 +173,17 @@ export async function planDirect(request: Purchase, font: Font): Promise<Plan> {
     domain: 'Website domain',
     styles: 'Styles',
     employees: 'Total staff',
+    companyEmployees: 'People at the licensed company',
+    monthlyViews: 'Monthly views under the seller’s own definition',
+    desktopComputers: 'Number of desktop computers covered by the bundle',
     monthlyPageviews: 'Monthly pageviews',
     monthlyVisitors: 'Monthly unique visitors',
   };
   const questions = (Object.keys(fields) as (keyof typeof fields)[])
     .filter((k) => {
       if (k === 'styles') return !request.styles || request.styles.some((s) => !choices.includes(s));
-      return ['domain', 'licensee', font.metric].includes(k) && !request[k];
+      if (k === 'desktopComputers') return !!font.hasDesktopTier && request[k] === undefined;
+      return ['domain', 'licensee', font.metric].includes(k) && request[k] === undefined;
     })
     .map((field) => ({ field, prompt: fields[field], ...(field === 'styles' ? { choices } : {}) }));
   if (questions.length)
@@ -205,6 +214,7 @@ export async function planDirect(request: Purchase, font: Font): Promise<Plan> {
       use: request.use,
       prepareCart: true,
       ...(font.metric ? { [font.metric]: request[font.metric] } : {}),
+      ...(font.hasDesktopTier ? { desktopComputers: request.desktopComputers } : {}),
     },
     font.family,
   );
@@ -229,6 +239,17 @@ export async function planDirect(request: Purchase, font: Font): Promise<Plan> {
 }
 
 async function fulfill(review: Review, raw: unknown) {
+  // A seller can acknowledge the order while waiting for a payment event.
+  // Do not turn a positive acknowledgement into a transport failure or resubmit it.
+  if (isDeepStrictEqual(raw, { status: 'processing' }))
+    return review.phase === 'unknown'
+      ? transition(review.id, ['unknown'], 'processing')
+      : readReview(review.id);
+  const attention = attentionSchema.safeParse(raw);
+  if (attention.success)
+    return transition(review.id, ['unknown', 'processing'], 'unknown', {
+      attention: attention.data.reason,
+    });
   const demo = review.channel.type === 'demo';
   const { files, order } = unpackDelivery(review.quote, raw, demo);
   const { family, styles, licensee, domain } = review.quote.terms.scope;
@@ -256,6 +277,7 @@ async function fulfill(review: Review, raw: unknown) {
   );
   return transition(review.id, ['processing', 'unknown'], demo ? 'simulated' : 'issued', {
     order,
+    attention: undefined,
     kitId: kit.id,
   });
 }
@@ -334,7 +356,15 @@ export async function view(r: Review): Promise<ReviewView> {
       ? { paymentChoices: r.channel.paymentChoices }
       : {}),
     kit: r.kitId ? await readKit(r.kitId) : undefined,
-    next: steps[r.phase],
+    next:
+      r.phase === 'unknown' && r.attention
+        ? (r.attention === 'authentication_required'
+            ? 'The processor requires buyer authentication. '
+            : r.attention === 'payment_failed'
+              ? 'The seller reported a failed payment. '
+              : 'The seller requires a manual check. ') +
+          'Stop and check the original order with the seller. Never repeat payment.'
+        : steps[r.phase],
   };
 }
 

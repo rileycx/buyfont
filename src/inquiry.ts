@@ -8,6 +8,7 @@ export const metricNames = {
   monthlyPageviews: 'Monthly pageviews',
   monthlyVisitors: 'Monthly unique visitors',
   employees: 'Employees',
+  companyEmployees: 'People at the licensed company',
   monthlyViews: 'Monthly views',
 } as const;
 const usageText = {
@@ -66,7 +67,9 @@ export function composeInquiry(
         : undefined,
     facts.licensee ? 'License owner — ' + facts.licensee : undefined,
     web && facts.domain ? 'Website — ' + facts.domain : undefined,
-    metric && amount ? metricNames[metric] + ' — ' + amount.toLocaleString('en-US') : undefined,
+    metric && amount !== undefined
+      ? metricNames[metric] + ' — ' + amount.toLocaleString('en-US')
+      : undefined,
     swiss && facts.swissPlan ? 'Swiss Typefaces plan — ' + facts.swissPlan : undefined,
     swiss && facts.swissPlan === 'company' && facts.companyEmployees !== undefined
       ? 'Employees of the licensed company — ' + facts.companyEmployees.toLocaleString('en-US')
