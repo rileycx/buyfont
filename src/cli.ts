@@ -36,6 +36,7 @@ import { connectFoundry, decide, reconcile, view } from './checkout/seller.js';
 import { verifiedTerms, orderSchema } from './checkout/terms.js';
 import { inspectFoundry } from './discovery.js';
 import { addFont, addKit, auditProject, installProject } from './project/index.js';
+import { localProfile, linkProfile, unlinkProfile } from './project/profile.js';
 import { planFonts } from './plan.js';
 import { inventoryPaths } from './inventory.js';
 import { inventoryText } from './inventory-text.js';
@@ -46,6 +47,8 @@ const help = `Buyfont · web font licensing
 
   buyfont add "Inter" --styles 400,700  Install website files and write fonts.lock
   buyfont add --kit ID --profile NAME  Use a delivered kit after checking its rights
+  buyfont project [PROFILE]         Remember a profile for this site or show the link
+  buyfont project --unlink          Forget this association, preserving the profile
   buyfont install [--offline]       Restore exact fonts from fonts.lock without a purchase
   buyfont audit --profile NAME      Check files, usage caps and renewal dates locally
   buyfont "Inter" --styles 400,700 --out ./inter
@@ -117,6 +120,11 @@ function showPlan(p: Plan) {
     ...(p.offer?.lines ?? []),
     p.selection?.tier ? p.selection.tier + ' · ' + p.selection.coverage : null,
     ...(p.selection?.lines ?? []),
+    p.selection?.displaySubtotal
+      ? 'Displayed subtotal · ' +
+        p.selection.displaySubtotal +
+        '. Confirm currency and tax at checkout.'
+      : null,
     ...(p.notes ?? []),
     p.font?.termsUrl ? 'Seller terms or guidance  ' + p.font.termsUrl : null,
     p.actionUrl,
@@ -150,6 +158,7 @@ async function run() {
       'catalog-only': flag,
       offline: flag,
       refresh: flag,
+      unlink: flag,
       project: str,
       kit: str,
       'token-env': str,
@@ -199,9 +208,22 @@ async function run() {
   );
   ensure(!v.kit || cmd === 'add', 'Use --kit with add.');
   ensure(
-    !v.project || ['add', 'install', 'audit', 'mcp'].includes(cmd!),
-    'Use --project with add, install, audit or mcp.',
+    !v.project ||
+      [
+        'add',
+        'install',
+        'audit',
+        'mcp',
+        'project',
+        'plan',
+        'check',
+        'inventory',
+        'buy',
+        'inquiry',
+      ].includes(cmd!),
+    'Use --project with project, plan, check, inventory, add, install, audit, buy, inquiry or mcp.',
   );
+  ensure(!v.unlink || cmd === 'project', 'Use --unlink with project.');
   ensure(!v['catalog-only'] || cmd === 'mcp', 'Use --catalog-only with mcp.');
   ensure(
     !v.offline || ['search', 'plan', 'mcp', 'install', 'add', 'audit'].includes(cmd!),
@@ -272,13 +294,18 @@ async function run() {
     json(await inspectFoundry(arg));
     return;
   }
+  // Never combine an implicit owner with a different explicitly named client.
+  async function savedProfile() {
+    if (v.profile || v.licensee || v.domain) return v.profile;
+    return localProfile(v.project ?? process.cwd());
+  }
   if (cmd === 'plan') {
     ensure(!v.prepare && !v.out, 'Planning cannot create a cart or download fonts.');
     json(
       await planFonts({
         fonts: pos.slice(1),
         offline: v.offline,
-        profile: v.profile,
+        profile: await savedProfile(),
         swissPlan: purchaseSchema.shape.swissPlan.parse(v['swiss-plan']),
       }),
     );
@@ -340,7 +367,7 @@ async function run() {
   if (cmd === 'check') {
     const query = {
       family: pos.slice(1).join(' '),
-      ...(v.profile ? { profile: v.profile } : {}),
+      profile: await savedProfile(),
       ...(v.domain ? { domain: v.domain } : {}),
       ...(v.licensee ? { licensee: v.licensee } : {}),
     };
@@ -480,6 +507,17 @@ async function run() {
       enterprise: v.enterprise ? true : v.standard ? false : undefined,
     }).filter(([, value]) => value !== undefined),
   );
+  if (cmd === 'project') {
+    const root = v.project ?? process.cwd();
+    ensure(!(arg && v.unlink) && pos.length <= 2, 'Choose one profile, or use --unlink.');
+    if (v.unlink) json(await unlinkProfile(root));
+    else if (arg) json(await linkProfile(root, arg));
+    else {
+      const name = await localProfile(root);
+      json({ profile: name ?? null, linked: !!name });
+    }
+    return;
+  }
   if (cmd === 'profile') {
     ensure(arg, 'Supply a profile name.');
     json(await profile(arg, Object.keys(props).length ? details.parse(props) : undefined));
@@ -487,7 +525,8 @@ async function run() {
   }
   if (cmd === 'inventory') {
     ensure(!v.prepare && !v.open && !v.out, 'Inventory is read-only. Supply file or folder paths.');
-    const facts = details.parse({ ...(v.profile ? await profile(v.profile) : {}), ...props });
+    const name = await savedProfile();
+    const facts = details.parse({ ...(name ? await profile(name) : {}), ...props });
     const report = await inventoryPaths(pos.slice(1), facts);
     if (v.json) json(report);
     else console.log(inventoryText(report));
@@ -531,7 +570,7 @@ async function run() {
           font,
           styles: split(v.styles),
           subsets: split(v.subsets),
-          profile: v.profile,
+          profile: await savedProfile(),
           use: v.use,
           licenseTerm: v.term,
           swissPlan: v['swiss-plan'],

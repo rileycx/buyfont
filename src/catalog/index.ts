@@ -263,6 +263,10 @@ function foundries(): Font[] {
         ];
       }
       if (group.key === 'ohno') {
+        if (['blazeface', 'casual', 'fatface', 'softie'].includes(slug)) {
+          entry.aliases = [entry.family];
+          entry.family = 'Ohno ' + entry.family;
+        }
         entry.termsUrl = 'https://ohnotype.co/info/licenses/web';
         entry.metric = 'monthlyPageviews';
         entry.notes = [
@@ -467,6 +471,8 @@ export function splitStyle(value: string, catalog: Font[]) {
     const match = hits[0]!;
     if (!['open', 'direct', 'foundry', 'dinamo'].includes(match.source)) continue;
     const allowed = match.source === 'open' ? weight : sellerStyle;
+    const published = match.publishedStyles?.filter((s) => same(s, style));
+    if (published?.length === 1) return { font: match, style: published[0]! };
     if (allowed.test(normalize(style))) return { font: match, style };
   }
 }
@@ -474,6 +480,17 @@ export function cleanPrompt(value: string) {
   return value
     .trim()
     .replace(/^(?:please )?(?:buy|license|get)\s+(?:the font\s+)?["“]?(.+?)["”]?$/i, '$1');
+}
+
+// A buyer may have connected a seller that also has a public listing. Collapse
+// the duplicate only for the exact same product URL and family. A name alone
+// never selects one shop over another or picks between two connected SKUs.
+export function lookupDirectory(extra: Font[] = []) {
+  if (!extra.length) return directory;
+  const connected = new Set(
+    extra.filter((f) => f.source === 'direct').map((f) => JSON.stringify([f.url, f.family])),
+  );
+  return [...extra, ...directory.filter((f) => !connected.has(JSON.stringify([f.url, f.family])))];
 }
 
 export async function searchFonts(
@@ -485,7 +502,7 @@ export async function searchFonts(
     if (options.offline) {
       const url = productLink.parse(q);
       return {
-        results: [...directory, ...offlineFamilies()].filter(
+        results: [...lookupDirectory(options.extra), ...offlineFamilies()].filter(
           (f) => f.url === url || f.productPages?.includes(url),
         ),
         warnings: [] as string[],
@@ -496,15 +513,21 @@ export async function searchFonts(
   label.parse(q);
   ensure(!q.includes('://'), 'Use a public HTTPS link.');
   const warnings: string[] = [];
-  const local = [...(options.extra ?? []), ...directory];
-  const open = options.offline
-    ? offlineFamilies()
-    : await openIndex().catch(() => {
-        warnings.push('Fontsource is unavailable.');
-        return [];
-      });
-  const index = [...local, ...open];
-  const parsed = splitStyle(q, index);
+  const local = lookupDirectory(options.extra);
+  // Known requests resolve locally even when the provider is down. Open
+  // downloads still verify the current package, identity and license.
+  let index = [...local, ...offlineFamilies()];
+  let parsed = splitStyle(q, index);
+  if (!options.offline && !parsed && !index.some((f) => exact(f, q))) {
+    const fresh = await openIndex().catch(() => {
+      warnings.push('Fontsource is unavailable. Using the bundled directory.');
+      return undefined;
+    });
+    if (fresh) {
+      index = [...local, ...fresh];
+      parsed = splitStyle(q, index);
+    }
+  }
   if (parsed)
     return {
       results: [parsed.font],

@@ -17,4 +17,6 @@ export function selectionProvider(font: Font) {
   if (font.id.startsWith('foundry:pangram:')) return 'pangram';
   if (font.id.startsWith('foundry:djr:')) return 'djr';
   if (font.id.startsWith('foundry:lineto:')) return 'lineto';
+  if (font.id.startsWith('foundry:ohno:')) return 'ohno';
+  if (font.id.startsWith('foundry:general:')) return 'general';
 }

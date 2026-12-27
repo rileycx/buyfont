@@ -109,3 +109,21 @@ test('a request for one style cannot switch to a package or combine ambiguous ro
   assert.equal(matchCuts(forma, rows, ['Regular', 'Forma DJR Regular']), undefined);
   assert.equal(matchCuts(forma, rows, ['Regular', 'Bold']), undefined);
 });
+
+test('pageview selection checks the entire list and never rounds a request down', async () => {
+  const { pageviewTier } = await import('../src/providers/pageviews.js');
+  const a = ['500k monthly page views', '2M monthly page views', '5M monthly page views'];
+  const b = ['50k pageviews per month', '500k pageviews per month', '1M pageviews per month'];
+  assert.equal(pageviewTier(a, 500000, 'ohno')?.limit, 500000);
+  assert.equal(pageviewTier(a, 500001, 'ohno')?.limit, 2000000);
+  assert.equal(pageviewTier(a, 5000001, 'ohno'), undefined);
+  assert.equal(pageviewTier(b, 500000, 'general')?.index, 1);
+  assert.equal(pageviewTier(b, 500001, 'general')?.label, '1M pageviews per month');
+  assert.equal(pageviewTier([...a, '1M monthly page views'], 10, 'ohno'), undefined);
+  assert.equal(pageviewTier([...a, '2M monthly visitors'], 10, 'ohno'), undefined);
+  assert.equal(pageviewTier(b, 1200, 'ohno'), undefined);
+  assert.equal(
+    pageviewTier(['50k pageviews per month', '50k pageviews per month'], 10, 'general'),
+    undefined,
+  );
+});

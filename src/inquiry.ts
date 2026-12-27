@@ -70,6 +70,9 @@ export function composeInquiry(
     metric && amount !== undefined
       ? metricNames[metric] + ' — ' + amount.toLocaleString('en-US')
       : undefined,
+    font.id.startsWith('foundry:rene:') && facts.monthlyPageviews
+      ? 'Three-month average pageviews per month — ' + facts.monthlyPageviews.toLocaleString('en-US')
+      : undefined,
     swiss && facts.swissPlan ? 'Swiss Typefaces plan — ' + facts.swissPlan : undefined,
     swiss && facts.swissPlan === 'company' && facts.companyEmployees !== undefined
       ? 'Employees of the licensed company — ' + facts.companyEmployees.toLocaleString('en-US')

@@ -135,13 +135,26 @@ export async function run(
     assert.ok(!JSON.stringify(response).includes(shop.token));
     return response.structuredContent as Record<string, any>;
   }
+  const together = scenario === 'delivered' || scenario === 'sandbox';
   await tool('save_project', {
+    linkToProject: together,
     profile,
     details: { domain, licensee: owner, employees: 7, monthlyPageviews: 12000 },
   });
-  const request = { font: 'direct:fixture:specimen', styles: ['Regular'], profile, prepareCart: true };
+  const request = {
+    font: 'direct:fixture:specimen',
+    styles: ['Regular'],
+    ...(together ? { install: true } : { profile }),
+    prepareCart: true,
+  };
   let order = await tool('buy_font', request);
   assert.equal(prompts, 1);
+  const installed = order.project;
+  if (together && order.status === 'issued') {
+    assert.equal(installed?.status, 'installed');
+    assert.equal(installed?.stylesheet, '/fonts/buyfont/fonts.css');
+    assert.ok(installed?.html.includes('stylesheet'));
+  }
   if (scenario === 'declined' || scenario === 'changed') {
     assert.equal(order.status, scenario);
     assert.equal(shop.count(), 0);
@@ -173,7 +186,8 @@ export async function run(
   }
   assert.equal(order.review.kit.kind, 'direct');
   assert.equal(
-    (await tool('existing_license', { profile, family: 'Instrument Serif' })).records.length,
+    (await tool('existing_license', { ...(together ? {} : { profile }), family: 'Instrument Serif' }))
+      .records.length,
     1,
   );
   const kitId = order.review.kit.id;
@@ -185,7 +199,7 @@ export async function run(
   assert.equal(over.existingKitId, undefined);
   assert.equal(events.filter((e) => e === 'POST /buyfont/v1/quotes').length, 1);
   const install = await tool('project_fonts', { action: 'add', kitId, profile });
-  assert.equal(install.status, 'installed');
+  assert.equal(install.status, together ? 'unchanged' : 'installed');
   const lock = await readFile(join(site, 'fonts.lock'), 'utf8');
   const publicDir = join(site, 'public', 'fonts', 'buyfont');
   const visible = await readdir(publicDir, { recursive: true });

@@ -35,6 +35,7 @@ export {
   type FontLock,
   type ProjectOptions,
 } from './project/index.js';
+export { localProfile, linkProfile, unlinkProfile } from './project/profile.js';
 export { followFoundry, unfollowFoundry } from './catalog/follow.js';
 export { connectFoundry } from './checkout/seller.js';
 export { publicCatalog, registrySchema } from './registry.js';

@@ -36,6 +36,8 @@ const hosts = [
   'pangrampangram.com',
   'node1.itoris.com',
   'lineto.com',
+  'ohnotype.co',
+  'www.generaltypestudio.com',
   'abcdinamo.com',
   'klim.co.nz',
   'www.grillitype.com',

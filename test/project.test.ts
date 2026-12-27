@@ -242,3 +242,29 @@ test('hosting limits bind to the approved order and an expired term blocks deplo
     /changed/,
   );
 });
+
+test('only this local project can use the linked owner and no buyer data goes into version control', async (t) => {
+  const home = await isolated(t);
+  const a = await site(t),
+    b = await site(t);
+  const { linkProfile, unlinkProfile, localProfile } = await import('../src/project/profile.js');
+  await profile('studio', projectFacts);
+  await profile('other', { ...projectFacts, domain: 'other.example' });
+  assert.equal(await localProfile(a.path), undefined);
+  assert.equal((await linkProfile(a.path, 'studio')).linked, true);
+  assert.equal(await localProfile(a.path), 'studio');
+  await assert.rejects(linkProfile(a.path, 'other'), /already/);
+  assert.deepEqual(await readdir(a.path), []);
+  const saved = await readdir(join(home, 'projects.d'));
+  assert.equal(saved.length, 1);
+  assert.ok(!(await readFile(join(home, 'projects.d', saved[0]!), 'utf8')).includes(a.path));
+  assert.equal(await localProfile(b.path), undefined);
+  const id = await reported();
+  await collectOrder(id, attachments, hostFaces);
+  assert.equal((await addKit(a.path, id)).ok, true);
+  await copyFile(a.lock, b.lock);
+  await assert.rejects(installProject(b.path), /missing/);
+  assert.equal((await unlinkProfile(a.path)).linked, false);
+  assert.equal((await auditProject(a.path)).ok, false);
+  assert.equal((await auditProject(a.path, { profile: 'studio' })).ok, true);
+});

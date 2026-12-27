@@ -1,3 +1,4 @@
+import { settled } from './settled.js';
 import type { Locator, Page } from 'playwright-core';
 import { type Font, ensure, label, same } from '../types.js';
 
@@ -42,34 +43,6 @@ export function webTier(labels: string[], pageviews: number) {
 
 // The storefront replaces the license controls and resets the default on a package change.
 // Wait for the visible form to settle, then verify every selection against the new controls.
-async function settled(form: Locator) {
-  await form.evaluate(
-    (el) =>
-      new Promise<void>((done, fail) => {
-        let changed = performance.now();
-        const start = changed;
-        const observer = new MutationObserver(() => {
-          changed = performance.now();
-        });
-        const timer = setInterval(() => {
-          const now = performance.now();
-          if (now - changed < 650 && now - start < 5000) return;
-          clearInterval(timer);
-          observer.disconnect();
-          if (now - changed >= 650) done();
-          else fail(new Error('Form is still changing'));
-        }, 100);
-        observer.observe(el, {
-          subtree: true,
-          childList: true,
-          characterData: true,
-          attributes: true,
-          attributeFilter: ['disabled', 'checked'],
-        });
-      }),
-  );
-}
-
 export async function pangram(page: Page, font: Font) {
   ensure(/^https:\/\/pangrampangram\.com\/products\/[a-z0-9-]+$/.test(font.url), error);
   await page.goto(font.url, { waitUntil: 'domcontentloaded', timeout: 25000 });

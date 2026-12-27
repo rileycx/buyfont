@@ -10,6 +10,7 @@ import {
   same,
   today,
 } from '../types.js';
+import { ohno, generalType } from './pageviews.js';
 import { pangram } from './pangram.js';
 import { selectionProvider } from '../capabilities.js';
 
@@ -166,8 +167,14 @@ function read(base: Plan, optionsOnly: boolean, tier?: Limit) {
     async (page) => {
       const source = selectionProvider(font);
       const pp = source === 'pangram' ? await pangram(page, font) : undefined;
+      const pageviews =
+        source === 'ohno'
+          ? await ohno(page, font)
+          : source === 'general'
+            ? await generalType(page, font)
+            : undefined;
       const listing: Listing =
-        pp ?? (source === 'djr' ? await djr(page, font, tier) : await lineto(page, font));
+        pp ?? pageviews ?? (source === 'djr' ? await djr(page, font, tier) : await lineto(page, font));
       const cuts = listing.cuts.filter(
         (c) =>
           label.safeParse(c.name).success &&
@@ -193,20 +200,24 @@ function read(base: Plan, optionsOnly: boolean, tier?: Limit) {
         };
       const selection = pp
         ? await pp.check(chosen, base.request.monthlyPageviews!)
-        : {
-            lines: chosen.map((c) => [c.name, c.detail, c.price].filter(Boolean).join(' · ')),
-            tier: listing.tier,
-            coverage: listing.coverage,
-          };
+        : pageviews
+          ? await pageviews.check(chosen, base.request.monthlyPageviews!)
+          : {
+              lines: chosen.map((c) => [c.name, c.detail, c.price].filter(Boolean).join(' · ')),
+              tier: listing.tier,
+              coverage: listing.coverage,
+            };
       return {
         ...base,
         options,
         selection: { ...selection, checkedAt: today() },
         message: pp
           ? 'Web-only prices checked for each item. Recreate the selection at Pangram Pangram, remove Print and verify the final total and tax.'
-          : tier
-            ? 'DJR lists these options at the selected tier. Recreate the selection at checkout and confirm the final total, currency and tax.'
-            : 'Lineto lists these cuts. Select Web and confirm your license, domain, script and total at the seller.',
+          : pageviews
+            ? 'Checked the web-only selection. Recreate it at the seller and confirm the currency, final total, tax and licensee.'
+            : tier
+              ? 'DJR lists these options at the selected tier. Recreate the selection at checkout and confirm the final total, currency and tax.'
+              : 'Lineto lists these cuts. Select Web and confirm your license, domain, script and total at the seller.',
         notes: [
           ...(base.notes ?? []),
           'The link opens the product page. No cart or order was created.',
@@ -249,7 +260,11 @@ export function planSelection(request: Purchase, font: Font): Plan | Promise<Pla
       prompt:
         source === 'pangram'
           ? 'How many combined monthly pageviews across all covered domains, microsites and subdomains?'
-          : 'What are the average monthly pageviews for this domain?',
+          : source === 'general'
+            ? 'What are the average monthly pageviews over six consecutive months for this domain?'
+            : source === 'ohno'
+              ? 'How many monthly page views?'
+              : 'What are the average monthly pageviews for this domain?',
     });
   if (questions.length)
     return {
@@ -259,9 +274,11 @@ export function planSelection(request: Purchase, font: Font): Plan | Promise<Pla
       message:
         source === 'pangram'
           ? 'Choose styles and check the web-only pageview tier.'
-          : atDjr
-            ? 'Check the current DJR styles and standard license tier.'
-            : 'Check the cuts on Lineto’s pricing page for this website.',
+          : source === 'ohno' || source === 'general'
+            ? 'Check exact cuts and the seller’s web pageview tier.'
+            : atDjr
+              ? 'Check the current DJR styles and standard license tier.'
+              : 'Check the cuts on Lineto’s pricing page for this website.',
     };
   const tier = atDjr ? djrTier(request.monthlyVisitors!, request.desktopComputers!) : undefined;
   if (atDjr && !tier)

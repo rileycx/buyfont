@@ -76,12 +76,15 @@ export async function createProfile(name: string, values: Details) {
   return { profile: name, saved: true };
 }
 export async function createPrivateRecord(
-  section: 'profiles' | 'sellers.d' | 'catalogs.d',
+  section: 'profiles' | 'sellers.d' | 'catalogs.d' | 'projects.d',
   name: string,
   data: unknown,
   conflict: string,
 ) {
-  ensure(/^[a-zA-Z0-9_-]{1,61}$/.test(name), 'Invalid record name.');
+  ensure(
+    (section === 'projects.d' ? /^[a-f0-9]{64}$/ : /^[a-zA-Z0-9_-]{1,61}$/).test(name),
+    'Invalid record name.',
+  );
   const dir = await privateDir(join(home(), section));
   const temp = join(dir, uid() + '.tmp');
   await writeFile(temp, pretty(data), { flag: 'wx', mode: 0o600 });

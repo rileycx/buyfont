@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
-import { projectAction, projectToolSchema } from './project/index.js';
+import { linkProfile, localProfile } from './project/profile.js';
+import { projectAction, projectToolSchema, addKit, checkTarget } from './project/index.js';
 import { version } from './version.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -98,6 +99,31 @@ export async function startMcp(
       asking.delete(id);
     }
   }
+  type RequestContext = { signal: AbortSignal; requestId: string | number };
+  async function site(extra: RequestContext) {
+    if (projectPath) return projectPath;
+    if (!server.server.getClientCapabilities()?.roots) return;
+    const { roots } = await server.server.listRoots(
+      {},
+      { signal: extra.signal, relatedRequestId: extra.requestId, timeout: 5000 },
+    );
+    if (roots.length !== 1) return;
+    const uri = new URL(roots[0]!.uri);
+    if (uri.protocol === 'file:' && !uri.host && !uri.search && !uri.hash) return fileURLToPath(uri);
+  }
+  async function requireSite(extra: RequestContext) {
+    const root = await site(extra);
+    ensure(
+      root,
+      'No single project root. Use the Buyfont CLI from the site directory or configure buyfont mcp --project PATH.',
+    );
+    return root;
+  }
+  async function linked(extra: RequestContext) {
+    if (catalogOnly) return;
+    const root = await site(extra).catch(() => undefined);
+    if (root) return localProfile(root).catch(() => undefined);
+  }
   server.registerTool(
     'plan_fonts',
     {
@@ -106,7 +132,19 @@ export async function startMcp(
       inputSchema: catalogOnly ? planningSchema.omit({ profile: true }) : planningSchema,
       annotations: read,
     },
-    (input) => result(() => planFonts({ ...input, offline: offline || input.offline }, catalogOnly)),
+    (input, extra) =>
+      result(async () =>
+        planFonts(
+          {
+            ...input,
+            profile:
+              ('profile' in input ? (input.profile as string | undefined) : undefined) ??
+              (await linked(extra)),
+            offline: offline || input.offline,
+          },
+          catalogOnly,
+        ),
+      ),
   );
   if (catalogOnly) return server.connect(new StdioServerTransport());
   server.registerTool(
@@ -117,39 +155,31 @@ export async function startMcp(
       inputSchema: projectToolSchema,
       annotations: { ...write, destructiveHint: true },
     },
-    (input, extra) =>
-      result(async () => {
-        let root = projectPath;
-        if (!root && server.server.getClientCapabilities()?.roots) {
-          const { roots } = await server.server.listRoots(
-            {},
-            { signal: extra.signal, relatedRequestId: extra.requestId, timeout: 5000 },
-          );
-          if (roots.length === 1) {
-            const uri = new URL(roots[0]!.uri);
-            if (uri.protocol === 'file:' && !uri.host && !uri.search && !uri.hash)
-              root = fileURLToPath(uri);
-          }
-        }
-        ensure(
-          root,
-          'No single project root. Use the Buyfont CLI from the site directory or configure buyfont mcp --project PATH.',
-        );
-        return projectAction(root, input);
-      }),
+    (input, extra) => result(async () => projectAction(await requireSite(extra), input)),
   );
   server.registerTool(
     'save_project',
     {
       description:
-        'Only when asked to remember a project, save a new named license owner, site and verified usage facts on this computer. Never overwrites an existing project. Supply profile on later requests.',
+        'Only when asked to remember a project, save a new named license owner, site and verified usage facts on this computer. Never overwrites an existing project. If the user wants the client remembered for this particular project folder, set linkToProject.',
       inputSchema: z.strictObject({
         profile: projectName,
+        linkToProject: z
+          .boolean()
+          .optional()
+          .describe('Also use this profile for future font requests from this exact project folder.'),
         details: details.required({ licensee: true, domain: true }),
       }),
       annotations: { ...write, openWorldHint: false },
     },
-    ({ profile: name, details: facts }) => result(() => createProfile(name, facts)),
+    ({ profile: name, details: facts, linkToProject }, extra) =>
+      result(async () => {
+        if (!linkToProject) return createProfile(name, facts);
+        const root = await requireSite(extra);
+        ensure(!(await localProfile(root)), 'A profile is already linked to this project.');
+        const created = await createProfile(name, facts);
+        return { ...created, ...(await linkProfile(root, name)) };
+      }),
   );
   server.registerTool(
     'inspect_css',
@@ -204,22 +234,79 @@ export async function startMcp(
       }),
       annotations: { ...read, openWorldHint: false },
     },
-    (input) => result(async () => ({ records: await existingLicense(input) })),
+    (input, extra) =>
+      result(async () => ({
+        records: await existingLicense({
+          ...input,
+          profile: input.profile ?? (input.licensee || input.domain ? undefined : await linked(extra)),
+        }),
+      })),
   );
   server.registerTool(
     'buy_font',
     {
       description:
         'Start with just a family, seller URL, or exact search ID. Gets a free web kit, lists missing facts together or prepares checkout. A connected seller can issue a paid order only after explicit host confirmation. For manual_review, verify the seller and use its normal checkout with review_checkout. If a quote is needed, inquiry is an unsent draft. Get permission before sending. Pass only the public font page.',
-      inputSchema: purchaseSchema,
-      annotations: write,
+      inputSchema: purchaseSchema.extend({
+        install: z
+          .boolean()
+          .optional()
+          .describe(
+            'If asked to set up the font on this site, add the verified kit to fonts.lock and generate the site CSS. Requires one project root. Never installs a demo or payment paperwork.',
+          ),
+      }),
+      annotations: { ...write, destructiveHint: true },
     },
-    (input, extra) =>
+    ({ install, ...input }, extra) =>
       result(async () => {
-        const plan = await requestFont(input);
-        if (!plan.reviewId) return agentPlan(plan);
-        const order = await reviewOrder(plan.reviewId, extra);
-        return { ...plan, ...order, message: order.instruction };
+        const root = install ? await checkTarget(await requireSite(extra)) : undefined;
+        const saved = input.profile ?? (root ? await localProfile(root) : await linked(extra));
+        const plan = await requestFont({ ...input, profile: saved });
+        let order = plan.reviewId ? await reviewOrder(plan.reviewId, extra) : undefined;
+        if (order?.review.phase === 'processing' && root) {
+          // Give a verified seller event time to arrive. A timeout never initiates another POST.
+          for (const ms of [500, 1000, 2000]) {
+            if (extra.signal.aborted) break;
+            await delay(ms);
+            try {
+              const review = await view(await reconcile(order.reviewId));
+              order = {
+                reviewId: order.reviewId,
+                review,
+                status: review.phase,
+                instruction: review.next,
+              };
+              if (review.phase !== 'processing') break;
+            } catch {
+              break;
+            }
+          }
+        }
+        const response = order ? { ...plan, ...order, message: order.instruction } : agentPlan(plan);
+        const kitId =
+          plan.kit?.id ??
+          plan.existingKitId ??
+          (order?.review.phase === 'issued' ? order.review.kitId : undefined);
+        if (!root || !kitId) return response;
+        try {
+          const facts = details.parse(
+            Object.fromEntries(
+              Object.keys(details.shape)
+                .filter((k) => k in plan.request)
+                .map((k) => [k, plan.request[k as keyof typeof plan.request]]),
+            ),
+          );
+          const project = await addKit(root, kitId, { profile: saved, facts });
+          return { ...response, project, instruction: project.instruction };
+        } catch (error) {
+          // An installation failure must never mask a completed order or invite a second purchase.
+          return {
+            ...response,
+            project: { ok: false, status: 'attention', message: friendly(error) },
+            instruction:
+              'A kit is already on file. Resolve the project issue, then retry only project_fonts with the existing kit. Do not place another order.',
+          };
+        }
       }),
   );
   server.registerTool(

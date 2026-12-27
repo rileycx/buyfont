@@ -271,6 +271,7 @@ export interface Plan {
   /** Checked on the product page. This is neither a prepared cart nor a final quote. */
   selection?: {
     lines: string[];
+    displaySubtotal?: string;
     tier?: string;
     coverage?: string;
     checkedAt: string;

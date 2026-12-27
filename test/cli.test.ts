@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { writeFile } from 'node:fs/promises';
+import { writeFile, mkdtemp, rm, readdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { zipSync } from 'fflate';
 import { isolated } from './fixtures.js';
@@ -196,4 +197,38 @@ test('headless CLI never starts a review server or takes payment consent from a 
   assert.deepEqual(plan.missing, ['licensee', 'domain', 'employees', 'enterprise', 'role']);
   assert.deepEqual(plan.resume.styles, ['Regular']);
   assert.equal(plan.resume.prepareCart, false);
+});
+
+test('CLI profile links stay out of the site and apply only to that site', async (t) => {
+  await isolated(t);
+  const site = await mkdtemp(join(tmpdir(), 'buyfont-local-'));
+  t.after(() => rm(site, { recursive: true, force: true }));
+  const root = ['--project', site];
+  await result(
+    'profile',
+    'studio',
+    '--licensee',
+    'Example Studio',
+    '--domain',
+    'example.org',
+    '--pageviews',
+    '21000',
+  );
+  assert.deepEqual(await result('project', ...root), { profile: null, linked: false });
+  await result('project', 'studio', ...root);
+  assert.deepEqual(await result('project', ...root), { profile: 'studio', linked: true });
+  assert.deepEqual(await readdir(site), []);
+  const p = await result('plan', 'Söhne Buch', '--offline', ...root);
+  for (const name of ['licensee', 'domain', 'monthlyPageviews']) assert(!p.missing.includes(name));
+  const explicit = await result(
+    'buy',
+    'foundry:commercial:druk:druk_wide',
+    '--licensee',
+    'Other Studio',
+    '--json',
+    ...root,
+  );
+  assert.equal(explicit.request.domain, undefined);
+  assert.deepEqual(await result('project', '--unlink', ...root), { profile: 'studio', linked: false });
+  assert((await result('plan', 'Söhne Buch', '--offline', ...root)).missing.includes('licensee'));
 });

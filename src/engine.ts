@@ -1,4 +1,12 @@
-import { directory, exact, cleanPrompt, fromUrl, searchFonts, webQuery } from './catalog/index.js';
+import {
+  directory,
+  exact,
+  cleanPrompt,
+  fromUrl,
+  searchFonts,
+  webQuery,
+  lookupDirectory,
+} from './catalog/index.js';
 import { followedListings } from './catalog/follow.js';
 import { offlineFamilies } from './catalog/public.js';
 import { planSelection, selectionOptions } from './providers/selection.js';
@@ -56,7 +64,7 @@ export async function resolveFont(
     (/^https:\/\//i.test(name) || r.sellerUrl || name.startsWith('open:') || shopId.test(name))
   ) {
     const link = r.sellerUrl ?? name;
-    const matches = [...extra, ...directory, ...offlineFamilies()].filter(
+    const matches = [...lookupDirectory(extra), ...offlineFamilies()].filter(
       (f) => f.id === link || f.url === link || f.productPages?.includes(link),
     );
     if (matches.length === 1) return matches[0]!;
@@ -116,6 +124,7 @@ export async function applyProject(request: Purchase, font: Font) {
     'licensee',
     'domain',
     differentSite && font.metric !== 'employees' ? undefined : font.metric,
+    font.id.startsWith('foundry:rene:') && !differentSite ? 'monthlyPageviews' : undefined,
     provider === 'swiss' && request.swissPlan === 'company' ? 'companyEmployees' : undefined,
     font.hasDesktopTier && !differentSite ? 'desktopComputers' : undefined,
     provider === 'dinamo' ? 'enterprise' : undefined,
@@ -288,6 +297,14 @@ export async function planFor(request: Purchase, font: Font, buy: boolean): Prom
       ...(!request.domain ? [{ field: 'domain' as const, prompt: 'Which website will use it?' }] : []),
       ...(font.metric && request[font.metric] === undefined
         ? [{ field: font.metric, prompt: sizing[font.metric] }]
+        : []),
+      ...(font.id.startsWith('foundry:rene:') && request.monthlyPageviews === undefined
+        ? [
+            {
+              field: 'monthlyPageviews' as const,
+              prompt: 'What are average monthly pageviews over three consecutive months?',
+            },
+          ]
         : []),
       ...(font.hasDesktopTier && request.desktopComputers === undefined
         ? [{ field: 'desktopComputers' as const, prompt: 'How many desktop computers are included?' }]

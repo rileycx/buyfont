@@ -77,3 +77,37 @@ test('Swiss Typefaces filters the live style list to the selected subfamily', op
   assert.ok(!p.options?.styles.some((n) => n.includes('Circular A')));
   assert.equal(p.offer, undefined);
 });
+
+test('OH no selects web cuts and suppresses stale group totals', options, async (t) => {
+  await isolated(t);
+  const result = await requestFont({
+    ...buyer,
+    font: 'foundry:ohno:degular',
+    styles: ['Regular', 'Bold'],
+    monthlyPageviews: 60000,
+  });
+  assert.equal(result.status, 'manual_review', result.message);
+  assert.deepEqual(result.selection?.lines, ['Degular Regular', 'Degular Bold'], result.message);
+  assert.equal(result.selection?.tier, 'Web');
+  assert.equal(result.selection?.coverage, 'Up to 500,000 monthly pageviews');
+  assert.equal(result.selection?.displaySubtotal, undefined);
+  assert.equal(result.offer, undefined);
+  assert.equal(result.reviewId, undefined);
+});
+
+test('General Type Studio checks one domain and a higher web tier', options, async (t) => {
+  await isolated(t);
+  const result = await requestFont({
+    ...buyer,
+    font: 'foundry:general:pilat',
+    styles: ['Pilat Extended Black'],
+    monthlyPageviews: 720000,
+  });
+  assert.equal(result.status, 'manual_review', result.message);
+  assert.deepEqual(result.selection?.lines, ['Pilat Extended Black'], result.message);
+  assert.equal(result.selection?.tier, 'Web');
+  assert.equal(result.selection?.coverage, 'Up to 1,000,000 monthly pageviews for one domain');
+  assert.match(result.selection?.displaySubtotal ?? '', /^\$[\d,]+(\.\d\d)?$/);
+  assert.equal(result.offer, undefined);
+  assert.equal(result.reviewId, undefined);
+});

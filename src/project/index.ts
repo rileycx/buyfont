@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { localProfile } from './profile.js';
 import { isDeepStrictEqual } from 'node:util';
 import { requestFont, resolveFont } from '../engine.js';
 import { agentPlan } from '../agent.js';
@@ -46,8 +47,9 @@ export interface ProjectOptions {
   facts?: Details;
   offline?: boolean;
 }
-async function context(options: ProjectOptions) {
-  const saved = options.profile ? await profile(options.profile) : {};
+async function context(root: string, options: ProjectOptions) {
+  const profileName = options.profile ?? (await localProfile(root));
+  const saved = profileName ? await profile(profileName) : {};
   const supplied = details.parse(options.facts ?? {});
   // Never apply a different customer's traffic limits to a new owner or site.
   const changed =
@@ -61,6 +63,7 @@ function summary(lock: FontLock) {
   return {
     lockfile: lockName,
     stylesheet: cssURL,
+    html: '<link rel="stylesheet" href="' + cssURL + '">',
     fonts: lock.fonts.map((f) => ({ family: f.family, styles: f.styles, source: f.source })),
     instruction:
       'Load ' +
@@ -81,7 +84,7 @@ async function checkLicense(entry: LockedFont, { facts, kits }: Context) {
 export async function auditProject(path: string, options: ProjectOptions = {}) {
   const root = await projectRoot(path);
   const { lock } = await readLock(root);
-  const current = await context(options);
+  const current = await context(root, options);
   const warnings: string[] = [],
     issues: string[] = [];
   for (const entry of lock.fonts) {
@@ -183,12 +186,22 @@ async function apply(root: string, options: ProjectOptions, current: Context, ad
   return { ...summary(lock), ok: true, status: 'installed', warnings };
 }
 
+// Check the project before requesting a paid quote. Recheck all inputs during
+// the install as a buyer decision can take time and other agents may edit the site.
+export async function checkTarget(path: string) {
+  const root = await projectRoot(path);
+  const { lock } = await readLock(root, true);
+  checkWritable(await scan(root), expectedFiles(lock));
+  return root;
+}
+
 export async function installProject(path: string, options: ProjectOptions = {}) {
-  return apply(await projectRoot(path), options, await context(options));
+  const root = await projectRoot(path);
+  return apply(root, options, await context(root, options));
 }
 export async function addKit(path: string, id: string, options: ProjectOptions = {}) {
   const root = await projectRoot(path);
-  const current = await context(options);
+  const current = await context(root, options);
   const kit = await readKit(id);
   return apply(root, options, current, await pinKit(kit, current.facts));
 }
@@ -203,7 +216,7 @@ export async function addFont(path: string, input: Request, options: ProjectOpti
   const root = await projectRoot(path);
   const request = purchaseSchema.parse({
     ...input,
-    profile: options.profile ?? input.profile,
+    profile: options.profile ?? input.profile ?? (await localProfile(root)),
     prepareCart: false,
   });
   ensure(request.use === 'web', 'Project installation supports website embedding only.');
@@ -218,7 +231,7 @@ export async function addFont(path: string, input: Request, options: ProjectOpti
     ),
   );
   const settings = { ...options, profile: request.profile, facts: { ...options.facts, ...facts } };
-  const current = await context(settings);
+  const current = await context(root, settings);
   const locked = (await readLock(root, true)).lock;
   if (resolved.source === 'open') {
     const styles = (request.styles ?? ['400']).map(openStyle);

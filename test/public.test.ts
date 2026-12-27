@@ -167,6 +167,11 @@ test('a foundry can publish from its own domain without joining the directory or
     return Response.json(data);
   });
   const saved = await followFoundry(data.origin);
+  const { findFonts } = await import('../src/engine.js');
+  assert.equal(
+    (await findFonts(data.products[0]!.url!, true)).results[0]?.id,
+    'followed:fixture:specimen',
+  );
   assert.equal(saved.status, 'followed');
   assert.equal(saved.checkout, 'link');
   assert.equal((await followFoundry(data.origin)).status, 'unchanged');
@@ -240,4 +245,39 @@ test('independent seller rules distinguish staff, company size, visitors, views 
       missing.includes('monthlyVisitors'),
   );
   assert.ok(!missing.includes('employees') && !missing.includes('monthlyPageviews'));
+});
+
+test('known names resolve locally and an opt-in connection only replaces its exact public listing', async (t) => {
+  await isolated(t);
+  const { searchFonts } = await import('../src/catalog/index.js');
+  const { findFonts } = await import('../src/engine.js');
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++;
+    throw Error('No network');
+  });
+  const result = await planFonts({
+    fonts: ['Inter Bold', 'Söhne Buch', 'Klavika', 'ABC Diatype Regular'],
+  });
+  assert.deepEqual(
+    result.items.map((f) => f.status),
+    ['open_catalog', 'commercial', 'verify_seller', 'commercial'],
+  );
+  const original = (await findFonts('Klavika')).results[0]!;
+  const extra = [
+    {
+      ...original,
+      source: 'direct' as const,
+      id: 'direct:example:klavika',
+      publishedStyles: ['Special Cut'],
+    },
+  ];
+  const resolved = await searchFonts('Klavika Special Cut', { extra });
+  assert.deepEqual(resolved.interpretation, { family: 'Klavika', style: 'Special Cut' });
+  assert.equal(resolved.results[0]?.id, extra[0]?.id);
+  const other = await searchFonts('Klavika', {
+    extra: [{ ...extra[0]!, url: 'https://different.example/klavika' }],
+  });
+  assert.equal(other.results.filter((f) => f.family === 'Klavika').length, 2);
+  assert.equal(calls, 0);
 });

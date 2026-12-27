@@ -286,6 +286,10 @@ const guides: Record<string, Directory> = {
     origin: 'https://www.renebieder.com',
     path: '/fonts/',
     terms: '/info#licenses',
+    metric: 'monthlyVisitors',
+    notes: [
+      'The pricing section refers to unique monthly visitors. The web limits also refer to average monthly pageviews across three months. Confirm both figures and the controlling tier with Studio René Bieder before ordering.',
+    ],
     families: [
       'Neurath X',
       'Neue Campton',

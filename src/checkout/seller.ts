@@ -24,6 +24,7 @@ export const storeSchema = z.strictObject({
   id: slug,
   name: label,
   origin: originSchema,
+  termsUrl: productLink.optional(),
   tokenEnv: z.string().regex(/^BUYFONT_TOKEN_[A-Z0-9_]+$/),
   products: z
     .array(
@@ -91,6 +92,7 @@ export async function connectFoundry(origin: string, tokenEnv: string) {
     name,
     origin,
     tokenEnv,
+    ...(foundry.termsUrl ? { termsUrl: foundry.termsUrl } : {}),
     products,
   });
   const existing = await stores();
@@ -109,6 +111,8 @@ export async function sellerCatalog(): Promise<Font[]> {
       family: p.family,
       seller: s.name,
       url: p.url,
+      publishedStyles: p.styles,
+      ...(s.termsUrl ? { termsUrl: s.termsUrl } : {}),
       metric: p.metric,
       ...(p.aliases ? { aliases: p.aliases } : {}),
       ...(p.hasDesktopTier ? { hasDesktopTier: true } : {}),
