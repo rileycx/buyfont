@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { strict as assert } from 'node:assert';
 import { zipSync, unzipSync } from 'fflate';
+import { distribution } from './check-pack.mjs';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
@@ -20,7 +21,7 @@ const manifest = {
   version: pkg.version,
   description: 'Find the right web license, prepare a seller cart and collect the font files.',
   long_description:
-    'Start with a font name, CSS or a public product URL. Download licensed open files or prepare supported foundry carts. A paid order needs the buyer’s review of the exact total and licensee. Direct submission requires a separately connected seller. Browser cart preparation needs a compatible Chromium installation. See the setup guide for details.',
+    'Start with a font name, CSS or a public product URL. Download licensed open files or prepare supported foundry carts. A trusted host asks the buyer to confirm the exact total and licensee. Direct submission requires a separately connected seller. Browser cart preparation needs a compatible Chromium installation. See the setup guide for details.',
   author: { name: 'Buyfont contributors', url: pkg.homepage },
   homepage: pkg.homepage,
   documentation: pkg.homepage.replace('#readme', '/blob/main/docs/agents.md'),
@@ -71,16 +72,11 @@ async function collect(subdir = '') {
 }
 try {
   await mkdir(root);
-  for (const name of [
-    'package.json',
-    'package-lock.json',
-    'dist',
-    'LICENSE',
-    'README.md',
-    'SECURITY.md',
-    'skills/buy-font',
-  ])
-    await cp(name, join(root, name), { recursive: true });
+  for (const name of [...distribution, 'package-lock.json']) {
+    const target = join(root, name);
+    await mkdir(dirname(target), { recursive: true });
+    await cp(name, target);
+  }
   await cp('extension/icon512.png', join(root, 'icon.png'));
   assert(process.env.npm_execpath, 'Use npm run bundle:mcpb');
   execFileSync(
@@ -107,8 +103,10 @@ try {
     assert.equal(query.structuredContent?.status, 'needs_info');
     const demo = await client.callTool({ name: 'demo_purchase', arguments: {} });
     assert.equal(demo.structuredContent?.status, 'awaiting_approval');
-    const response = await fetch(demo.structuredContent.reviewUrl);
-    assert.match(await response.text(), /name="review-only"/);
+    assert.equal(demo.structuredContent.reviewUrl, undefined);
+    assert.equal(demo.structuredContent.review.phase, 'pending');
+    assert(tools.some((t) => t.name === 'save_project'));
+    assert(!entries['dist/app.js'] && !entries['dist/index.html']);
   });
   await mkdir(out, { recursive: true });
   const name = 'buyfont-' + pkg.version + '.mcpb';

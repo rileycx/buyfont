@@ -1,5 +1,15 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile, lstat } from 'node:fs/promises';
+import {
+  link,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  writeFile,
+  lstat,
+} from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { zipSync } from 'fflate';
@@ -51,6 +61,27 @@ export async function profile(name: string, values?: Details): Promise<Details> 
   const stored = await readFile(join(dir, name + '.json'), 'utf8').catch(() => undefined);
   ensure(stored, 'Profile not found. Create it with buyfont profile NAME and your project details.');
   return details.parse(JSON.parse(stored));
+}
+// Agent-created projects never replace another buyer's saved settings. Publish
+// the complete record in one step, including when two agents race for a name.
+export async function createProfile(name: string, values: Details) {
+  projectName.parse(name);
+  const data = details.required({ licensee: true, domain: true }).parse(values);
+  const dir = await privateDir(join(home(), 'profiles'));
+  const temp = join(dir, uid() + '.tmp');
+  await writeFile(temp, pretty(data), { flag: 'wx', mode: 0o600 });
+  try {
+    await link(temp, join(dir, name + '.json'));
+  } catch (e) {
+    ensure(
+      (e as NodeJS.ErrnoException).code !== 'EEXIST',
+      'That project name is already in use. The existing project was left unchanged.',
+    );
+    throw e;
+  } finally {
+    await rm(temp, { force: true });
+  }
+  return { profile: name, saved: true };
 }
 export async function profiles() {
   const dir = join(home(), 'profiles');

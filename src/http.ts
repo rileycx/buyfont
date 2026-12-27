@@ -1,8 +1,9 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { mcpConfig } from './config.js';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
-import { resolve, join } from 'node:path';
+import { join } from 'node:path';
 import { z } from 'zod';
 import { agentTask, fontOptions, demoRequest, findFonts, requestFont } from './engine.js';
 import { collectOrder } from './checkout/collect.js';
@@ -70,10 +71,6 @@ function parseFiles(input: z.output<typeof attachments>) {
     'Filenames must be unique.',
   );
   return Object.fromEntries(input.map((a) => [a.name, Buffer.from(a.data, 'base64')]));
-}
-export function mcpConfig() {
-  const cli = resolve(root, 'cli.js');
-  return { mcpServers: { buyfont: { command: process.execPath, args: [cli, 'mcp'] } } };
 }
 export interface Options {
   port?: number;

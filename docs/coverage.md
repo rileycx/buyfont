@@ -8,8 +8,6 @@ Start with any family name or public HTTPS product page. A name can identify sev
 
 [Fontsource](https://fontsource.org/docs/api/introduction) returned 2,870 to 2,871 distinct family names across the release checks on December 26, 2026. The live catalog changes. Buyfont looks up exact family metadata, checks the selected weights, slants and subsets, and fetches a versioned package from [jsDelivr](https://www.jsdelivr.com/). It checks for the expected license text before returning the WOFF2 files. [Variable weights](https://fontsource.org/docs/api/variable) require a confirmed weight axis. Choose static or variable files for a given kit.
 
-![Editing an open Fraunces specimen and selecting variable italic files](images/specimen.png)
-
 The release checks exercised real static, italic, variable and multi-subset files, including Noto Sans JP. A Latin subset alone cannot cover Japanese text. Specify the scripts you use. Keep all license and attribution notices with the files. A new or unrecognized license goes to manual review.
 
 ## Commercial carts
@@ -45,8 +43,6 @@ The [seller’s plan guide](https://www.swisstypefaces.com/support/license/) dis
 
 On the [Suisse page](https://www.swisstypefaces.com/fonts/suisse/), a style name like Regular appears in several subfamilies. Choose the exact subfamily or supply a fully qualified name. A package includes the number of styles in its label. The test checked a company cart for 33 employees without the extension. A separate Personal test reopened a two-style [Euclid](https://www.swisstypefaces.com/fonts/euclid/) cart in another signed-out browser. Keep that link private. Check the login, licensee and invoice before completing an order.
 
-![Choosing the Swiss company headcount and contractor coverage for an example client](images/swiss.png)
-
 ## Check the selection before checkout
 
 Buyfont reads current product pages for 20 DJR families, 83 Lineto families and 67 Pangram Pangram listings using the same optional browser. It reports a checked selection separately from a cart. The links reopen the seller’s page, where you or your agent can select the confirmed items.
@@ -56,7 +52,7 @@ Buyfont reads current product pages for 20 DJR families, 83 Lineto families and 
 
 - [Pangram Pangram](https://pangrampangram.com/pages/faq) uses combined monthly pageviews across covered domains, microsites and subdomains. We checked [Neue Montreal](https://pangrampangram.com/products/neue-montreal) and [Editorial New](https://pangrampangram.com/products/editorial-new). Buyfont selects Web License, clears the default Print License and verifies each chosen item’s displayed USD subtotal. A changed selection or unrecognized tier needs a seller check. Verify all rights for any additional use.
 
-Use `buyfont styles "Forma DJR"` or the app’s **Choose styles** button for the current names. Check any conflicting or missing edition before continuing.
+Use `buyfont styles "Forma DJR"` or the `font_options` tool for the current names. Check any conflicting or missing edition before continuing.
 
 ## Marketplace listings
 

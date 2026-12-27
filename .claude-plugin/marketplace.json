@@ -6,8 +6,8 @@
     {
       "name": "buyfont",
       "source": "./plugins/buyfont",
-      "description": "Find web font licenses, prepare foundry checkout and collect self-hosting kits from your agent, terminal or browser.",
-      "version": "0.5.0"
+      "description": "Buy web font licenses by name through your agent. Check existing rights, prepare seller carts and review one exact order over MCP.",
+      "version": "0.6.0"
     }
   ]
 }

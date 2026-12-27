@@ -7,13 +7,13 @@ Ask your agent to get a web font from its name or a public product page. Buyfont
 In Claude Code, run the following command.
 
 ```text
-/plugin install buyfont --marketplace rileycx/buyfont
+/plugin install buyfont --marketplace rileycx/buyfont#v0.6.0
 ```
 
 For Codex CLI, run these commands in a terminal.
 
 ```sh
-codex plugin marketplace add rileycx/buyfont
+codex plugin marketplace add rileycx/buyfont --ref v0.6.0
 codex plugin add buyfont@buyfont-tools
 ```
 
@@ -27,6 +27,6 @@ The plugin adds a skill and starts a local MCP server with `npx`. It needs Node.
 
 ## Trust and payment
 
-Buyfont keeps kits, reviews and project details in `~/.buyfont`. Only the buyer should operate the local approval page. A quote or prepared cart cannot authorize a payment. Completing an approved order requires an authorized checkout tool or a separately configured seller. A merchant may require the buyer to finish personally.
+Buyfont keeps kits, reviews and project details in `~/.buyfont`. Only the buyer can confirm an order through the trusted agent host. A client without native confirmation leaves it pending for the buyer’s terminal. A quote or prepared cart cannot authorize a payment. Completing an approved order requires an authorized checkout tool or a separately configured seller. A merchant may require the buyer to finish personally.
 
 Review the [installation and removal guide](https://github.com/rileycx/buyfont/blob/main/docs/agents.md) and [data handling](https://github.com/rileycx/buyfont/blob/main/SECURITY.md). Public catalog queries contact Fontsource, jsDelivr and Shop. Storefronts may load third parties. Separately configured sellers determine their own hostnames. Keep credentials, private links and receipts out of prompts.

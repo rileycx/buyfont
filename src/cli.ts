@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import { version } from './version.js';
+import { createInterface } from 'node:readline/promises';
+import { consentPrompt } from './checkout/consent.js';
+import { agentPlan } from './agent.js';
 import { parseArgs } from 'node:util';
 import { basename, extname, dirname, join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -16,17 +19,19 @@ import {
   existingLicense,
 } from './engine.js';
 import { ensure, formatMoney, friendly, purchaseSchema, details, type Plan } from './types.js';
-import { serve, mcpConfig } from './http.js';
+import { mcpConfig } from './config.js';
+import { existsSync } from 'node:fs';
 import { listKits, profile, profiles, pretty, readAttachment, type Files, exportKit } from './vault.js';
 import { inbox, collectOrder } from './checkout/collect.js';
 import {
+  confirmUnpaid,
   readReview,
   recentReviews,
   claimReview,
   reportOrder,
   askAgentReview,
 } from './checkout/ledger.js';
-import { reconcile, view } from './checkout/seller.js';
+import { decide, reconcile, view } from './checkout/seller.js';
 import { verifiedTerms, orderSchema } from './checkout/terms.js';
 import { inventoryPaths } from './inventory.js';
 import { inventoryText } from './inventory-text.js';
@@ -40,7 +45,6 @@ const help = `Buyfont · web font licensing
   buyfont inquiry "Suisse Int’l"    Draft a seller quote request without sending it
   buyfont "ABC Diatype" --styles Regular --profile studio --prepare
   buyfont profile studio --licensee "Studio LLC" --domain example.org --employees 8 --standard --role self
-  buyfont serve --open              Local app, library and agent setup
   buyfont install-browser           Install Chromium for supported seller carts
   buyfont mcp                       MCP server over stdio
   buyfont config                    MCP configuration JSON
@@ -55,7 +59,8 @@ const help = `Buyfont · web font licensing
   buyfont inventory DIR...          Check CSS and font files against saved kits
   buyfont export ID --out PATH      Copy a private kit to a new directory
   buyfont export ID --web-only --out PATH   Open kits only, WOFF2 + CSS + license
-  buyfont review FILE.json          Request buyer approval for an exact checkout
+  buyfont review FILE.json          Record a pending review for an exact checkout
+  buyfont review ID                 Buyer only, decide in an interactive terminal
   buyfont status ID                 Check approval or reconcile an order
   buyfont claim ID CURRENT.json     Consume approval for matching terms once
   buyfont record ID ORDER.json      Record a confirmed external order
@@ -67,7 +72,7 @@ Options include --licensee, --domain, --styles, --subsets, --pageviews, --visito
 --role self|client, --standard or --enterprise, --seller URL, --profile, --use,
 --term (when a shop offers duration choices), --views (JTD), --computers (JTD or DJR),
 --swiss-plan personal|company|group, --company-employees N, --sharing or --no-sharing,
---port, --open, --prepare, --json and --help. Preparing a seller cart may share client details.
+--prepare, --json and --help. Preparing a seller cart may share client details.
 A paid transaction always requires buyer review. External shops can require a handoff.`;
 
 const str = { type: 'string' } as const,
@@ -98,10 +103,9 @@ function showPlan(p: Plan) {
     ...(p.notes ?? []),
     p.font?.termsUrl ? 'Seller terms or guidance  ' + p.font.termsUrl : null,
     p.actionUrl,
-    p.reviewUrl,
     p.kit?.location,
     p.fallback?.url,
-    p.reviewId ? 'Review  ' + p.reviewId : null,
+    p.reviewId ? 'Buyer only · run buyfont review ' + p.reviewId : null,
   ];
   console.log(lines.filter(Boolean).join('\n'));
 }
@@ -164,6 +168,10 @@ async function run() {
     return;
   }
   const [cmd, arg, third] = pos;
+  ensure(
+    cmd === 'serve' || (!v.open && !v.port),
+    'Use a buyer terminal for review. Run buyfont review ID.',
+  );
   const webOnly = v['web-only'];
   ensure(!webOnly || v.out, 'Use --web-only with --out and a new directory.');
   if (cmd === 'install-browser') {
@@ -188,6 +196,12 @@ async function run() {
     return;
   }
   if (cmd === 'serve') {
+    // Compatibility for local source checkouts only. Agent releases exclude this module.
+    ensure(
+      existsSync(new URL('./http.js', import.meta.url)),
+      'This is the agent package. Run buyfont mcp or use the CLI.',
+    );
+    const { serve } = await import('./http.js');
     const server = await serve({
       port: z
         .number()
@@ -320,14 +334,61 @@ async function run() {
     return;
   }
   if (cmd === 'review') {
-    const r =
-      arg && /^[a-f0-9-]{36}$/.test(arg)
-        ? await readReview(arg)
-        : await askAgentReview(await readJSON(arg));
-    const server = await serve({ reviewOnly: true });
-    const reviewUrl = server.reviewLink(r.id);
-    if (v.open) openLocal(reviewUrl);
-    json({ review: await view(r), reviewUrl });
+    const byId = arg && /^[a-f0-9-]{36}$/.test(arg);
+    const r = byId ? await readReview(arg!) : await askAgentReview(await readJSON(arg));
+    const review = await view(r);
+    if (byId && !v.json) {
+      const withdraw = review.phase === 'approved' && review.channel === 'agent';
+      const reconcileUnpaid =
+        ['claimed', 'unknown'].includes(review.phase) && Date.now() > Date.parse(review.deadline);
+      if (review.phase === 'pending' || withdraw || reconcileUnpaid) {
+        ensure(
+          process.stdin.isTTY && process.stdout.isTTY,
+          'Only the buyer may review in an interactive terminal. Use status ID to check progress.',
+        );
+        const terminal = createInterface({ input: process.stdin, output: process.stdout });
+        try {
+          if (withdraw || reconcileUnpaid) {
+            const { scope, total } = review.quote.terms;
+            console.log(
+              scope.family + ' · ' + scope.licensee + ' · ' + scope.domain + ' · ' + formatMoney(total),
+            );
+            if (withdraw) {
+              const answer = await terminal.question(
+                'Type withdraw to revoke this unused approval. Enter leaves it unchanged.\n> ',
+              );
+              if (answer === 'withdraw') await decide(review.id, false);
+            } else {
+              const answer = await terminal.question(
+                'Only if the seller confirmed no order or pending charge, type NO CHARGE. Enter leaves this attempt blocked.\n> ',
+              );
+              if (answer === 'NO CHARGE') await confirmUnpaid(review.id, answer);
+            }
+          } else {
+            const { params } = consentPrompt(review);
+            const choices = params.requestedSchema.properties.decision.enum;
+            console.log(params.message);
+            choices.slice(1).forEach((choice, i) => console.log('  ' + (i + 1) + ' · ' + choice));
+            const answer = await terminal.question(
+              'Type approve followed by the option number, or decline. Enter leaves the order pending.\n> ',
+            );
+            const choice = choices.findIndex((_, i) => i > 0 && answer === 'approve ' + i);
+            if (choice > 0 || answer === 'decline')
+              await decide(
+                review.id,
+                choice > 0,
+                undefined,
+                choice > 0 ? review.paymentChoices?.[choice - 1] : undefined,
+              );
+          }
+        } finally {
+          terminal.close();
+        }
+        json({ review: await view(await readReview(review.id)) });
+        return;
+      }
+    }
+    json({ review });
     return;
   }
   ensure(!(v.sharing && v['no-sharing']), 'Choose either --sharing or --no-sharing.');
@@ -392,21 +453,16 @@ async function run() {
     else console.log(draft.subject + '\n\n' + draft.body);
     return;
   }
-  if (p.reviewId) p.reviewUrl = (await serve({ reviewOnly: true })).reviewLink(p.reviewId);
-  if (p.reviewUrl && v.open) openLocal(p.reviewUrl);
   if (p.kit && v.out) {
     const destination = await exportKit(p.kit.id, v.out, { webOnly });
     if (v.json) {
-      json({ ...p, export: { location: destination, webOnly: !!webOnly } });
+      json({ ...agentPlan(p), export: { location: destination, webOnly: !!webOnly } });
       return;
     }
     p.kit.location = destination;
   }
-  if (v.json) json(p);
-  else {
-    showPlan(p);
-    if (p.reviewUrl) console.log('Keep this process open for the review. Press Ctrl+C to stop.');
-  }
+  if (v.json) json(agentPlan(p));
+  else showPlan(p);
 }
 run().catch((e) => {
   const code = (e as NodeJS.ErrnoException).code;

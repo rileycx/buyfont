@@ -47,7 +47,7 @@ buyfont "direct:example:example-sans" --styles Bold --licensee "Example Studio" 
   --domain example.org --pageviews 20000 --prepare
 ```
 
-This example points at a reserved domain. Replace it with your own test seller first. Prepare requests share only the product and the relevant scope. When the buyer approves the exact total in their local browser, Buyfont refreshes the quote and submits the order once.
+This example points at a reserved domain. Replace it with your own test seller first. Prepare requests share only the product and the relevant scope. When the buyer confirms the exact order through a trusted host or buyer terminal, Buyfont refreshes the quote and submits the order once.
 
 ## Contracts and limits
 

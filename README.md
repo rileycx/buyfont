@@ -1,153 +1,84 @@
 # Buyfont
 
-**Select text on a website or ask your agent to buy a web font by name.**
+Buy web font licenses from your agent.
 
-Buyfont is a local app, command-line tool and [MCP server](docs/agents.md) for designers, developers and their agents. Find the official seller, check what you already own, and review one exact order. Open fonts come with ready-to-use files. Paid checkout depends on the seller.
+> Buy ABC Diatype Regular for the studio site. Check whether we already own it first.
 
-> Buy ABC Diatype Regular for the studio website. Check whether we already own it. Show me the final total and the license owner before you pay.
+Buyfont connects an agent to font catalogs, foundry carts and a private license library. The agent asks for missing facts together. When a seller can take payment, the buyer reviews the exact licensee and total including tax in the agent client. No separate Buyfont app or local web server is required.
 
 [![Build and tests](https://github.com/rileycx/buyfont/actions/workflows/ci.yml/badge.svg)](https://github.com/rileycx/buyfont/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/code-MIT-black)](LICENSE)
 
-![Buyfont’s search box, font specimens, and commercial and open font lists](docs/images/buyfont.png)
-
-[Watch the 29-second walkthrough](https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-walkthrough.mp4) · [See seller coverage](docs/coverage.md) · [Download the release](https://github.com/rileycx/buyfont/releases/tag/v0.5.0)
-
-## Try it
-
-| Start here                 | How to use it                                                                                                                |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| **I see a font I like**    | Install the [Chrome picker](docs/picker.md), select text, and click **Copy for agent**.                                      |
-| **I want to ask my agent** | [Install the Codex or Claude Code plugin](#connect-an-agent) or use the [desktop MCP bundle](docs/agents.md#desktop-bundle). |
-| **I’m working in Figma**   | Paste CSS or [choose styles from selected layers](docs/figma.md). Copy just the font details for your agent.                 |
-| **I have a file**          | Choose **Identify a font** and drop in stylesheets or font files. Compare them with your saved kits.                         |
-
-You need [Node.js](https://nodejs.org/) 22.18 or later. Run this in a terminal to open Buyfont in your browser.
-
-```sh
-npx --yes https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-0.5.0.tgz serve --open
-```
-
-Try **Fraunces** to get a real web kit. Choose **Try a demo** to review a simulated order without a payment account. Stop the local server with Ctrl+C.
-
-For repeated use, install the [release](https://github.com/rileycx/buyfont/releases/tag/v0.5.0). The optional browser download enables the supported foundry carts.
-
-```sh
-npm install --global https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-0.5.0.tgz
-buyfont install-browser
-buyfont serve --open
-```
-
-## What happens when you ask for a font?
-
-The release checks covered carts at **14 commercial foundries**, style checks at DJR, Lineto and Pangram Pangram, MyFonts web variants and a live Fontsource catalog of **over 2,800 open families**. The [coverage table](docs/coverage.md) lists each tested example. You can give the agent a public product link for any shop.
-
-| Request                         | What Buyfont can do                                                                                                  |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Inter Bold**                  | Fetch the exact open files, original license, ready-to-use CSS and source record. No payment.                        |
-| **Druk Wide Super**             | Check the exact cut, web license, domain count and visitor tier. Prepare a private Commercial Type cart.             |
-| **Neue Helvetica Pro 55 Roman** | Look up MyFonts’ web variant and select the smallest available pageview tier that covers the site.                   |
-| **Recoleta Basic Regular**      | Prepare Latinotype’s annual web option after confirming the duration and monthly pageviews.                          |
-| **Suisse Int’l Regular**        | Build a Swiss Typefaces cart for the licensed entity and confirm whether contractors need the Sharing Extension.     |
-| **PP Neue Montreal Bold**       | Check a web-only tier and its current price. Verify the combined traffic and order total with Pangram Pangram.       |
-| **Forma DJR**                   | Check a specific style or package at the current visitor and desktop tier. Confirm the total with DJR.               |
-| **LL Circular**                 | Check the requested cuts on Lineto’s live pricing page. Verify older editions separately.                            |
-| **A different foundry**         | Route any public product link to the agent. Verify the seller and get the final terms through the seller’s checkout. |
-| **A connected seller**          | Request a binding quote, get one human decision, recheck the quote, submit once and collect the seller’s files.      |
-
-**Paid checkout depends on the seller.** The built-in commercial integrations prepare carts or identify listings. They stop before payment. An agent with a permitted checkout tool can finish after approval where the seller allows it. Direct submission requires an [explicitly connected seller](docs/sellers.md). No commercial seller account comes preconfigured. Some sellers require the buyer to sign in, accept terms or finish payment personally.
-
-See the [coverage table](docs/coverage.md) for live-tested shops, what each one counts and where a handoff is required.
-
 ## Connect an agent
 
-Install the [plugin](plugins/buyfont) in one client. It includes the [buy-font skill](skills/buy-font/SKILL.md) and uses npx to start the 11 local tools. You need Node.js 22.18 or later. Restart the client after installing.
+Install the plugin in one client. You need Git, npm and [Node.js](https://nodejs.org/) 22.18 or later. Restart the client after installation.
 
 **Codex CLI**
 
 ```sh
-codex plugin marketplace add rileycx/buyfont --ref v0.5.0
+codex plugin marketplace add rileycx/buyfont --ref v0.6.0
 codex plugin add buyfont@buyfont-tools
 ```
 
 **Claude Code**
 
 ```sh
-claude plugin install buyfont --marketplace rileycx/buyfont#v0.5.0
+claude plugin install buyfont --marketplace rileycx/buyfont#v0.6.0
 ```
 
-For other clients, use **Agent setup** in the local app, run `buyfont config` after installing the CLI, or read the [setup guide](docs/agents.md). Foundry cart preparation also needs [Chromium](docs/agents.md#desktop-bundle).
-
-Save the facts you reuse under **License library → Saved projects**. Then ask for “Söhne Buch for project studio.” The project answers the routine questions. Verify that its traffic and company details are current.
-
-## Use the terminal
+For any other MCP client, run this command over stdio or use the [setup guide](docs/agents.md).
 
 ```sh
-buyfont inventory ./src ./public/fonts --profile studio
-buyfont inspect ./site.css
-buyfont search "Neue Helvetica"
-buyfont styles "Söhne"
-buyfont "Inter" --styles "variable,variable italic" --web-only --out ./inter
+npx --yes https://github.com/rileycx/buyfont/releases/download/v0.6.0/buyfont-0.6.0.tgz mcp
 ```
 
-Copy the open website files into the same folder on your site. For example, if you put them in `/fonts/`, add this link to your page head.
+## Try it
 
-```html
-<link rel="stylesheet" href="/fonts/fonts.css" />
-```
+- **Get an open font.** “Get Inter Bold for this site. Put the website files in public/fonts/inter and wire up the CSS.”
+- **Check a design.** “Which fonts does our homepage actually use? Check the studio license records before buying anything.”
+- **Remember a client.** “Save a project called studio for Example Studio on example.org. We get 35,000 pageviews a month.” Only supply numbers you know. Each seller can measure usage differently.
+- **Buy by name.** “Buy Söhne Buch for studio.” The agent can reuse the owner, website and current traffic figure. For a missing seller, supply the official public product URL.
+- **Test a decision.** “Run the Buyfont demo purchase.” A compatible host offers a simulated order. No seller account or payment is involved.
 
-```css
-body {
-  font-family: 'Inter', sans-serif;
-}
-```
-
-For a commercial request, supply only verified project facts. This example uses a made-up studio, checks the local library, then asks Dinamo for a cart.
+Some foundries require a headless Chromium installation for style checks or cart preparation. The agent can run this once with permission.
 
 ```sh
-buyfont profile studio --licensee "Example Studio" --domain example.org \
-  --employees 8 --role self --standard
-buyfont check "ABC Diatype" --profile studio
-buyfont "ABC Diatype Regular" --profile studio --prepare
+npx --yes https://github.com/rileycx/buyfont/releases/download/v0.6.0/buyfont-0.6.0.tgz install-browser
 ```
 
-Need a custom quote? Choose **Ask for a quote** on a license form or seller handoff, or run `buyfont inquiry "Suisse Intl Regular" --profile studio`. Review the editable draft before sharing it. Buyfont sends no email.
+## How far can the agent get?
 
-Add `--json` for structured output. Use `buyfont --help` to see all commands. [Read the CLI guide →](docs/cli.md)
+| Request                     | What the agent receives                                                                               |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Inter Bold                  | WOFF2, CSS, the original license and a list of files to copy into the site.                           |
+| ABC Diatype Regular         | A Dinamo web cart for the confirmed buyer role and company tier.                                      |
+| Suisse Int’l Regular        | A Swiss Typefaces cart for the exact plan and contractor coverage.                                    |
+| Neue Helvetica Pro 55 Roman | A verified US MyFonts Webfonts variant for the appropriate pageview tier, subject to availability.    |
+| An unfamiliar shop          | A public link for seller verification and an unsent inquiry if a quote is needed.                     |
+| A connected seller          | A binding quote, a single buyer decision, submission, and recovery of the receipt, license and files. |
 
-## Check a project before buying
+The [coverage report](docs/coverage.md) lists 1,620 entries across 34 sellers, example cart checks at 14 foundries, live selections at three more, and over 2,800 open families in the Fontsource catalog. The catalogs overlap. A listing alone does not guarantee an automatic purchase.
 
-Run `buyfont inventory ./src ./public/fonts` for a local report. Add `--profile studio` to check earlier purchases for that client and site. See the primary CSS families, fallback choices, imports, local font metadata and WOFF2 files that match saved copies byte for byte. A match is a reason to verify the original terms. A missing record does not mean you need a new license.
+**Paid orders require a permitted checkout path.** Built-in commercial adapters stop at a selection or cart. An agent with an authorized checkout tool can continue where the seller allows. Direct submission needs a [connected seller](docs/sellers.md). No payment account comes preconfigured. Some merchants require the buyer to sign in or finish personally.
 
-The app’s **Identify a font** view can copy a review request for your agent without including file paths, project details or families found only as fallbacks. [How inspection works →](docs/cli.md#check-a-project)
+## One decision per order
 
-## Review once
+The host asks the buyer to review the owner, seller, website, styles, rights, agreement, duration, renewal, masked payment method and final total including tax. A changed quote invalidates the decision. Two agents sharing a library cannot claim the same decision twice.
 
-If the checkout offers several payment methods at the same total, choose one on the approval page. Only the masked labels come into Buyfont. The agent must match the method you chose before paying.
+The MCP server exposes no approval tool. A trusted interactive client relays the human decision. If it cannot, the order stays pending for a [buyer terminal review](docs/cli.md#review-and-collect). Never let a model, automation or unattended client answer for the buyer. Keep payment credentials in the merchant or payment service.
 
-A paid review shows the legal license owner, family, styles, website, usage limits, agreement, duration, renewal terms, payment label and **final total including tax**. A cart subtotal cannot authorize a charge. An edited quote needs a new decision. If payment is uncertain, the agent checks the original order and stops any resubmission.
+Private records live in `~/.buyfont`. Check source agreements before reusing a license and keep receipts out of website folders. [Trust and order recovery](SECURITY.md)
 
-![A clearly labeled local simulation with the licensee and final amount before approval](docs/images/review.png)
-
-Review pages run on the buyer’s computer. Buyfont exposes no MCP tool for approving a payment. Use a trusted local client, and keep your payment credentials in your seller or wallet. Read the [trust and recovery guide](SECURITY.md) before connecting a real account.
-
-## Keep the evidence
-
-Your library lives in `~/.buyfont` by default. Search by client, domain, family, style or order number. Add earlier purchases from a [seller ZIP or individual documents](docs/cli.md#import-a-purchase). Imported records stay marked unverified. Keep the full ZIP private. An open kit’s **Website files** download contains only WOFF2 files, CSS and the license. For commercial fonts, follow the seller’s hosting terms and keep receipts, order records and private download links out of the site.
-
-## Build and contribute
+## Developers
 
 ```sh
 git clone https://github.com/rileycx/buyfont.git
 cd buyfont
 npm ci
 npm run check
-npm start -- --open
+node dist/cli.js "ABC Diatype Regular" --json
 ```
 
-- [Request a missing font or foundry](https://github.com/rileycx/buyfont/issues/new?template=foundry.yml) or [report a changed storefront](https://github.com/rileycx/buyfont/issues/new?template=storefront.yml) with public links only
-- [Add a seller or improve a listing](CONTRIBUTING.md)
-- [Integrate a foundry in your own store](docs/sellers.md)
-- [Use the library from JavaScript or TypeScript](docs/api.md)
+[Agent tools](docs/agents.md#tool-map) · [CLI](docs/cli.md) · [JavaScript API](docs/api.md) · [Foundry integration](docs/sellers.md) · [Contributing](CONTRIBUTING.md) · [Releases](https://github.com/rileycx/buyfont/releases)
 
-Buyfont code is [MIT licensed](LICENSE). Fonts, agreements and individual purchases retain their own licenses. [Bundled assets and notices](docs/notices.md)
+Buyfont is [MIT licensed](LICENSE). Fonts, agreements and individual purchases retain their own licenses. [Notices](docs/notices.md)

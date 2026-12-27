@@ -1,7 +1,7 @@
 {
   "name": "buyfont",
-  "version": "0.5.0",
-  "description": "Find web font licenses, prepare foundry checkout and collect self-hosting kits from your agent, terminal or browser.",
+  "version": "0.6.0",
+  "description": "Buy web font licenses by name through your agent. Check existing rights, prepare seller carts and review one exact order over MCP.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -21,11 +21,23 @@
     }
   },
   "files": [
-    "dist",
+    "dist/*.js",
+    "!dist/app.js",
+    "dist/*.d.ts",
+    "!dist/http.*",
+    "!dist/hints.*",
+    "dist/catalog",
+    "dist/providers",
+    "dist/checkout",
+    "dist/assets/instrument.woff2",
+    "dist/assets/instrument.LICENSE.txt",
     "schemas",
-    "docs/*.md",
-    "docs/images",
-    "CONTRIBUTING.md",
+    "docs/agents.md",
+    "docs/cli.md",
+    "docs/coverage.md",
+    "docs/notices.md",
+    "docs/api.md",
+    "docs/sellers.md",
     "skills/buy-font",
     "examples",
     "LICENSE",
@@ -38,7 +50,7 @@
     "plugin": "node scripts/plugin.mjs",
     "bundle:mcpb": "npm run build && node scripts/build-mcpb.mjs",
     "dev": "tsx src/cli.ts",
-    "start": "node dist/cli.js serve",
+    "start": "node dist/cli.js mcp",
     "test": "tsx --test test/*.test.ts",
     "test:live": "tsx --test --test-concurrency=1 test/live/*.test.ts",
     "test:ui": "playwright test",
@@ -47,7 +59,8 @@
     "schema": "node scripts/schema.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run build && npm run typecheck && npm run format:check && node scripts/plugin.mjs --check && npm test && npm run example:seller"
+    "check": "npm run build && npm run typecheck && npm run format:check && node scripts/plugin.mjs --check && npm test && npm run example:seller && node scripts/check-pack.mjs",
+    "serve": "node dist/cli.js serve"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

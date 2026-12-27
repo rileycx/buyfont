@@ -3,14 +3,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { zipSync } from 'fflate';
-import {
-  askAgentReview,
-  claimReview,
-  reportOrder,
-  collectOrder,
-  inbox,
-  serve,
-} from '../../dist/index.js';
+import { askAgentReview, claimReview, reportOrder, collectOrder, inbox } from '../../dist/index.js';
+import { serve } from '../../dist/http.js';
 import { sample } from '../fixtures.js';
 
 test('one buyer decision follows an agent from claim to filed documents without another click', async ({

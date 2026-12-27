@@ -1,6 +1,12 @@
 # Command-line guide
 
-Install the [release](../README.md#try-it). Run `buyfont --help` for a summary or `buyfont --version` for the installed version. In a built checkout, `node dist/cli.js` is equivalent to `buyfont`.
+Use Node.js 22.18 or later with npm.
+
+```sh
+npm install --global https://github.com/rileycx/buyfont/releases/download/v0.6.0/buyfont-0.6.0.tgz
+```
+
+Run `buyfont --help` for a summary or `buyfont --version` for the installed version. In a built checkout, `node dist/cli.js` is equivalent to `buyfont`.
 
 ## Find and inspect
 
@@ -22,15 +28,13 @@ buyfont inventory ./src ./public/fonts --profile studio --json
 buyfont inventory ./styles ./fonts --licensee "Example Studio" --domain example.org
 ```
 
-In the app, **Identify a font → Paste CSS** checks copied rules or bare declarations. **Identify text in Figma** offers a [development plugin for selected layers](figma.md).
-
 Inventory reads explicit files and folders locally. It groups CSS families, `@font-face` rules, font metadata and [Google Fonts CSS imports](https://developers.google.com/fonts/docs/css2) without loading a page. Static CSS cannot determine what the browser actually rendered. It may miss dynamically generated declarations, aliases or styles in other files. A fallback may be unused. Verify actual usage before buying.
 
 - **Identical file** means a project WOFF2 matched a verified copy of a file in a local kit. **Family name only** means the name matched without establishing a byte match. A different subset or version may produce different files.
 - **Project records** need both the legal owner and domain. With either missing, the search covers only open kits. Imported purchases remain unverified. Check the agreement, term, traffic limit, domain and receipt yourself.
 - **Style warning** appears when a common subfamily label such as Regular and its [OpenType weight](https://learn.microsoft.com/en-us/typography/opentype/spec/os2#usweightclass) disagree. The exact seller style takes precedence for purchasing.
 
-The CLI accepts up to 32 paths and checks up to 250 CSS and font files, 64 MB total, 12 directory levels and 400 grouped families per run. It skips symlinks, hidden directory entries, `node_modules` and the private library. Each stylesheet is limited to 100 distinct families and 30 style hints per family. Check `limitReached`, reported omissions and large folders. For the local app, choose **Identify a font** and select up to 32 files totaling 28 MB. **Copy for agent** leaves out paths, customer details and families found only as fallbacks.
+The CLI accepts up to 32 paths and checks up to 250 CSS and font files, 64 MB total, 12 directory levels and 400 grouped families per run. It skips symlinks, hidden directory entries, `node_modules` and the private library. Each stylesheet is limited to 100 distinct families and 30 style hints per family. Check `limitReached`, reported omissions and large folders.
 
 ## Ask for a quote
 
@@ -39,7 +43,7 @@ buyfont inquiry "Suisse Intl Regular" --profile studio
 buyfont inquiry "Example Serif" --seller https://seller.example/type/example-serif --styles Bold --json
 ```
 
-This prints a draft without preparing a cart or emailing the seller. A name search can consult the usual public catalogs. If the seller is unclear, verify the official product page first. Add any missing license details and check the recipient before sharing. Buyfont leaves URL query parameters, fragments, payment details, cart links and unrelated usage metrics out of the draft. The app offers an editable version under **Ask for a quote** on the license form and at seller handoff. You can draft with partial details.
+This prints a draft without preparing a cart or emailing the seller. A name search can consult the usual public catalogs. If the seller is unclear, verify the official product page first. Add any missing license details and check the recipient before sharing. Buyfont leaves URL query parameters, fragments, payment details, cart links and unrelated usage metrics out of the draft. You can draft with partial details.
 
 ## Get an open web kit
 
@@ -108,15 +112,17 @@ For DJR, Lineto and Pangram Pangram, complete requests check current styles with
 ## Review and collect
 
 ```sh
-buyfont demo --open
+buyfont demo --json
 buyfont orders
 buyfont status REVIEW_ID
-buyfont review REVIEW_ID --open
+buyfont review REVIEW_ID
 buyfont list
 buyfont export KIT_ID --out ./private-copy
 ```
 
-The local app, demo, direct order and review commands keep the server alive while the buyer reviews the order. Use Ctrl+C to stop. A later `review REVIEW_ID` can reopen an existing decision. An expired or consumed approval cannot be reused. For an agent-assisted order, follow the [claim, record and collect procedure](../skills/buy-font/references/cli.md).
+`demo`, `review FILE.json` and a connected quote return a pending ID and exit. For an existing ID, **only the buyer** should run `buyfont review REVIEW_ID` in their terminal. The command prints the licensee, final total, term, renewal, seller agreement and payment label. Follow the prompt to choose one exact option. Enter alone leaves the request pending. Piped input cannot approve. `--json` never asks for a decision.
+
+Until the agent claims an assisted approval, the buyer can run the same command to withdraw it. For an uncertain attempt, first check the seller order. Only after expiry and seller confirmation of no order or charge may the buyer close it. See [recovery](../SECURITY.md#recover-an-order). Agents should use `status` and the [claim, record and collect procedure](../skills/buy-font/references/cli.md).
 
 ## Import a purchase
 
@@ -129,8 +135,8 @@ buyfont import ./details.json --receipt ./invoice.pdf --license ./license.txt \
   --file ./Regular.woff2 --file ./Bold.woff2
 ```
 
-A single ZIP can include webfonts and the original proof. Buyfont looks for a clearly named receipt or invoice and a license, licence or EULA in PDF or plain text. Attach any missing or ambiguous document separately. Explicit documents take precedence. The app keeps the selected files, the original archive’s SHA-256 checksum and an index of their paths in `delivery.json`. Keep the original archive.
+A single ZIP can include webfonts and the original proof. Buyfont looks for a clearly named receipt or invoice and a license, licence or EULA in PDF or plain text. Attach any missing or ambiguous document separately. Explicit documents take precedence. Buyfont keeps the selected files, the original archive’s SHA-256 checksum and an index of their paths in `delivery.json`. Keep the original archive.
 
-Use one ZIP and up to 32 attachments, each under 16 MB. The app accepts 28 MB of uploads at once. The CLI and inbox allow 58 MB total. A ZIP may have up to 512 entries. Selected files must fit within 58 MB after expansion. Duplicate filenames, protected archives and unsupported files may require individual uploads. Installer scripts, nested archives, OTF and TTF files stay out of the library.
+Use one ZIP and up to 32 attachments, each under 16 MB. The CLI and inbox allow 58 MB total. A ZIP may have up to 512 entries. Selected files must fit within 58 MB after expansion. Duplicate filenames, protected archives and unsupported files may require individual uploads. Installer scripts, nested archives, OTF and TTF files stay out of the library.
 
-Imports are unverified records. Keep the vendor’s untouched originals. Use `BUYFONT_HOME` to select a different private library directory. Ensure your terminal, agent and app use the same location. Avoid shared or publicly synced directories.
+Imports are unverified records. Keep the vendor’s untouched originals. Use `BUYFONT_HOME` to select a different private library directory. Ensure your terminal and agent use the same location. Avoid shared or publicly synced directories.

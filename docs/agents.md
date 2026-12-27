@@ -1,6 +1,6 @@
 # Connect an agent
 
-Buyfont runs locally over MCP stdio. The buyer and the Buyfont process should be on the same trusted computer. The review link points to that computer’s loopback address. Remote clients need a local companion or browser access to that machine. Do not expose the local server to the internet.
+Buyfont runs over MCP stdio. Orders, kits and saved projects live on the machine running the tool. Use a trusted interactive host for paid orders. No HTTP server, browser tab or dashboard is needed to talk to Buyfont.
 
 ## Codex and Claude Code plugins
 
@@ -11,7 +11,7 @@ Choose one setup per client. The [GitHub plugin](../plugins/buyfont) pairs the b
 Run these commands from a terminal. They add the [Git-backed marketplace](https://developers.openai.com/plugins/build/plugins) at the release tag and install Buyfont. Restart the client and check the registered tools with `codex mcp list`.
 
 ```sh
-codex plugin marketplace add rileycx/buyfont --ref v0.5.0
+codex plugin marketplace add rileycx/buyfont --ref v0.6.0
 codex plugin add buyfont@buyfont-tools
 ```
 
@@ -22,31 +22,31 @@ To remove the plugin, run `codex plugin remove buyfont@buyfont-tools`. To remove
 Use the [marketplace install command](https://code.claude.com/docs/en/plugins/install) from a terminal with a recent version of Claude Code.
 
 ```sh
-claude plugin install buyfont --marketplace rileycx/buyfont#v0.5.0
+claude plugin install buyfont --marketplace rileycx/buyfont#v0.6.0
 ```
 
-In a Claude Code session, the equivalent is `/plugin install buyfont --marketplace rileycx/buyfont#v0.5.0`. Reload plugins or restart, then check `/mcp` in a project you trust. To uninstall, run `claude plugin uninstall buyfont@buyfont-tools`.
+In a Claude Code session, the equivalent is `/plugin install buyfont --marketplace rileycx/buyfont#v0.6.0`. Reload plugins or restart, then check `/mcp` in a project you trust. To uninstall, run `claude plugin uninstall buyfont@buyfont-tools`.
 
 ### Troubleshooting
 
-- If the first launch times out, run `npx --yes https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-0.5.0.tgz --version` once to populate the package cache.
+- If the first launch times out, run `npx --yes https://github.com/rileycx/buyfont/releases/download/v0.6.0/buyfont-0.6.0.tgz --version` once to populate the package cache.
 - If GitHub shorthand tries SSH on a machine without a GitHub key, substitute `https://github.com/rileycx/buyfont.git` for `rileycx/buyfont` and keep the tag selector.
-- If your client doesn’t support Git plugins, use the [desktop bundle](#desktop-bundle) or [CLI configuration](#one-time-setup). For clients that understand the [portable manifest](https://agent-plugins.org/), the [plugin ZIP](https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-plugin.zip) contains the manifests and skill. The client still needs npx.
+- If your client doesn’t support Git plugins, use the [desktop bundle](#desktop-bundle) or [CLI configuration](#one-time-setup). For clients that understand the [portable manifest](https://agent-plugins.org/), the [plugin ZIP](https://github.com/rileycx/buyfont/releases/download/v0.6.0/buyfont-plugin.zip) contains the manifests and skill. The client still needs npx.
 - Removing a plugin leaves your private `~/.buyfont` library in place. Keep your original purchase documents.
 
 ## Desktop bundle
 
-Download [buyfont-0.5.0.mcpb](https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-0.5.0.mcpb) and open it in a client that accepts [MCP bundles](https://github.com/modelcontextprotocol/mcpb) and provides Node.js 22.18 or later. Review the publisher, [release checksums](https://github.com/rileycx/buyfont/releases/download/v0.5.0/SHA256SUMS) and requested tools. The bundle is unsigned. If your client requires a signature or has an older runtime, use the CLI setup below.
+Download [buyfont-0.6.0.mcpb](https://github.com/rileycx/buyfont/releases/download/v0.6.0/buyfont-0.6.0.mcpb) and open it in a client that accepts [MCP bundles](https://github.com/modelcontextprotocol/mcpb) and provides Node.js 22.18 or later. Review the publisher, [release checksums](https://github.com/rileycx/buyfont/releases/download/v0.6.0/SHA256SUMS) and requested tools. The bundle is unsigned. If your client requires a signature or has an older runtime, use the CLI setup below.
 
-The bundle contains the server, production dependencies, license notices, local review pages and the buy-font instructions. It includes no account, token or browser binary. Try asking for “Inter Bold” first. Browser cart preparation needs a matching Playwright Chromium installation on the same computer. To install the optional browser from a terminal, run the following with Node.js 22.18 or later.
+The bundle contains the server, production dependencies, license notices, an open demo font and the buy-font instructions. It includes no account, token or browser binary. Try asking for “Inter Bold” first. Browser cart preparation needs a matching Playwright Chromium installation on the same computer. To install the optional browser from a terminal, run the following with Node.js 22.18 or later.
 
 ```sh
-npx --yes https://github.com/rileycx/buyfont/releases/download/v0.5.0/buyfont-0.5.0.tgz install-browser
+npx --yes https://github.com/rileycx/buyfont/releases/download/v0.6.0/buyfont-0.6.0.tgz install-browser
 ```
 
 ## One-time setup
 
-[Install Buyfont](../README.md#try-it) and run `buyfont install-browser` if you want the foundry cart adapters.
+[Install the CLI](cli.md) and run `buyfont install-browser` if you want the foundry cart adapters.
 
 For Codex CLI, register the command and restart the client. See [Codex MCP setup](https://developers.openai.com/codex/mcp/).
 
@@ -67,7 +67,7 @@ For an MCP client that accepts JSON, merge the output of `buyfont config` into i
 }
 ```
 
-For a repository-scoped [agent skill](https://developers.openai.com/codex/skills/), copy the directory [skills/buy-font](../skills/buy-font) to `.agents/skills/buy-font` in the project where the agent works. You can also extract the [release skill archive](https://github.com/rileycx/buyfont/releases/download/v0.5.0/buy-font-skill.zip) into `.agents/skills/`. Keep its `references` and `agents` folders. The skill works with MCP or the CLI.
+For a repository-scoped [agent skill](https://developers.openai.com/codex/skills/), copy the directory [skills/buy-font](../skills/buy-font) to `.agents/skills/buy-font` in the project where the agent works. You can also extract the [release skill archive](https://github.com/rileycx/buyfont/releases/download/v0.6.0/buy-font-skill.zip) into `.agents/skills/`. Keep its `references` and `agents` folders. The skill works with MCP or the CLI.
 
 ## Try a real workflow
 
@@ -77,9 +77,7 @@ For a repository-scoped [agent skill](https://developers.openai.com/codex/skills
 
 > Use Buyfont to prepare Söhne Buch for Example Studio on example.org. We expect 35,000 pageviews per month. Show me the exact licensee, term and total before paying.
 
-From a web page, select text and use [the picker](picker.md) to copy a request containing just the CSS family, weight and slant. If an agent already has permission to inspect the page, it can read these properties from the selected element. The actual typeface can differ from CSS hints. Confirm the seller and exact style before buying.
-
-For [selected Figma text or frames](figma.md), the plugin can copy a request without canvas text or document links. Variable settings help identify the cut. Confirm the seller offers the exact version and axes.
+If you have permission to inspect a page, use the computed family, weight and slant as clues. Confirm the exact seller and cut. A fallback, variable setting or file in a design project alone cannot establish web rights.
 
 Try `demo_purchase` before connecting a real account. It produces a local simulated decision and a real open sample. No merchant or payment tool is called.
 
@@ -87,17 +85,31 @@ Try `demo_purchase` before connecting a real account. It produces a local simula
 
 | MCP tool           | Purpose                                                                                                                                                    |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `save_project`     | Save new verified buyer facts only when requested. Requires a profile name and `details` with a licensee and domain. Refuses to overwrite.                 |
 | `inspect_css`      | Read CSS names, styles and fallback roles. Supply a profile or owner and site to include earlier purchases. No imports are fetched.                        |
 | `find_fonts`       | Return candidates, stable listing IDs where available, seller guidance and an optional search query.                                                       |
 | `font_options`     | Read styles, packages and subsets without creating a seller cart.                                                                                          |
 | `existing_license` | Check exact family records. Supply `profile` or both `licensee` and `domain` for private orders. Verify term, usage, style and authenticity independently. |
 | `buy_font`         | Start with a name, listing ID or public product page. Return the next questions, a kit, a cart, or a buyer review.                                         |
-| `review_checkout`  | Present confirmed [terms](../schemas/terms.json) from an external checkout for the buyer’s decision.                                                       |
+| `review_checkout`  | Present confirmed [terms](../schemas/review-terms.json) from an external checkout for the buyer’s decision.                                                |
 | `purchase_status`  | Read the latest decision or reconcile a connected order. Optional `waitSeconds` waits up to 30 seconds for a pending decision.                             |
 | `claim_approval`   | Consume the buyer’s approval for a matching external order immediately before submission.                                                                  |
 | `record_order`     | File the real seller order number, license reference if available, and actual charged amount. Return a private document inbox.                             |
 | `collect_order`    | Collect original files from that inbox. No file paths or document payloads are accepted from the model.                                                    |
-| `demo_purchase`    | Open the local test flow without charging anyone.                                                                                                          |
+| `demo_purchase`    | Ask the host for a simulated decision. No charge.                                                                                                          |
+
+## Remember a project
+
+When asked to remember a client, call `save_project` once with confirmed facts. For example, a fictional studio might supply this input.
+
+```json
+{
+  "profile": "studio",
+  "details": { "licensee": "Example Studio", "domain": "example.org", "monthlyPageviews": 35000 }
+}
+```
+
+On a later request pass `{"font":"Söhne Buch","profile":"studio"}` to `buy_font`. Buyfont fills the owner, site and relevant pricing facts. A pageview count never fills a visitors field. Changing the site drops saved traffic. Changing the legal owner drops all saved facts. Use `save_project` only after the buyer asks. To replace outdated facts, have the buyer update the named profile with the [CLI](cli.md#save-license-details).
 
 ## Reading the result
 
@@ -116,11 +128,12 @@ Use just the fields needed for this seller. Never pass payment secrets, private 
 ```
 
 - `choose_font` asks for an exact listing. Never substitute a near match. If the directory misses, verify a public seller page with a search tool and pass the requested family and `sellerUrl` together.
-- `needs_info` asks only for missing or invalid facts. Ask the buyer once for the unresolved items. Preserve the exact edition and style labels.
+- `needs_info` returns `missing` field names and `resume`, a ready-to-use input pinned to the resolved listing. Merge the answers into `resume` and call `buy_font` again. Ask the buyer once for the unresolved items. Preserve the exact edition and style labels.
 - `ready_to_prepare` allows a second call with `prepareCart: true` after the buyer has requested preparation and authorized sharing the required details. This can create a shareable cart or request a seller quote.
-- `open_license` is a free preview plan. `delivered` includes the open kit. Share its local `websiteUrl` with the buyer while the process runs. It gives access to that kit’s saved previews and website files. The buyer can reopen them under **License library → Try saved files** later. Keep all license notices.
+- `delivered` returns an open kit. Use `kit.location` and copy only `websiteFiles`. Preserve the notices and link `fonts.css`. `open_license` is a preview.
 - `checkout_ready` provides a seller link and a provisional amount. `manual_review` calls for verification on the seller’s page. Neither status indicates a payment.
-- `awaiting_approval` is a connected seller quote or simulation. Send the buyer to the private review and check `purchase_status`. The connected flow handles submission itself. Never submit the same purchase in the browser.
+- `awaiting_approval` means the order is still pending. Never pay. Let the buyer use the [terminal fallback](cli.md#review-and-collect) if the client cannot relay a decision.
+- `issued` means the connected seller supplied the order. `simulated` is a demo. Neither requires a separate payment. For all other review states read `review.phase` and [recovery instructions](../SECURITY.md#recover-an-order).
 
 If a shop requires a custom quote, `manual_review` can include an unsent `inquiry` with a subject and message. Confirm the seller, legal licensee, usage figures and recipient with the buyer before sharing any details. A quote request or seller estimate cannot authorize a payment.
 
@@ -134,9 +147,9 @@ For Swiss Typefaces, supply `swissPlan`. An individual uses `personal`, a single
 
 1. Verify the seller’s current checkout. Establish the exact item, named legal owner, domain, commercial terms, duration, renewal, applicable EULA revision, usage limits, masked payment label, final total, included tax and all disclosures. If the seller must collect credentials, requires a buyer decision on its page, or cannot assign the licensee, let the buyer finish there. Follow any additional host or payment-provider requirements.
 2. Pass `{"terms": …}` to `review_checkout`. The [example](../examples/terms.json) shows the shape only. Use the live seller data. The buyer alone may decide. Never operate the approval UI, write its state or treat an invitation as consent.
-3. For clients with [URL elicitation](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation), the client opens the review outside the model conversation. Otherwise, share the private `reviewUrl` only with the buyer. Keep the MCP process running. Wait for `purchase_status`.
+3. Buyfont uses [MCP elicitation](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation) to ask the human for one explicit decision. Only a masked method label can appear. Keep all account numbers, tokens and login details outside the protocol. A missing or invalid reply grants nothing. For a pending review check `purchase_status`. Never retry a payment.
 4. Only for an `agent` review in `approved` phase, reread the seller checkout. Send `reviewId` and the entire fresh `currentTerms` to `claim_approval`. The buyer can withdraw approval until the claim succeeds. A successful claim authorizes that agent to complete this exact checkout once before the deadline. Use the permitted checkout tool immediately. A changed order requires a new review. A prior claim discovered on resumption never authorizes another payment.
-5. Report the confirmed result to `record_order` with `reviewId` and [order](../examples/order.json). Use an authorized local file tool to put the seller’s ZIP in the inbox. If it lacks clear original documents, add them separately. For individual files, put `license.pdf` or `license.txt`, `receipt.pdf` or `receipt.txt` and any original WOFF2 files in the returned inbox. Then call `collect_order`. If file tools are unavailable, the buyer can attach originals in the local library. Preserve other file formats privately. Never create substitute documents.
+5. Report the confirmed result to `record_order` with `reviewId` and [order](../examples/order.json). Use an authorized local file tool to put the seller’s ZIP in the inbox. If it lacks clear original documents, add them separately. For individual files, put `license.pdf` or `license.txt`, `receipt.pdf` or `receipt.txt` and any original WOFF2 files in the returned inbox. Then call `collect_order`. If file tools are unavailable, the buyer can save originals in the order inbox. Preserve other file formats privately. Never create substitute documents.
 
 ### Let the buyer choose a payment method
 
@@ -145,7 +158,7 @@ For an assisted order, [review terms](../schemas/review-terms.json) require exac
 - `paymentLabel` for an already chosen masked method.
 - `paymentChoices` for an array of one to ten distinct masked labels, such as `["Studio wallet ending 0123", "Personal wallet ending 4567"]`. The seller-confirmed amount, tax and other terms must apply to every option. Keep instruments, IDs, tokens and account numbers in the host payment tool.
 
-The buyer selects a method and approves the exact amount on one screen. No choice is preselected. On approval, `purchase_status` returns `review.quote.terms.paymentLabel`. Verify the corresponding method is still available, recheck the full order and pass the selected label in [current terms](../schemas/terms.json) without `paymentChoices`. A changed label invalidates the claim. If the method affects fees, get a fresh final checkout before review.
+The buyer selects one option to approve an exact order and masked method. Buyfont supplies no default. Decline is listed first. On approval, `purchase_status` returns `review.quote.terms.paymentLabel`. Verify the corresponding method is still available, recheck the full order and pass the selected label in [current terms](../schemas/terms.json) without `paymentChoices`. A changed label invalidates the claim. If the method affects fees, get a fresh final checkout before review.
 
 ### When the agent has a Shop connection
 

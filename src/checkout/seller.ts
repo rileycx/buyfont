@@ -278,7 +278,7 @@ export async function reconcile(id: string, provider?: Seller) {
 }
 export async function view(r: Review): Promise<ReviewView> {
   const steps: Record<Review['phase'], string> = {
-    pending: 'Only the buyer may open and decide the review. No payment is authorized.',
+    pending: 'Wait for the buyer to decide. No payment is authorized.',
     approved: 'Read the live seller terms again and claim approval once before paying.',
     claimed:
       'The one-time approval has been consumed. If resuming, check the original seller order. Do not pay again. Record a confirmed payment or let the buyer reconcile a confirmed non-charge.',

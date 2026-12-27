@@ -2,7 +2,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { serve } from '../../dist/index.js';
+import { serve } from '../../dist/http.js';
 const home = await mkdtemp(join(tmpdir(), 'buyfont-browser-'));
 process.env.BUYFONT_HOME = home;
 const fonts = [

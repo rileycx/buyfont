@@ -16,7 +16,7 @@ const result = async (...args: string[]) => JSON.parse((await cli(...args)).stdo
 test('command line uses a saved project without a live seller or credential', async (t) => {
   await isolated(t);
   assert.match((await cli('--help')).stdout, /buyfont mcp/);
-  assert.equal((await cli('--version')).stdout.trim(), '0.5.0');
+  assert.equal((await cli('--version')).stdout.trim(), '0.6.0');
   assert.equal((await result('config')).mcpServers.buyfont.args.at(-1), 'mcp');
   await result(
     'profile',
@@ -180,4 +180,20 @@ test('Swiss Typefaces CLI asks for explicit licensee facts and preserves zero an
   assert.equal(chosen.request.companyEmployees, 0);
   assert.equal(chosen.request.sharingExtension, false);
   await assert.rejects(cli(...args, '--sharing', '--no-sharing'));
+});
+
+test('headless CLI never starts a review server or takes payment consent from a pipe', async (t) => {
+  await isolated(t);
+  const { review } = await result('review', 'examples/terms.json', '--json');
+  assert.equal(review.phase, 'pending');
+  await assert.rejects(cli('review', review.id), /interactive terminal/);
+  assert.equal((await result('status', review.id)).phase, 'pending');
+  const demo = await result('demo', '--json');
+  assert.equal(demo.status, 'awaiting_approval');
+  assert.equal(demo.reviewUrl, undefined);
+  assert.ok(demo.instruction.includes('buyfont review ' + demo.reviewId));
+  const plan = await result('dinamo:diatype', '--styles', 'Regular', '--json');
+  assert.deepEqual(plan.missing, ['licensee', 'domain', 'employees', 'enterprise', 'role']);
+  assert.deepEqual(plan.resume.styles, ['Regular']);
+  assert.equal(plan.resume.prepareCart, false);
 });

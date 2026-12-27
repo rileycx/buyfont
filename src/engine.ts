@@ -74,21 +74,33 @@ async function resolve(r: Purchase): Promise<Font | Plan> {
   };
 }
 
-async function projectRequest(input: Request) {
-  const parsed = purchaseSchema.parse(input);
-  return parsed.profile
-    ? purchaseSchema.parse({
-        ...(await profile(parsed.profile)),
-        ...Object.fromEntries(Object.entries(parsed).filter(([, v]) => v !== undefined)),
-      })
-    : parsed;
+// Resolve the product first. Never echo every saved fact into a search, open download
+// or seller handoff. Explicit request fields still go through the normal checks.
+async function applyProject(request: Purchase, font: Font) {
+  if (!request.profile || font.source === 'open' || font.source === 'demo') return;
+  const saved = await profile(request.profile);
+  if (request.licensee && saved.licensee && request.licensee !== saved.licensee) return;
+  const differentSite = request.domain && saved.domain && request.domain !== saved.domain;
+  const provider = cartProvider(font);
+  const fields = [
+    'licensee',
+    'domain',
+    differentSite && font.metric !== 'employees' ? undefined : font.metric,
+    provider === 'dinamo' ? 'enterprise' : undefined,
+    provider === 'dinamo' || provider === 'fontdue' ? 'role' : undefined,
+  ] as const;
+  for (const key of fields) {
+    if (key && key !== 'monthlyViews' && saved[key] !== undefined && request[key] === undefined)
+      Object.assign(request, { [key]: saved[key] });
+  }
 }
 
 // Resolve the public listing only. An inquiry should never start a browser, request a quote or create a review.
 export async function draftInquiry(input: Request): Promise<Plan> {
-  const request = await projectRequest({ ...input, prepareCart: false });
+  const request = purchaseSchema.parse({ ...input, prepareCart: false });
   const font = await resolve(request);
   if ('status' in font) return font;
+  await applyProject(request, font);
   const inquiry = composeInquiry(font, request);
   ensure(inquiry, 'No commercial inquiry needed for this listing.');
   return {
@@ -101,10 +113,11 @@ export async function draftInquiry(input: Request): Promise<Plan> {
   };
 }
 export async function requestFont(input: Request, buy = true): Promise<Plan> {
-  const request = await projectRequest(input);
+  const request = purchaseSchema.parse(input);
   if (!buy) request.prepareCart = false;
   const resolved = await resolve(request);
   if ('status' in resolved) return resolved;
+  await applyProject(request, resolved);
   const { licensee, domain } = request;
   const previous =
     licensee && domain && !['open', 'demo'].includes(resolved.source)

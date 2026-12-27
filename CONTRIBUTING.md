@@ -12,7 +12,7 @@ Use Node.js 22.18 or later and npm.
 
 ```sh
 npm ci
-npm start -- --open
+node dist/cli.js "ABC Diatype Regular" --json
 npm run check
 npx playwright install chromium firefox webkit
 npm run test:ui
@@ -20,12 +20,14 @@ npm run test:ui
 
 `npm ci` builds the distribution. Rebuild with `npm run build` after changing source. To run one browser, use `npm run test:ui -- --project chromium`. The default test suites use fixtures, temporary libraries and simulated orders. CI has no seller credentials.
 
+The plugin and Node package run headlessly. `npm start` runs the stdio server. The older browser experiments remain available only in a source checkout with `npm run serve -- --open`. Neither browser assets nor their local HTTP module ship in the agent release.
+
 ## Test the downloads
 
 - `npm run plugin` regenerates the Git-backed Codex and Claude Code catalogs, copies the skill into `plugins/buyfont` and builds the portable ZIP in `artifacts/`. Run this after updating the skill or plugin metadata. Commit the generated manifests and skill copies. `npm run check` verifies that they match.
 - `npm run build` creates the [Chrome extension](docs/picker.md) in `dist/extension/` and `dist/buyfont-chrome.zip`. The browser tests inspect the shipped permissions. For popup interaction only, a temporary copy can access the local fixture page because a scripted click doesn’t grant Chrome’s `activeTab` access.
 - `npm run build` also creates `dist/buyfont-figma.zip`. Keep it local and read-only. Test selection logic with `npx tsx --test test/figma.test.ts`, run `npm run test:ui -- --project chromium -g "Figma popup"` and check [Figma development setup](docs/figma.md) for host testing.
-- `npm run bundle:mcpb` builds an unsigned [desktop bundle](docs/agents.md#desktop-bundle) in `artifacts/`. The build installs production dependencies in a temporary directory, unpacks the result, checks the tool list and opens a simulated review through an MCP client. No seller account is involved.
+- `npm run bundle:mcpb` builds an unsigned [desktop bundle](docs/agents.md#desktop-bundle) in `artifacts/`. The build checks the agent-only package, installs production dependencies in a temporary directory, unpacks the result, checks the tool list and verifies that a client without confirmation support leaves a demo pending. No seller account is involved.
 
 ## Add a listing
 

@@ -24,4 +24,4 @@ export {
 } from './inventory.js';
 export { inventoryTask, inventoryText } from './inventory-text.js';
 export { inspectCSS, inspectFile, type FamilyRef, type Usage } from './identify.js';
-export { serve, mcpConfig } from './http.js';
+export { mcpConfig } from './config.js';
