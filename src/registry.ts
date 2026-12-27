@@ -28,6 +28,13 @@ export const indexSchema = z.strictObject({
 });
 
 const key = z.string().regex(/^[-a-zA-Z0-9:_.]+$/);
+const guidance = {
+  metric: metricSchema.optional(),
+  companyMetric: z.literal('companyEmployees').optional(),
+  durationChoices: z.array(label).optional(),
+  webTiers: webTiersSchema.optional(),
+  hasDesktopTier: z.boolean().optional(),
+};
 export const registrySchema = z.strictObject({
   version: z.literal(1),
   listings: z
@@ -43,19 +50,7 @@ export const registrySchema = z.strictObject({
         relatedNames: z.array(label).optional(),
         parent: key.optional(),
         productPages: z.array(productLink).optional(),
-        metric: z
-          .enum([
-            'employees',
-            'companyEmployees',
-            'monthlyVisitors',
-            'monthlyPageviews',
-            'monthlyViews',
-          ])
-          .optional(),
-        companyMetric: z.literal('companyEmployees').optional(),
-        durationChoices: z.array(label).optional(),
-        webTiers: webTiersSchema.optional(),
-        hasDesktopTier: z.boolean().optional(),
+        ...guidance,
         capability: z.enum(['link', 'selection', 'cart']),
         notes: z.array(z.string().max(2048)).optional(),
       }),
@@ -112,7 +107,8 @@ const lookupEntry = z.strictObject({
   url: productLink,
   termsUrl: productLink.optional(),
   capability: z.enum(['link', 'selection', 'cart', 'open_catalog', 'reference_only']),
-  metric: metricSchema.optional(),
+  ...guidance,
+  notes: z.array(z.string().max(2048)).optional(),
   license: label.optional(),
 });
 export const lookupSchema = z.strictObject({
@@ -154,28 +150,21 @@ export function publicLookups(
     }
   }
   for (const {
-    id,
-    family,
-    seller,
-    url,
-    termsUrl,
-    metric,
-    capability,
     aliases,
     relatedNames,
+    parent: _parent,
+    publishedStyles: _styles,
+    productPages: _pages,
+    ...product
   } of catalog.listings) {
-    add(
-      { id, family, seller, publisher: credits.get(id), url, termsUrl, metric, capability },
-      aliases,
-      relatedNames,
-    );
+    add({ ...product, publisher: credits.get(product.id) }, aliases, relatedNames);
   }
   for (const item of open.families) {
     const { id, family, seller, url, termsUrl, license } = openEntry(item);
     add({ id, family, seller, url, termsUrl, license, capability: 'open_catalog' });
   }
-  for (const { id, family, seller, url, termsUrl, relatedNames } of systemFonts) {
-    add({ id, family, seller, url, termsUrl, capability: 'reference_only' }, [], relatedNames);
+  for (const { id, family, seller, url, termsUrl, notes, relatedNames } of systemFonts) {
+    add({ id, family, seller, url, termsUrl, notes, capability: 'reference_only' }, [], relatedNames);
   }
   const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   return [...pages.keys()].sort().map((prefix) => {

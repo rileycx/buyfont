@@ -40,6 +40,12 @@ test('single-request name index offers exact, ambiguous, related, open and refer
     (await lookup('Futura')).map((e) => e.publisher),
     ['Linotype', 'URW Type Foundry'],
   );
+  const swiss = (await lookup('Suisse Int’l'))[0]!;
+  assert.equal(swiss.companyMetric, 'companyEmployees');
+  assert.equal(swiss.metric, undefined);
+  assert.ok(
+    (await lookup('Berkeley Mono'))[0]?.webTiers?.options.some((t) => t.billing === 'recurring'),
+  );
   const inter = (await lookup('Inter'))[0]!;
   assert.equal(inter.capability, 'open_catalog');
   assert.equal(inter.license, 'OFL-1.1');

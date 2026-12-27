@@ -1,4 +1,4 @@
 {"version":1,"prefix":"ei",
 "entries":[
-{"name":"Eiko","match":"alias","id":"foundry:pangram:eiko","family":"PP Eiko","seller":"Pangram Pangram","url":"https://pangrampangram.com/products/eiko","termsUrl":"https://pangrampangram.com/pages/faq","capability":"selection","metric":"monthlyPageviews"}
+{"name":"Eiko","match":"alias","id":"foundry:pangram:eiko","family":"PP Eiko","seller":"Pangram Pangram","url":"https://pangrampangram.com/products/eiko","termsUrl":"https://pangrampangram.com/pages/faq","capability":"selection","metric":"monthlyPageviews","notes":["Choose Web License and remove the default Print License if you only need web rights.","Use the project’s combined monthly pageviews across domains. Check each requested weight. Web apps require separate review."]}
 ]}

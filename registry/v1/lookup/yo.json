@@ -1,7 +1,7 @@
 {"version":1,"prefix":"yo",
 "entries":[
-{"name":"Yolker","match":"family","id":"fontdue:nord:yolker","family":"Yolker","seller":"Type Du Nord","url":"https://www.typedunord.com/fonts/yolker","termsUrl":"https://www.typedunord.com/license","capability":"cart","metric":"monthlyPageviews"},
+{"name":"Yolker","match":"family","id":"fontdue:nord:yolker","family":"Yolker","seller":"Type Du Nord","url":"https://www.typedunord.com/fonts/yolker","termsUrl":"https://www.typedunord.com/license","capability":"cart","metric":"monthlyPageviews","notes":["One domain. Count pageviews across the site and its subdomains. Confirm the domain and current terms at checkout."]},
 {"name":"Yomogi","match":"family","id":"open:yomogi","family":"Yomogi","seller":"Fontsource","url":"https://fontsource.org/fonts/yomogi","termsUrl":"https://fontsource.org/fonts/yomogi/about#license","capability":"open_catalog","license":"OFL-1.1"},
 {"name":"Young Serif","match":"family","id":"open:young-serif","family":"Young Serif","seller":"Fontsource","url":"https://fontsource.org/fonts/young-serif","termsUrl":"https://fontsource.org/fonts/young-serif/about#license","capability":"open_catalog","license":"OFL-1.1"},
-{"name":"Yowza","match":"family","id":"foundry:blaze:yowza","family":"Yowza","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/yowza","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees"}
+{"name":"Yowza","match":"family","id":"foundry:blaze:yowza","family":"Yowza","seller":"Blaze Type","url":"https://blazetype.eu/typefaces/yowza","termsUrl":"https://blazetype.eu/eula","capability":"link","metric":"companyEmployees","notes":["Professional use depends on licensed company size. For shared use across affiliates, combine all participating entities with the seller. Contact the seller above 500 employees."]}
 ]}

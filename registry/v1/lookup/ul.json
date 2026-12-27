@@ -2,5 +2,5 @@
 "entries":[
 {"name":"Ulduz","match":"family","id":"open:ulduz","family":"Ulduz","seller":"Fontsource","url":"https://fontsource.org/fonts/ulduz","termsUrl":"https://fontsource.org/fonts/ulduz/about#license","capability":"open_catalog","license":"OFL-1.1"},
 {"name":"Ultra","match":"family","id":"open:ultra","family":"Ultra","seller":"Fontsource","url":"https://fontsource.org/fonts/ultra","termsUrl":"https://fontsource.org/fonts/ultra/about#license","capability":"open_catalog","license":"Apache-2.0"},
-{"name":"Ultramega","match":"family","id":"foundry:jtd:ultramega","family":"Ultramega","seller":"JTD Type Foundry","url":"https://jtdtype.com/typeface/Ultramega","termsUrl":"https://jtdtype.com/eula/DesktopWeb","capability":"cart","metric":"monthlyViews"}
+{"name":"Ultramega","match":"family","id":"foundry:jtd:ultramega","family":"Ultramega","seller":"JTD Type Foundry","url":"https://jtdtype.com/typeface/Ultramega","termsUrl":"https://jtdtype.com/eula/DesktopWeb","capability":"cart","metric":"monthlyViews","hasDesktopTier":true,"notes":["This bundle includes web, desktop and social use. Confirm the seller’s monthly views per site and count each desktop installation. Name the client during purchase."]}
 ]}

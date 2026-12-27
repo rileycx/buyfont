@@ -1,5 +1,5 @@
 {"version":1,"prefix":"ty",
 "entries":[
 {"name":"Tynecut Grotesk","match":"family","id":"open:tynecut-grotesk","family":"Tynecut Grotesk","seller":"Fontsource","url":"https://fontsource.org/fonts/tynecut-grotesk","termsUrl":"https://fontsource.org/fonts/tynecut-grotesk/about#license","capability":"open_catalog","license":"OFL-1.1"},
-{"name":"Typ 1451","match":"family","id":"foundry:lineto:typ-1451","family":"Typ 1451","seller":"Lineto","url":"https://lineto.com/typefaces/typ-1451","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews"}
+{"name":"Typ 1451","match":"family","id":"foundry:lineto:typ-1451","family":"Typ 1451","seller":"Lineto","url":"https://lineto.com/typefaces/typ-1451","termsUrl":"https://lineto.com/information/help/licence-user-rights/basic-licencing","capability":"selection","metric":"monthlyPageviews","notes":["Check the script and cuts. Use average monthly pageviews for each licensed domain. Base prices on the product page do not establish a web license total."]}
 ]}

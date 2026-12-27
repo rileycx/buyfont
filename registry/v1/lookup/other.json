@@ -1,4 +1,4 @@
 {"version":1,"prefix":"other",
 "entries":[
-{"name":"بينالي عربي","match":"alias","id":"fontdue:latin:biennale-arabic","family":"Biennale Arabic","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/biennale-arabic","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"}
+{"name":"بينالي عربي","match":"alias","id":"fontdue:latin:biennale-arabic","family":"Biennale Arabic","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/biennale-arabic","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews","durationChoices":["Annual"],"notes":["This cart is for the annual web option. Check renewal details, owner and total at checkout. For a perpetual license, ask Latinotype."]}
 ]}

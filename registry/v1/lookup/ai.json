@@ -1,5 +1,5 @@
 {"version":1,"prefix":"ai",
 "entries":[
 {"name":"Aileron","match":"family","id":"open:aileron","family":"Aileron","seller":"Fontsource","url":"https://fontsource.org/fonts/aileron","termsUrl":"https://fontsource.org/fonts/aileron/about#license","capability":"open_catalog","license":"CC0-1.0"},
-{"name":"Air","match":"alias","id":"foundry:pangram:air","family":"PP Air","seller":"Pangram Pangram","url":"https://pangrampangram.com/products/air","termsUrl":"https://pangrampangram.com/pages/faq","capability":"selection","metric":"monthlyPageviews"}
+{"name":"Air","match":"alias","id":"foundry:pangram:air","family":"PP Air","seller":"Pangram Pangram","url":"https://pangrampangram.com/products/air","termsUrl":"https://pangrampangram.com/pages/faq","capability":"selection","metric":"monthlyPageviews","notes":["Choose Web License and remove the default Print License if you only need web rights.","Use the project’s combined monthly pageviews across domains. Check each requested weight. Web apps require separate review."]}
 ]}

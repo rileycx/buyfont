@@ -1,5 +1,5 @@
 {"version":1,"prefix":"px",
 "entries":[
-{"name":"Px Grotesk","match":"family","id":"foundry:optimo:px_grotesk","family":"Px Grotesk","seller":"Optimo","url":"https://optimo.ch/typefaces/px_grotesk","termsUrl":"https://optimo.ch/eula","capability":"link","metric":"monthlyVisitors"},
-{"name":"Px Grotesk Pan","match":"family","id":"foundry:optimo:px_grotesk_pan","family":"Px Grotesk Pan","seller":"Optimo","url":"https://optimo.ch/typefaces/px_grotesk_pan","termsUrl":"https://optimo.ch/eula","capability":"link","metric":"monthlyVisitors"}
+{"name":"Px Grotesk","match":"family","id":"foundry:optimo:px_grotesk","family":"Px Grotesk","seller":"Optimo","url":"https://optimo.ch/typefaces/px_grotesk","termsUrl":"https://optimo.ch/eula","capability":"link","metric":"monthlyVisitors","notes":["Use unique monthly visitors. Verify domain ownership and self-hosting on the domains named in the order."]},
+{"name":"Px Grotesk Pan","match":"family","id":"foundry:optimo:px_grotesk_pan","family":"Px Grotesk Pan","seller":"Optimo","url":"https://optimo.ch/typefaces/px_grotesk_pan","termsUrl":"https://optimo.ch/eula","capability":"link","metric":"monthlyVisitors","notes":["Use unique monthly visitors. Verify domain ownership and self-hosting on the domains named in the order."]}
 ]}

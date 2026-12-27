@@ -21,4 +21,4 @@ Filter entries by the full name, preserving punctuation and spelling. The prefix
 - [Project setup, proof and restoration](https://github.com/rileycx/buyfont/blob/main/docs/projects.md)
 - [Seller API and reference checkout](https://github.com/rileycx/buyfont/blob/main/docs/sellers.md)
 
-Use plan_fonts for discovery. Keep existing orders, customer data and payment details private. Public metadata never authorizes payment. Check the seller's current web rights, usage limits, billing term and renewal. A paid order needs a buyer decision on the exact license owner, order and total including tax. Reconcile uncertain payments before taking further action.
+Use plan_fonts for discovery. Keep existing orders, customer data and payment details private. Public metadata never authorizes payment. Read optional companyMetric, durationChoices, hasDesktopTier, webTiers and notes. Check the seller's current web rights, usage limits, billing term and renewal. A paid order needs a buyer decision on the exact license owner, order and total including tax. Reconcile uncertain payments before taking further action.

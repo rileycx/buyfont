@@ -1,6 +1,6 @@
 {"version":1,"prefix":"ec",
 "entries":[
-{"name":"Eckmannpsych","match":"family","id":"foundry:ohno:eckmannpsych","family":"Eckmannpsych","seller":"OH no Type Co","url":"https://ohnotype.co/fonts/eckmannpsych","termsUrl":"https://ohnotype.co/info/licenses/web","capability":"selection","metric":"monthlyPageviews"},
+{"name":"Eckmannpsych","match":"family","id":"foundry:ohno:eckmannpsych","family":"Eckmannpsych","seller":"OH no Type Co","url":"https://ohnotype.co/fonts/eckmannpsych","termsUrl":"https://ohnotype.co/info/licenses/web","capability":"selection","metric":"monthlyPageviews","notes":["Select Web for the requested styles and monthly pageview tier. Confirm the licensed sites."]},
 {"name":"Economica","match":"family","id":"open:economica","family":"Economica","seller":"Fontsource","url":"https://fontsource.org/fonts/economica","termsUrl":"https://fontsource.org/fonts/economica/about#license","capability":"open_catalog","license":"OFL-1.1"},
 {"name":"Eczar","match":"family","id":"open:eczar","family":"Eczar","seller":"Fontsource","url":"https://fontsource.org/fonts/eczar","termsUrl":"https://fontsource.org/fonts/eczar/about#license","capability":"open_catalog","license":"OFL-1.1"}
 ]}

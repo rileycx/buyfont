@@ -31,6 +31,8 @@ const candidates = entries.filter((item) => key(item.name) === key(family));
 
 A prefix selects a file. Match the **full** `name` and examine every candidate. `match` is `family`, `alias` or `related`. A related result is only a suggestion. Confirm ambiguous editions with the buyer. A missing page or name leaves the answer unresolved. `open_catalog` points to a package that needs verification. `reference_only` provides information and cannot authorize an order or web use. Name counts include aliases and related suggestions. They exceed the number of products.
 
+Check optional `companyMetric`, `durationChoices`, `hasDesktopTier`, `webTiers` and `notes` before deciding which questions to ask. A company metric applies only when the buyer is using the company plan. Never infer a license term or billing period from the sizing unit.
+
 The [lookup index](v1/lookup/index.json) lists each page and its checksum. See the [page schema](../schemas/lookup.json) and [index schema](../schemas/lookup-index.json). The two original v1 catalog files below keep their existing format. The [MyFonts collection data](myfonts.json) includes publisher and collection handle. Join to the seller catalog using `myfonts:` followed by the handle. A family page has `link` capability even when a live variant can be found for a particular cut.
 
 ## Read the public data

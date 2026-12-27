@@ -1,6 +1,6 @@
 {"version":1,"prefix":"az",
 "entries":[
-{"name":"Azeret","match":"family","id":"foundry:displaay:azeret","family":"Azeret","seller":"Displaay","url":"https://displaay.net/typeface/azeret","termsUrl":"https://displaay.net/help/licenses","capability":"link","metric":"companyEmployees"},
+{"name":"Azeret","match":"family","id":"foundry:displaay:azeret","family":"Azeret","seller":"Displaay","url":"https://displaay.net/typeface/azeret","termsUrl":"https://displaay.net/help/licenses","capability":"link","metric":"companyEmployees","notes":["Check the end client’s staff count and intended use. Confirm the exact edition, including any separate free edition."]},
 {"name":"Azeret Mono","match":"family","id":"open:azeret-mono","family":"Azeret Mono","seller":"Fontsource","url":"https://fontsource.org/fonts/azeret-mono","termsUrl":"https://fontsource.org/fonts/azeret-mono/about#license","capability":"open_catalog","license":"OFL-1.1"},
-{"name":"Azzurri","match":"family","id":"foundry:commercial:azzurri","family":"Azzurri","seller":"Commercial Type","url":"https://commercialtype.com/catalog/azzurri","termsUrl":"https://commercialtype.com/eula","capability":"cart","metric":"monthlyVisitors"}
+{"name":"Azzurri","match":"family","id":"foundry:commercial:azzurri","family":"Azzurri","seller":"Commercial Type","url":"https://commercialtype.com/catalog/azzurri","termsUrl":"https://commercialtype.com/eula","capability":"cart","metric":"monthlyVisitors","notes":["One domain. Use monthly unique visitors. Confirm the required scripts and the licensed entity at the seller.","Commercial Type requires an account for checkout."]}
 ]}

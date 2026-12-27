@@ -1,4 +1,4 @@
 {"version":1,"prefix":"lt",
 "entries":[
-{"name":"Ltt Recoleta","match":"family","id":"fontdue:latin:ltt-recoleta","family":"Ltt Recoleta","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/ltt-recoleta","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews"}
+{"name":"Ltt Recoleta","match":"family","id":"fontdue:latin:ltt-recoleta","family":"Ltt Recoleta","seller":"Latinotype","url":"https://www.latinotype.com/typefaces/ltt-recoleta","termsUrl":"https://www.latinotype.com/licensing","capability":"cart","metric":"monthlyPageviews","durationChoices":["Annual"],"notes":["This cart is for the annual web option. Check renewal details, owner and total at checkout. For a perpetual license, ask Latinotype."]}
 ]}

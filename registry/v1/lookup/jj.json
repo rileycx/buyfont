@@ -1,4 +1,4 @@
 {"version":1,"prefix":"jj",
 "entries":[
-{"name":"Jjannon","match":"family","id":"foundry:optimo:jjannon","family":"Jjannon","seller":"Optimo","url":"https://optimo.ch/typefaces/jjannon","termsUrl":"https://optimo.ch/eula","capability":"link","metric":"monthlyVisitors"}
+{"name":"Jjannon","match":"family","id":"foundry:optimo:jjannon","family":"Jjannon","seller":"Optimo","url":"https://optimo.ch/typefaces/jjannon","termsUrl":"https://optimo.ch/eula","capability":"link","metric":"monthlyVisitors","notes":["Use unique monthly visitors. Verify domain ownership and self-hosting on the domains named in the order."]}
 ]}
