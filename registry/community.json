@@ -1,0 +1,180 @@
+[
+  {
+    "version": 1,
+    "id": "process",
+    "name": "Process Type Foundry",
+    "origin": "https://processtypefoundry.com",
+    "termsUrl": "https://processtypefoundry.com/licensing/web/",
+    "checkout": "link",
+    "products": [
+      {
+        "sku": "adjunct",
+        "family": "Adjunct",
+        "url": "https://processtypefoundry.com/fonts/adjunct/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "adjunct-mono",
+        "family": "Adjunct Mono",
+        "url": "https://processtypefoundry.com/fonts/adjunct-mono/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "anchor",
+        "family": "Anchor",
+        "url": "https://processtypefoundry.com/fonts/anchor/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "bryant",
+        "family": "Bryant",
+        "url": "https://processtypefoundry.com/fonts/bryant/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "capucine",
+        "family": "Capucine",
+        "url": "https://processtypefoundry.com/fonts/capucine/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "colfax",
+        "family": "Colfax",
+        "url": "https://processtypefoundry.com/fonts/colfax/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "common-shapes",
+        "family": "Common Shapes",
+        "url": "https://processtypefoundry.com/fonts/common-shapes/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "coordinates",
+        "family": "Coordinates",
+        "url": "https://processtypefoundry.com/fonts/coordinates/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "elena",
+        "family": "Elena",
+        "url": "https://processtypefoundry.com/fonts/elena/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "fig",
+        "family": "FIG",
+        "url": "https://processtypefoundry.com/fonts/fig/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "findreplace",
+        "family": "FindReplace",
+        "url": "https://processtypefoundry.com/fonts/findreplace/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "indivisible",
+        "family": "Indivisible",
+        "url": "https://processtypefoundry.com/fonts/indivisible/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "kettler",
+        "family": "Kettler",
+        "url": "https://processtypefoundry.com/fonts/kettler/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "klavika",
+        "family": "Klavika",
+        "url": "https://processtypefoundry.com/fonts/klavika/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "landform",
+        "family": "Landform",
+        "url": "https://processtypefoundry.com/fonts/landform/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "lingua",
+        "family": "Lingua",
+        "url": "https://processtypefoundry.com/fonts/lingua/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "locator",
+        "family": "Locator",
+        "url": "https://processtypefoundry.com/fonts/locator/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "maple",
+        "family": "Maple",
+        "url": "https://processtypefoundry.com/fonts/maple/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "moniker",
+        "family": "Moniker",
+        "url": "https://processtypefoundry.com/fonts/moniker/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "pique",
+        "family": "Pique",
+        "url": "https://processtypefoundry.com/fonts/pique/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "recent-grotesk",
+        "family": "Recent Grotesk",
+        "url": "https://processtypefoundry.com/fonts/recent-grotesk/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "recipient",
+        "family": "Recipient",
+        "url": "https://processtypefoundry.com/fonts/recipient/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "scandia",
+        "family": "Scandia",
+        "url": "https://processtypefoundry.com/fonts/scandia/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "scandia-line",
+        "family": "Scandia Line",
+        "url": "https://processtypefoundry.com/fonts/scandia-line/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "sculpin",
+        "family": "Sculpin",
+        "url": "https://processtypefoundry.com/fonts/sculpin/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "seravek",
+        "family": "Seravek",
+        "url": "https://processtypefoundry.com/fonts/seravek/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "stratum-1",
+        "family": "Stratum 1",
+        "url": "https://processtypefoundry.com/fonts/stratum-1/",
+        "metric": "monthlyPageviews"
+      },
+      {
+        "sku": "stratum-2",
+        "family": "Stratum 2",
+        "url": "https://processtypefoundry.com/fonts/stratum-2/",
+        "metric": "monthlyPageviews"
+      }
+    ]
+  }
+]

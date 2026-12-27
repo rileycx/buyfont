@@ -14,6 +14,8 @@ import {
 } from './checkout/terms.js';
 import { type Delivery, unpackDelivery } from './checkout/delivery.js';
 import { ensure } from './types.js';
+import { manifestSchema, discoveryPath } from './discovery.js';
+export { manifestSchema, discoveryPath, type FoundryManifest } from './discovery.js';
 
 export {
   encodeAttachments,
@@ -96,13 +98,30 @@ function validateQuote(input: Quote) {
   verifiedTerms(q.terms);
   return q;
 }
-export function merchantApi<Account>(backend: Merchant<Account>) {
+export function merchantApi<Account>(
+  backend: Merchant<Account>,
+  publicManifest?: z.input<typeof manifestSchema>,
+) {
+  const catalog = publicManifest === undefined ? undefined : manifestSchema.parse(publicManifest);
   return async (request: Request): Promise<Response> => {
     const url = new URL(request.url);
     const prefix = '/buyfont/v1/';
     const missing = () => json({ error: 'Not found' }, 404);
     const invalid = () => json({ error: 'Review the current quote' }, 409);
-    if (!url.pathname.startsWith(prefix) || url.search) return missing();
+    if (
+      catalog &&
+      url.pathname === discoveryPath &&
+      request.method === 'GET' &&
+      !url.search &&
+      url.origin === catalog.origin
+    )
+      return json(catalog);
+    if (
+      !url.pathname.startsWith(prefix) ||
+      url.search ||
+      (catalog && (catalog.checkout !== 'buyfont-v1' || catalog.origin !== url.origin))
+    )
+      return missing();
     try {
       const account = await backend.authenticate(request);
       if (account === null) return json({ error: 'Account required' }, 401);
@@ -123,9 +142,20 @@ export function merchantApi<Account>(backend: Merchant<Account>) {
         const parsed = quoteRequest.safeParse(await body(request));
         if (!parsed.success) return json({ error: 'Invalid scope or SKU' }, 400);
         const { sku, scope } = parsed.data;
+        const listing = catalog?.products.find((p) => p.sku === sku);
+        if (
+          catalog &&
+          (!listing ||
+            listing.family !== scope.family ||
+            !scope.styles.every((style) => listing.styles?.includes(style)) ||
+            (listing.metric && !scope[listing.metric]))
+        )
+          return invalid();
         const proposed = await backend.quote(account, sku, scope);
         if (!proposed) return json({ error: 'Manual review required' }, 422);
         const q = validateQuote(proposed);
+        if (listing && (q.terms.productUrl !== listing.url || q.terms.seller !== catalog!.name))
+          return invalid();
         if (!isDeepStrictEqual(q.terms.scope, scope) || Date.parse(q.expiresAt) <= Date.now())
           return invalid();
         return json(q, 201);

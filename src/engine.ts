@@ -1,4 +1,5 @@
 import { directory, exact, cleanPrompt, fromUrl, searchFonts, webQuery } from './catalog/index.js';
+import { offlineFamilies } from './catalog/public.js';
 import { planSelection, selectionOptions } from './providers/selection.js';
 import { cartProvider, selectionProvider } from './capabilities.js';
 import { planSwiss, swissOptions } from './providers/swiss.js';
@@ -33,19 +34,41 @@ const adapters = {
   fontdue: { plan: planFontdue, options: fontdueOptions },
   commercial: { plan: planCommercial, options: commercialOptions },
 };
-export const findFonts = async (query: string) => searchFonts(query, { extra: await sellerCatalog() });
+export const findFonts = async (query: string, offline = false) =>
+  searchFonts(query, { extra: await sellerCatalog(), offline });
 
-async function resolve(r: Purchase): Promise<Font | Plan> {
+export async function resolveFont(
+  r: Purchase,
+  publicOnly = false,
+  offline = false,
+): Promise<Font | Plan> {
+  const extra = publicOnly ? [] : await sellerCatalog();
   const name = cleanPrompt(r.font);
-  if (r.sellerUrl) return fromUrl(r.sellerUrl, name, await sellerCatalog());
-  if (/^https:\/\//i.test(name)) return fromUrl(name, undefined, await sellerCatalog());
+  if (
+    offline &&
+    (/^https:\/\//i.test(name) || r.sellerUrl || name.startsWith('open:') || shopId.test(name))
+  ) {
+    const link = r.sellerUrl ?? name;
+    const matches = [...extra, ...directory, ...offlineFamilies()].filter(
+      (f) => f.id === link || f.url === link || f.productPages?.includes(link),
+    );
+    if (matches.length === 1) return matches[0]!;
+    return {
+      request: r,
+      status: 'choose_font',
+      message: 'Check the exact listing in the offline directory.',
+      candidates: matches,
+    };
+  }
+  if (r.sellerUrl) return fromUrl(r.sellerUrl, name, extra);
+  if (/^https:\/\//i.test(name)) return fromUrl(name, undefined, extra);
   if (name === demo.id) return demo;
   if (shopId.test(name)) return shopById(name);
   if (name.startsWith('open:')) return openById(name.slice(5));
-  const local = [...(await sellerCatalog()), ...directory].find((f) => f.id === name);
+  const local = [...extra, ...directory].find((f) => f.id === name);
   if (local) return local;
   label.parse(name);
-  const { results, warnings, fallback, interpretation } = await findFonts(name);
+  const { results, warnings, fallback, interpretation } = await searchFonts(name, { extra, offline });
   if (interpretation) {
     if (r.styles && !r.styles.some((s) => same(s, interpretation.style)))
       return {
@@ -76,7 +99,7 @@ async function resolve(r: Purchase): Promise<Font | Plan> {
 
 // Resolve the product first. Never echo every saved fact into a search, open download
 // or seller handoff. Explicit request fields still go through the normal checks.
-async function applyProject(request: Purchase, font: Font) {
+export async function applyProject(request: Purchase, font: Font) {
   if (!request.profile || font.source === 'open' || font.source === 'demo') return;
   const saved = await profile(request.profile);
   if (request.licensee && saved.licensee && request.licensee !== saved.licensee) return;
@@ -98,7 +121,7 @@ async function applyProject(request: Purchase, font: Font) {
 // Resolve the public listing only. An inquiry should never start a browser, request a quote or create a review.
 export async function draftInquiry(input: Request): Promise<Plan> {
   const request = purchaseSchema.parse({ ...input, prepareCart: false });
-  const font = await resolve(request);
+  const font = await resolveFont(request);
   if ('status' in font) return font;
   await applyProject(request, font);
   const inquiry = composeInquiry(font, request);
@@ -115,7 +138,7 @@ export async function draftInquiry(input: Request): Promise<Plan> {
 export async function requestFont(input: Request, buy = true): Promise<Plan> {
   const request = purchaseSchema.parse(input);
   if (!buy) request.prepareCart = false;
-  const resolved = await resolve(request);
+  const resolved = await resolveFont(request);
   if ('status' in resolved) return resolved;
   await applyProject(request, resolved);
   const { licensee, domain } = request;
@@ -134,7 +157,7 @@ export async function requestFont(input: Request, buy = true): Promise<Plan> {
   }
   return plan;
 }
-async function planFor(request: Purchase, font: Font, buy: boolean): Promise<Plan> {
+export async function planFor(request: Purchase, font: Font, buy: boolean): Promise<Plan> {
   const base: Plan = {
     font,
     request,

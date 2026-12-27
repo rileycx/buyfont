@@ -8,3 +8,4 @@ test-results
 skills/buy-font/agents/openai.yaml
 artifacts
 plugins/buyfont/skills/buy-font/agents/openai.yaml
+registry/v1

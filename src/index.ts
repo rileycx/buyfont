@@ -24,4 +24,8 @@ export {
 } from './inventory.js';
 export { inventoryTask, inventoryText } from './inventory-text.js';
 export { inspectCSS, inspectFile, type FamilyRef, type Usage } from './identify.js';
+export { planFonts, planningSchema } from './plan.js';
+export { connectFoundry } from './checkout/seller.js';
+export { publicCatalog, registrySchema } from './registry.js';
+export { manifestSchema, inspectFoundry, discoveryPath, type FoundryManifest } from './discovery.js';
 export { mcpConfig } from './config.js';

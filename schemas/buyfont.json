@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,60}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "origin": {
+      "type": "string",
+      "maxLength": 2048,
+      "format": "uri"
+    },
+    "termsUrl": {
+      "type": "string",
+      "maxLength": 2048,
+      "format": "uri"
+    },
+    "checkout": {
+      "default": "link",
+      "type": "string",
+      "enum": [
+        "link",
+        "buyfont-v1"
+      ]
+    },
+    "products": {
+      "minItems": 1,
+      "maxItems": 5000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,60}$"
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          },
+          "styles": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            }
+          },
+          "aliases": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            }
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "employees",
+              "monthlyVisitors",
+              "monthlyPageviews"
+            ]
+          }
+        },
+        "required": [
+          "sku",
+          "family",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "name",
+    "origin",
+    "products"
+  ],
+  "additionalProperties": false,
+  "title": "Buyfont buyfont"
+}

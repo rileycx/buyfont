@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "catalog": {
+    "path": "catalog.json",
+    "sha256": "153c6580c39ae56766a700de18bd83d20234089dabd4554766671b124cf186a2",
+    "listings": 1648,
+    "sellers": 35
+  },
+  "open": {
+    "path": "open.json",
+    "sha256": "81423d90fec6b3d9ea7cc5ca4757b1615e7ef8bc70b8b74d064040c3d68852d3",
+    "families": 2899,
+    "source": "https://api.fontsource.org/v1/fonts",
+    "retrievedAt": "2026-12-27T03:34:38.479Z"
+  }
+}

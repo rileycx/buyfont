@@ -1,19 +1,12 @@
-import { readFile } from 'node:fs/promises';
+import { inspectFoundry, originSchema } from '../discovery.js';
+import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
-import {
-  type Font,
-  type Purchase,
-  type Plan,
-  ensure,
-  label,
-  publicLink,
-  productLink,
-} from '../types.js';
+import { type Font, type Purchase, type Plan, ensure, label, productLink } from '../types.js';
 import { fetchJson } from '../net.js';
 import { encodeAttachments, unpackDelivery } from './delivery.js';
-import { home, readKit, saveKit, uid, type Files, priorOrders } from '../vault.js';
+import { home, createPrivateRecord, readKit, saveKit, uid, type Files, priorOrders } from '../vault.js';
 import {
   type Review,
   type ReviewView,
@@ -29,10 +22,7 @@ const slug = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,60}$/);
 export const storeSchema = z.strictObject({
   id: slug,
   name: label,
-  origin: publicLink.refine(
-    (s) => new URL(s).origin === s,
-    'Use an HTTPS origin without a trailing slash.',
-  ),
+  origin: originSchema,
   tokenEnv: z.string().regex(/^BUYFONT_TOKEN_[A-Z0-9_]+$/),
   products: z
     .array(
@@ -54,10 +44,22 @@ async function stores(): Promise<Store[]> {
   try {
     data = await readFile(file, 'utf8');
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return [];
-    throw e;
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+    data = '[]';
   }
   const configs = z.array(storeSchema).parse(JSON.parse(data));
+  const folder = join(home(), 'sellers.d');
+  const files = await readdir(folder, { withFileTypes: true }).catch((e) => {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw e;
+  });
+  for (const f of files) {
+    if (!f.name.endsWith('.json')) continue;
+    ensure(f.isFile(), 'Check the seller configuration directory.');
+    const saved = storeSchema.parse(JSON.parse(await readFile(join(folder, f.name), 'utf8')));
+    ensure(f.name === saved.id + '.json', 'Seller filename and ID must match.');
+    configs.push(saved);
+  }
   ensure(new Set(configs.map((c) => c.id)).size === configs.length, 'Duplicate seller IDs.');
   for (const s of configs) {
     ensure(
@@ -70,6 +72,31 @@ async function stores(): Promise<Store[]> {
     );
   }
   return configs;
+}
+// Only the local CLI or a trusted library caller can opt into a specific origin and
+// credential name. Discovery never supplies the local token name or reads its value.
+export async function connectFoundry(origin: string, tokenEnv: string) {
+  storeSchema.shape.tokenEnv.parse(tokenEnv);
+  const foundry = await inspectFoundry(origin);
+  ensure(
+    foundry.checkout === 'buyfont-v1',
+    'This seller provides public listings only. No payment connection was added.',
+  );
+  const { id, name, products } = foundry;
+  const config = storeSchema.parse({
+    id,
+    name,
+    origin,
+    tokenEnv,
+    products: products.map(({ aliases: _, ...p }) => p),
+  });
+  const existing = await stores();
+  ensure(
+    !existing.some((s) => s.id === id || s.origin === origin || s.tokenEnv === tokenEnv),
+    'A seller ID, origin or credential name is already connected. Check the private seller settings.',
+  );
+  await createPrivateRecord('sellers.d', id, config, 'That seller is already connected.');
+  return { id, name, origin, products: products.length, tokenEnv };
 }
 export async function sellerCatalog(): Promise<Font[]> {
   return (await stores()).flatMap((s) =>

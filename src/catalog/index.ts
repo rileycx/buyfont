@@ -1,3 +1,4 @@
+import { communityListings, offlineFamilies } from './public.js';
 import { type Font, normalize, same, productLink, ensure, label } from '../types.js';
 import { commercialFamilies } from './commercial.js';
 import { selectionListings } from './selections.js';
@@ -334,7 +335,12 @@ function foundries(): Font[] {
     }
   return entries;
 }
-export const directory = [...foundries(), ...moreListings(), ...selectionListings()];
+export const directory = [
+  ...foundries(),
+  ...moreListings(),
+  ...selectionListings(),
+  ...communityListings(),
+];
 export const exact = (f: Font, s: string) =>
   same(f.family, s) || f.aliases?.some((a) => same(a, s)) === true;
 export const nameMatches = (f: Font, s: string) =>
@@ -425,19 +431,31 @@ export function cleanPrompt(value: string) {
 
 export async function searchFonts(
   query: string,
-  options: { extra?: Font[]; includeShop?: boolean } = {},
+  options: { extra?: Font[]; includeShop?: boolean; offline?: boolean } = {},
 ) {
   const q = cleanPrompt(query);
-  if (/^https:\/\//i.test(q))
+  if (/^https:\/\//i.test(q)) {
+    if (options.offline) {
+      const url = productLink.parse(q);
+      return {
+        results: [...directory, ...offlineFamilies()].filter(
+          (f) => f.url === url || f.productPages?.includes(url),
+        ),
+        warnings: [] as string[],
+      };
+    }
     return { results: [await fromUrl(q, undefined, options.extra)], warnings: [] as string[] };
+  }
   label.parse(q);
   ensure(!q.includes('://'), 'Use a public HTTPS link.');
   const warnings: string[] = [];
   const local = [...(options.extra ?? []), ...directory];
-  const open = await openIndex().catch(() => {
-    warnings.push('Fontsource is unavailable.');
-    return [];
-  });
+  const open = options.offline
+    ? offlineFamilies()
+    : await openIndex().catch(() => {
+        warnings.push('Fontsource is unavailable.');
+        return [];
+      });
   const index = [...local, ...open];
   const parsed = splitStyle(q, index);
   if (parsed)
@@ -449,7 +467,12 @@ export async function searchFonts(
     };
   const matched = index.filter((f) => nameMatches(f, q) || normalize(f.seller) === normalize(q));
   // The open catalog and foundry list are matched locally. Only font names are sent to Shop.
-  if (options.includeShop !== false && !matched.some((f) => exact(f, q)) && q.length >= 3) {
+  if (
+    !options.offline &&
+    options.includeShop !== false &&
+    !matched.some((f) => exact(f, q)) &&
+    q.length >= 3
+  ) {
     const shop = await shopSearch(q).catch(() => {
       warnings.push('Shop search is unavailable.');
       return [];

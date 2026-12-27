@@ -67,21 +67,32 @@ export async function profile(name: string, values?: Details): Promise<Details> 
 export async function createProfile(name: string, values: Details) {
   projectName.parse(name);
   const data = details.required({ licensee: true, domain: true }).parse(values);
-  const dir = await privateDir(join(home(), 'profiles'));
+  await createPrivateRecord(
+    'profiles',
+    name,
+    data,
+    'That project name is already in use. The existing project was left unchanged.',
+  );
+  return { profile: name, saved: true };
+}
+export async function createPrivateRecord(
+  section: 'profiles' | 'sellers.d',
+  name: string,
+  data: unknown,
+  conflict: string,
+) {
+  ensure(/^[a-zA-Z0-9_-]{1,61}$/.test(name), 'Invalid record name.');
+  const dir = await privateDir(join(home(), section));
   const temp = join(dir, uid() + '.tmp');
   await writeFile(temp, pretty(data), { flag: 'wx', mode: 0o600 });
   try {
     await link(temp, join(dir, name + '.json'));
   } catch (e) {
-    ensure(
-      (e as NodeJS.ErrnoException).code !== 'EEXIST',
-      'That project name is already in use. The existing project was left unchanged.',
-    );
+    ensure((e as NodeJS.ErrnoException).code !== 'EEXIST', conflict);
     throw e;
   } finally {
     await rm(temp, { force: true });
   }
-  return { profile: name, saved: true };
 }
 export async function profiles() {
   const dir = join(home(), 'profiles');

@@ -1,5 +1,8 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { z } from 'zod';
+import { manifestSchema } from '../dist/discovery.js';
+import { registrySchema } from '../dist/registry.js';
+import { openSnapshotSchema } from '../dist/catalog/public.js';
 import { reviewTermsSchema } from '../dist/checkout/terms.js';
 import { storeSchema } from '../dist/checkout/seller.js';
 import { importDetails } from '../dist/import.js';
@@ -16,6 +19,9 @@ import {
 // Input validation also includes runtime checks such as product origin and tax <= total.
 const inputs = {
   purchase: purchaseSchema,
+  buyfont: manifestSchema,
+  catalog: registrySchema,
+  'open-catalog': openSnapshotSchema,
   terms: termsSchema,
   'review-terms': reviewTermsSchema,
   order: orderSchema,

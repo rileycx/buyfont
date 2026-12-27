@@ -1,0 +1,68 @@
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { strict as assert } from 'node:assert';
+import { createHash } from 'node:crypto';
+import { openIndex } from '../dist/providers/open.js';
+import { openSnapshotSchema } from '../dist/catalog/public.js';
+import { publicCatalog } from '../dist/registry.js';
+const check = process.argv.includes('--check');
+const refresh = process.argv.includes('--refresh-open');
+assert(!check || !refresh);
+const base = 'registry/v1/';
+await mkdir(base, { recursive: true });
+const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const stringify = (data, field) => {
+  const { [field]: rows, ...head } = data;
+  return (
+    JSON.stringify(head).slice(0, -1) +
+    ',\n"' +
+    field +
+    '":[\n' +
+    rows.map((row) => JSON.stringify(row)).join(',\n') +
+    '\n]}\n'
+  );
+};
+async function emit(file, text) {
+  if (check)
+    assert((await readFile(base + file, 'utf8')) === text, 'Run npm run registry to rebuild ' + file);
+  else await writeFile(base + file, text);
+  return { path: file, sha256: digest(text) };
+}
+const source = 'https://api.fontsource.org/v1/fonts';
+const open = openSnapshotSchema.parse(
+  refresh
+    ? {
+        version: 1,
+        source,
+        retrievedAt: new Date().toISOString(),
+        families: (await openIndex())
+          .map((f) => ({ id: f.id.slice(5), family: f.family, license: f.license }))
+          .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+      }
+    : JSON.parse(await readFile(base + 'open.json', 'utf8')),
+);
+assert(new Set(open.families.map((f) => f.id)).size === open.families.length, 'Duplicate open ID');
+const catalog = publicCatalog();
+const sellers = new Set(catalog.listings.map((f) => f.seller)).size;
+const index = {
+  version: 1,
+  catalog: {
+    ...(await emit('catalog.json', stringify(catalog, 'listings'))),
+    listings: catalog.listings.length,
+    sellers,
+  },
+  open: {
+    ...(await emit('open.json', stringify(open, 'families'))),
+    families: open.families.length,
+    source,
+    retrievedAt: open.retrievedAt,
+  },
+};
+await emit('index.json', JSON.stringify(index, null, 2) + '\n');
+console.log(
+  catalog.listings.length +
+    ' listings, ' +
+    sellers +
+    ' sellers, ' +
+    open.families.length +
+    ' open catalog entries. Counts can overlap.',
+);

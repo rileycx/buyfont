@@ -31,8 +31,10 @@ import {
   reportOrder,
   askAgentReview,
 } from './checkout/ledger.js';
-import { decide, reconcile, view } from './checkout/seller.js';
+import { connectFoundry, decide, reconcile, view } from './checkout/seller.js';
 import { verifiedTerms, orderSchema } from './checkout/terms.js';
+import { inspectFoundry } from './discovery.js';
+import { planFonts } from './plan.js';
 import { inventoryPaths } from './inventory.js';
 import { inventoryText } from './inventory-text.js';
 import { inspectFile } from './identify.js';
@@ -42,11 +44,16 @@ const help = `Buyfont · web font licensing
 
   buyfont "Inter" --styles 400,700 --out ./inter
   buyfont search "Neue Helvetica"
+  buyfont plan "Inter" "Söhne Buch"  Research multiple families without preparing a cart
   buyfont inquiry "Suisse Int’l"    Draft a seller quote request without sending it
   buyfont "ABC Diatype" --styles Regular --profile studio --prepare
   buyfont profile studio --licensee "Studio LLC" --domain example.org --employees 8 --standard --role self
   buyfont install-browser           Install Chromium for supported seller carts
   buyfont mcp                       MCP server over stdio
+  buyfont mcp --catalog-only        Public research with no checkout tools
+  buyfont plan "Inter" --offline   Use the bundled index without network access
+  buyfont seller ORIGIN             Inspect a seller’s public manifest without connecting
+  buyfont connect ORIGIN --token-env BUYFONT_TOKEN_NAME    Connect a trusted seller
   buyfont config                    MCP configuration JSON
   buyfont demo                      Simulate an order locally
   buyfont check FAMILY --profile NAME   Find existing licenses for this project
@@ -130,6 +137,9 @@ async function run() {
       version: flag,
       open: flag,
       'web-only': flag,
+      'catalog-only': flag,
+      offline: flag,
+      'token-env': str,
       styles: str,
       subsets: str,
       licensee: str,
@@ -172,6 +182,11 @@ async function run() {
     cmd === 'serve' || (!v.open && !v.port),
     'Use a buyer terminal for review. Run buyfont review ID.',
   );
+  ensure(!v['catalog-only'] || cmd === 'mcp', 'Use --catalog-only with mcp.');
+  ensure(
+    !v.offline || ['search', 'plan', 'mcp', 'install', 'add', 'audit'].includes(cmd!),
+    '--offline requires search, plan, add, install, audit or mcp.',
+  );
   const webOnly = v['web-only'];
   ensure(!webOnly || v.out, 'Use --web-only with --out and a new directory.');
   if (cmd === 'install-browser') {
@@ -189,7 +204,7 @@ async function run() {
   const json = (d: unknown) => process.stdout.write(pretty(d));
   if (cmd === 'mcp') {
     const { startMcp } = await import('./mcp.js');
-    return startMcp();
+    return startMcp(v['catalog-only'] || v.offline, v.offline);
   }
   if (cmd === 'config') {
     json(mcpConfig());
@@ -215,8 +230,33 @@ async function run() {
     else console.log('Buyfont is running at ' + server.origin + '\nPress Ctrl+C to stop.');
     return;
   }
+  if (cmd === 'connect') {
+    ensure(
+      arg && v['token-env'],
+      'Supply the trusted seller origin and --token-env variable name, never its value.',
+    );
+    json(await connectFoundry(arg, v['token-env']));
+    return;
+  }
+  if (cmd === 'seller') {
+    ensure(arg, 'Provide the seller HTTPS origin.');
+    json(await inspectFoundry(arg));
+    return;
+  }
+  if (cmd === 'plan') {
+    ensure(!v.prepare && !v.out, 'Planning cannot create a cart or download fonts.');
+    json(
+      await planFonts({
+        fonts: pos.slice(1),
+        offline: v.offline,
+        profile: v.profile,
+        swissPlan: purchaseSchema.shape.swissPlan.parse(v['swiss-plan']),
+      }),
+    );
+    return;
+  }
   if (cmd === 'search') {
-    const r = await findFonts(pos.slice(1).join(' '));
+    const r = await findFonts(pos.slice(1).join(' '), v.offline);
     if (v.json) json(r);
     else
       console.log(
