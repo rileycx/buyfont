@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "klim",
+  "name": "Klim Type Foundry",
+  "origin": "https://klim.co.nz",
+  "termsUrl": "https://klim.co.nz/licences/web-fonts/",
+  "checkout": "link",
+  "products": [
+    {
+      "sku": "soehne",
+      "family": "Söhne",
+      "url": "https://klim.co.nz/buy/soehne/",
+      "metric": "monthlyPageviews",
+      "aliases": ["Soehne", "Sohne"]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+name: Review a published foundry catalog
+description: Check one public Buyfont listing against the foundry’s own website.
+title: 'Review published catalog for '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use only public links and fictional buyer details. Never submit payment, customer or order information, credentials or font files.
+        [Start with a single family](https://github.com/rileycx/buyfont/tree/main/docs/foundries). An issue does not authorize payments or imply endorsement.
+  - type: input
+    id: catalog
+    attributes:
+      label: Public catalog URL on the foundry’s own domain
+      placeholder: https://example.org/.well-known/buyfont.json
+    validations:
+      required: true
+  - type: input
+    id: family
+    attributes:
+      label: Family and public product link to check
+      placeholder: Example Sans at https://example.org/fonts/example-sans
+    validations:
+      required: true
+  - type: input
+    id: terms
+    attributes:
+      label: Public licensing guidance
+      placeholder: https://example.org/licenses
+  - type: textarea
+    id: check
+    attributes:
+      label: What should an agent ask or do for this family?
+      description: Give one fictional request and expected result, including when to contact the foundry.
+      placeholder: An eight-person studio is buying for a client with 40 staff. Use the client’s staff count.
+    validations:
+      required: true

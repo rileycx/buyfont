@@ -85,6 +85,8 @@ Rebuild a portable ZIP with `npm run bundle:registry`. The generated v1 files an
 
 ## Publish from a foundry website
 
+For a short walkthrough, [review a one-family example](https://github.com/rileycx/buyfont/tree/main/docs/foundries) or [request a directory review](https://github.com/rileycx/buyfont/issues/new?template=listing-review.yml) after publishing.
+
 A foundry can serve this [manifest](../schemas/buyfont.json) at `/.well-known/buyfont.json` on its own HTTPS domain without joining the central directory.
 
 ```json

@@ -6,6 +6,10 @@ The most useful contributions help someone identify the exact font, select the r
 
 [Request a missing family or seller](https://github.com/rileycx/buyfont/issues/new?template=foundry.yml) with a public product page. If an existing listing or cart no longer matches the shop, [report the change](https://github.com/rileycx/buyfont/issues/new?template=storefront.yml). Describe what you saw using fictional buyer details. Leave out credentials, orders, private links and font files. For an uncertain charge, start with [order recovery](SECURITY.md#recover-an-order).
 
+## Check a foundry submission
+
+[Start with one family](docs/foundries/README.md). For a published catalog, independently confirm the official public origin from the seller’s website. Run `buyfont seller ORIGIN` against that origin. Compare the product, SKU, terms and sizing unit with the live public shop. Never run code supplied in a submission. Verify any discrepancy with the seller before changing a cart adapter. Check one fictional request with `buyfont plan "Family" --offline` and cover special rules in tests. Record the source and review date in the pull request. A submitted file, an accepted directory edit and a live seller checkout are separate milestones.
+
 ## Add public data
 
 You can contribute a family without writing an adapter. Edit [registry/community.json](registry/community.json) in link mode or [publish a manifest on your own site](registry/README.md#publish-from-a-foundry-website). A public entry gives no permission to transact. Cite the seller’s live product page and license guidance. Use exact family names and keep different editions distinct. Leave unconfirmed metrics out. If the seller advertises tier boundaries, preserve any conflicting ranges and cite them.

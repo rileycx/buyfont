@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "mass-driver",
+  "name": "Mass-Driver",
+  "origin": "https://mass-driver.com",
+  "termsUrl": "https://mass-driver.com/licensing",
+  "checkout": "link",
+  "products": [
+    {
+      "sku": "md-nichrome",
+      "family": "MD Nichrome",
+      "url": "https://mass-driver.com/typefaces/md-nichrome",
+      "metric": "employees"
+    }
+  ]
+}

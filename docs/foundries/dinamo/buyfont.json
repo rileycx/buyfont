@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "dinamo",
+  "name": "Dinamo",
+  "origin": "https://abcdinamo.com",
+  "termsUrl": "https://abcdinamo.com/licenses",
+  "checkout": "link",
+  "products": [
+    {
+      "sku": "diatype",
+      "family": "ABC Diatype",
+      "url": "https://abcdinamo.com/buy/diatype",
+      "metric": "employees",
+      "aliases": ["Diatype"]
+    }
+  ]
+}

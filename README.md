@@ -9,7 +9,7 @@ Buyfont finds the seller, checks existing orders and asks for missing details to
 [![Build and tests](https://github.com/rileycx/buyfont/actions/workflows/ci.yml/badge.svg)](https://github.com/rileycx/buyfont/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/code-MIT-black)](LICENSE)
 
-[Use the registry](registry/README.md) · [Connect an agent](docs/agents.md) · [See coverage](docs/coverage.md) · [Integrate a store](docs/sellers.md)
+[For designers](docs/designers.md) · [For foundries](docs/foundries/README.md) · [Use the registry](registry/README.md) · [Connect an agent](docs/agents.md) · [See coverage](docs/coverage.md) · [Integrate a store](docs/sellers.md)
 
 ## Try it without an account
 

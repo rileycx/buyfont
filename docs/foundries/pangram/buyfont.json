@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "pangram",
+  "name": "Pangram Pangram",
+  "origin": "https://pangrampangram.com",
+  "termsUrl": "https://pangrampangram.com/pages/faq",
+  "checkout": "link",
+  "products": [
+    {
+      "sku": "neue-montreal",
+      "family": "PP Neue Montreal",
+      "url": "https://pangrampangram.com/products/neue-montreal",
+      "metric": "monthlyPageviews",
+      "aliases": ["Neue Montreal"]
+    }
+  ]
+}
